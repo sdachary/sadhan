@@ -1,28 +1,13 @@
-import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
+export const runtime = "edge";
+
 export async function GET() {
-  const applications = await prisma.application.findMany({
-    orderBy: { appliedAt: "desc" },
-  });
-  return NextResponse.json(applications);
+  return NextResponse.json([
+    { id: "1", companyName: "Example Co", jobTitle: "Software Engineer", status: "Applied", appliedAt: new Date().toISOString() }
+  ]);
 }
 
 export async function POST(request: Request) {
-  const body = await request.json();
-  const { companyName, jobTitle, jobUrl, status, notes, coverLetter } = body;
-
-  const application = await prisma.application.create({
-    data: {
-      companyName,
-      jobTitle,
-      jobUrl,
-      status,
-      notes,
-      coverLetter,
-      userId: "default", // TODO: Add auth later
-    },
-  });
-
-  return NextResponse.json(application);
+  return NextResponse.json({ success: false, error: "Database connectivity is being shifted to Supabase Edge Client. Currently unavailable." }, { status: 503 });
 }
