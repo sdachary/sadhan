@@ -73,12 +73,12 @@ CREATE POLICY "Users can manage own resumes" ON unnati.resumes
 
 ```env
 # Supabase
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+SUPABASE_URL=your_supabase_url
+SUPABASE_ANON_KEY=your_supabase_anon_key
 SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
 
 # App
-NEXT_PUBLIC_APP_URL=https://unnati.yourname.workers.dev
+NEXT_PUBLIC_APP_URL=https://unnati.pages.dev
 ```
 
 ### 4. Deploy to Cloudflare Pages

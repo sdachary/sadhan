@@ -4,9 +4,7 @@
 
 compatibility_date = "2024-04-04"
 
-[[d1_databases]]
-database_name = "unnati-db"
-database_id = "<YOUR_D1_DATABASE_ID>"
+pages_build_output_dir = ".next"
 
 [vars]
-NEXT_PUBLIC_APP_URL = "https://unnati.yourname.workers.dev"
+NEXT_PUBLIC_APP_URL = "https://unnati.pages.dev"
