@@ -9,7 +9,7 @@ export async function POST(request: Request) {
 
     const careerOpsPath = path.join(process.cwd(), "career-ops");
 
-    return new Promise((resolve) => {
+    return new Promise<NextResponse>((resolve) => {
       let command: string;
       let args: string[];
 
