@@ -6,13 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "deploy": "npx wrangler pages deploy .vercel/output/static"
+    "lint": "next lint"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
-    "@cloudflare/workers-types": "^4.20241127.0",
-    "lucide-react": "^1.7.0",
+    "lucide-react": "^0.460.0",
     "next": "14.2.21",
     "prisma": "^5.22.0",
     "react": "^18.3.1",
@@ -25,10 +23,9 @@
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
-    "eslint": "^9",
+    "eslint": "^8.57.0",
     "eslint-config-next": "14.2.21",
     "tailwindcss": "^4",
-    "typescript": "^5",
-    "wrangler": "^3.101.0"
+    "typescript": "^5"
   }
 }
