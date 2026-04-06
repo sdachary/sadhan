@@ -1,5 +1,6 @@
 name = "unnati"
 compatibility_date = "2024-04-04"
+pages_build_output_dir = ".vercel/output/static"
 
 [vars]
 # Use your new environment variable names
