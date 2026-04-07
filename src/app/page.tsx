@@ -52,7 +52,25 @@ export default function Home() {
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [isHuntActive, setIsHuntActive] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
+  const [currentResumeUrl, setCurrentResumeUrl] = useState<string>("");
 
+  const handleSearchJobs = async () => {
+    if (!currentResumeUrl) return;
+    setIsSearching(true);
+    try {
+      await fetch("/api/jobs/search", {
+        method: "POST",
+        body: JSON.stringify({ resumeUrl: currentResumeUrl })
+      });
+      fetchApplications();
+    } catch (error) {
+      console.error("Discovery error:", error);
+    } finally {
+      setIsSearching(false);
+    }
+  };
   const {
     register,
     handleSubmit,
@@ -119,31 +137,52 @@ export default function Home() {
               <p className="text-xs text-white/60">Career Acceleration Platform</p>
             </div>
           </div>
-          <nav className="flex gap-1 bg-white/10 rounded-lg p-1">
-            <button
-              onClick={() => setActiveTab("apply")}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
-                activeTab === "apply"
-                  ? "bg-white text-purple-900 shadow-lg"
-                  : "text-white/70 hover:text-white"
-              }`}
-            >
-              Apply
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab("track");
-                fetchApplications();
-              }}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
-                activeTab === "track"
-                  ? "bg-white text-purple-900 shadow-lg"
-                  : "text-white/70 hover:text-white"
-              }`}
-            >
-              Track
-            </button>
-          </nav>
+
+          <div className="flex items-center gap-4">
+            {/* Hunt Control Toggle */}
+            <div className="flex items-center gap-2 bg-white/10 rounded-full px-4 py-1.5 border border-white/10">
+              <span className="text-xs font-medium text-white/70">Automatic Hunt</span>
+              <button 
+                onClick={async () => {
+                  const newActive = !isHuntActive;
+                  setIsHuntActive(newActive);
+                  await fetch("/api/hunt/toggle", {
+                    method: "POST",
+                    body: JSON.stringify({ resumeUrl: currentResumeUrl, active: newActive })
+                  });
+                }}
+                className={`relative inline-flex h-5 w-10 items-center rounded-full transition-colors focus:outline-none ${isHuntActive ? 'bg-green-500' : 'bg-slate-600'}`}
+              >
+                <span className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${isHuntActive ? 'translate-x-6' : 'translate-x-1'}`} />
+              </button>
+            </div>
+
+            <nav className="flex gap-1 bg-white/10 rounded-lg p-1">
+              <button
+                onClick={() => setActiveTab("apply")}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                  activeTab === "apply"
+                    ? "bg-white text-purple-900 shadow-lg"
+                    : "text-white/70 hover:text-white"
+                }`}
+              >
+                Apply
+              </button>
+              <button
+                onClick={() => {
+                  setActiveTab("track");
+                  fetchApplications();
+                }}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                  activeTab === "track"
+                    ? "bg-white text-purple-900 shadow-lg"
+                    : "text-white/70 hover:text-white"
+                }`}
+              >
+                Track
+              </button>
+            </nav>
+          </div>
         </div>
       </header>
 
@@ -269,6 +308,38 @@ export default function Home() {
                     Integrated with career-ops for AI-powered applications
                   </li>
                 </ul>
+              </div>
+
+              <div className="bg-white/10 backdrop-blur-xl rounded-2xl border border-white/10 p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-white">Hunt Progress</h3>
+                  <button 
+                    onClick={handleSearchJobs}
+                    disabled={!isHuntActive || isSearching}
+                    className="text-xs bg-amber-500/20 text-amber-400 px-3 py-1 rounded-lg border border-amber-500/30 hover:bg-amber-500/30 transition-all disabled:opacity-50"
+                  >
+                    {isSearching ? "Searching..." : "Scan Now"}
+                  </button>
+                </div>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-white/60">Jobs Found Today</span>
+                    <span className="text-white font-medium">{applications.filter(a => a.status === 'Found').length}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-white/60">Hunt Sensitivity</span>
+                    <span className="text-white font-medium">Balanced</span>
+                  </div>
+                  <div className="mt-4 pt-4 border-t border-white/5">
+                    <p className="text-[10px] text-white/40 uppercase tracking-wider mb-2">Automation Status</p>
+                    <div className="flex items-center gap-2">
+                       <div className={`w-2 h-2 rounded-full ${isHuntActive ? 'bg-green-500 animate-pulse' : 'bg-slate-500'}`} />
+                       <span className="text-sm text-white/70 font-medium">
+                         {isHuntActive ? "Monitoring Job Boards..." : "Automation Paused"}
+                       </span>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <div className="bg-gradient-to-br from-amber-500/20 to-orange-500/20 rounded-2xl border border-amber-500/30 p-6">
