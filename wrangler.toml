@@ -4,5 +4,5 @@ pages_build_output_dir = ".vercel/output/static"
 compatibility_flags = ["nodejs_compat"]
 
 [vars]
-# Use your new environment variable names
+SUPABASE_URL = "https://facurlopyzmmrjnllsnd.supabase.co"
 NEXT_PUBLIC_APP_URL = "https://unnati-70z.pages.dev"
