@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Upload, FileText, CheckCircle, Clock, XCircle, Eye, Briefcase, X } from "lucide-react";
+import { Upload, FileText, CheckCircle, Briefcase } from "lucide-react";
 
 const applicationSchema = z.object({
   companyName: z.string().min(1, "Company name is required"),
@@ -17,21 +17,21 @@ const applicationSchema = z.object({
 type ApplicationFormData = z.infer<typeof applicationSchema>;
 
 const statusColors: Record<string, string> = {
+  FOUND: "bg-amber-100 text-amber-800",
   APPLIED: "bg-blue-100 text-blue-800",
   VIEWED: "bg-yellow-100 text-yellow-800",
   INTERVIEW: "bg-purple-100 text-purple-800",
   OFFER: "bg-green-100 text-green-800",
   REJECTED: "bg-red-100 text-red-800",
-  WITHDRAWN: "bg-gray-100 text-gray-800",
 };
 
 const statusIcons: Record<string, React.ReactNode> = {
+  FOUND: <FileText className="w-4 h-4" />,
   APPLIED: <Clock className="w-4 h-4" />,
   VIEWED: <Eye className="w-4 h-4" />,
   INTERVIEW: <Briefcase className="w-4 h-4" />,
   OFFER: <CheckCircle className="w-4 h-4" />,
   REJECTED: <XCircle className="w-4 h-4" />,
-  WITHDRAWN: <X className="w-4 h-4" />,
 };
 
 interface Application {
@@ -40,11 +40,10 @@ interface Application {
   jobTitle: string;
   jobUrl: string | null;
   status: string;
-  coverLetter: string | null;
-  notes: string | null;
   appliedAt: string;
-  updatedAt: string;
 }
+
+import { Clock, Eye, XCircle } from "lucide-react";
 
 export default function Home() {
   const [applications, setApplications] = useState<Application[]>([]);
@@ -55,6 +54,23 @@ export default function Home() {
   const [isHuntActive, setIsHuntActive] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [currentResumeUrl, setCurrentResumeUrl] = useState<string>("");
+
+  useEffect(() => {
+    const initProfile = async () => {
+      try {
+        const res = await fetch("/api/profile");
+        const data = await res.json();
+        if (data.profile) {
+          setIsHuntActive(data.profile.is_active);
+          setCurrentResumeUrl(data.profile.resume_url);
+        }
+        fetchApplications();
+      } catch (err) {
+        console.error("Profile init error:", err);
+      }
+    };
+    initProfile();
+  }, []);
 
   const handleSearchJobs = async () => {
     if (!currentResumeUrl) return;
