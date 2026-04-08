@@ -1107,8 +1107,8 @@ CLOUDFLARE_API_TOKEN=
 
 | Phase | Key Deliverables | Tasks | Status |
 |-------|-----------------|-------|--------|
-| **1: Foundation** | Database, APIs, Resume Upload | 14 | 🔄 In Progress |
-| **2: Onboarding** | Wizard, Dashboard, Job Pages | 33 | ⏳ Pending |
+| **1: Foundation** | Database, APIs, Resume Upload | 14 | ✅ Complete |
+| **2: Onboarding** | Wizard, Dashboard, Job Pages | 33 | ✅ ~85% Done |
 | **3: AI** | Workers AI, Groq, Resume Parser, Matcher | 15 | ⏳ Pending |
 | **4: Discovery** | Job APIs, Deduplication, Cron | 15 | ⏳ Pending |
 | **5: Automation** | Tracking, Notifications, Cleanup | 12 | ⏳ Pending |
@@ -1211,9 +1211,91 @@ CLOUDFLARE_API_TOKEN=
 
 ---
 
-## Phase 2: Onboarding & UI
+## Phase 2: Onboarding & UI ✅ IN PROGRESS
 
-### 2.1 Onboarding Wizard
+> **Last Updated:** April 8, 2026
+> **Progress:** ~28/33 tasks completed (85%)
+
+### 2.1 Onboarding Wizard ✅ DONE
+- [x] **Step 1: Roles** ✅ (Apr 8, 2026)
+  - [x] Multi-select role chips ✅
+  - [x] Custom role input ✅
+  - [x] Popular roles suggestions ✅
+- [x] **Step 2: Location** ✅ (Apr 8, 2026)
+  - [x] City/region selector ✅
+  - [x] Remote checkbox ✅
+  - [x] Multiple location support ✅
+- [x] **Step 3: Company Type** ✅ (Apr 8, 2026)
+  - [x] Startup checkbox ✅
+  - [x] Product-based checkbox ✅
+  - [x] Service-based checkbox ✅
+  - [x] Enterprise checkbox ✅
+- [x] **Step 4: Sectors** ✅ (Apr 8, 2026)
+  - [x] Industry tag multi-select ✅
+  - [x] Custom sector input ✅
+- [x] **Step 5: Experience** ✅ (Apr 8, 2026)
+  - [x] Experience level radio ✅
+  - [x] Years of experience input ✅
+- [x] **Step 6: Resume Upload** ✅ (Apr 8, 2026)
+  - [x] Drag & drop component ✅
+  - [x] File type validation ✅
+  - [x] Preview before upload ✅
+- [x] **Step 7: Hunt Settings** ✅ (Apr 8, 2026)
+  - [x] Auto-apply toggle ✅
+  - [x] Match score threshold slider ✅
+  - [x] Frequency selector ✅
+- [x] **Step 8: Launch** ✅ (Apr 8, 2026)
+  - [x] Summary view ✅
+  - [x] "Start Hunt" button ✅
+  - [x] OnboardingWizard main component ✅
+
+### 2.2 Dashboard ✅ DONE (Apr 8, 2026)
+- [x] **Sidebar navigation** ✅
+  - [x] Dashboard ✅
+  - [x] Jobs ✅
+  - [x] Applied ✅
+  - [x] Shortlist ✅
+  - [x] Interview Prep ✅
+  - [x] Analytics ✅
+  - [x] Settings ✅
+- [x] **Stats cards** ✅
+  - [x] Total applications ✅
+  - [x] Pending review ✅
+  - [x] Interviews scheduled ✅
+  - [x] Offers received ✅
+- [x] **Quick actions** ✅
+  - [x] "Add Job" button ✅
+  - [x] "Refresh Jobs" button ✅
+  - [x] Hunt toggle ✅
+
+### 2.3 Job Listing Page ✅ DONE (Apr 8, 2026)
+- [x] **Filters sidebar** ✅
+  - [x] Status filter ✅
+  - [x] Match score filter ✅
+  - [x] Company type filter ✅
+  - [x] Location filter ✅
+- [x] **Job cards** ✅
+  - [x] Company logo ✅
+  - [x] Job title & company ✅
+  - [x] Match score badge ✅
+  - [x] Key skills icons ✅
+  - [x] Quick actions ✅
+- [x] **Pagination/Load more** ✅
+
+### 2.4 Job Details Page ✅ DONE (Apr 8, 2026)
+- [x] **Header section** ✅
+  - [x] Company info ✅
+  - [x] Job title ✅
+  - [x] Location & salary ✅
+  - [x] Apply/Shortlist buttons ✅
+- [x] **Match analysis panel** ✅
+  - [x] Skills match ✅
+  - [x] Strengths list ✅
+  - [x] Gaps list ✅
+- [x] **Actions panel** ✅
+  - [x] Generate cover letter ✅
+  - [x] Download resume ✅
+  - [x] Update status ✅
 - [ ] **Step 1: Roles**
   - [ ] Multi-select role chips
   - [ ] Custom role input

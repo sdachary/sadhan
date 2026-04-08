@@ -85,7 +85,7 @@ export async function testDatabaseConnection(): Promise<DbStatus> {
     try {
       const { data, error } = await supabase.storage.listBuckets();
       if (error) throw error;
-      return data?.map(b => b.name) || [];
+      return data?.map((b: { name: string }) => b.name) || [];
     } catch (e: any) {
       throw e.message || "Storage test failed";
     }
