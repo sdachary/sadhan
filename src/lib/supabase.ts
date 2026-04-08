@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
-let supabaseInstance = null;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let supabaseInstance: any = null;
 
 function getSupabaseUrl(): string {
   return process.env.SUPABASE_URL || "";
