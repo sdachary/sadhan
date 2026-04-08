@@ -1,6 +1,12 @@
--- Drop and recreate schema
-DROP SCHEMA IF EXISTS unnati CASCADE;
-CREATE SCHEMA unnati;
+-- Drop existing tables
+DROP TABLE IF EXISTS notifications CASCADE;
+DROP TABLE IF EXISTS activities CASCADE;
+DROP TABLE IF EXISTS ai_cache CASCADE;
+DROP TABLE IF EXISTS applications CASCADE;
+DROP TABLE IF EXISTS user_profiles CASCADE;
+
+-- Create schema
+CREATE SCHEMA IF NOT EXISTS unnati;
 
 -- Create tables in unnati schema
 CREATE TABLE unnati.user_profiles (
@@ -58,15 +64,6 @@ CREATE TABLE unnati.notifications (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Create indexes
-CREATE INDEX idx_user_profiles_email ON unnati.user_profiles(email);
-CREATE INDEX idx_applications_user_id ON unnati.applications(user_id);
-CREATE INDEX idx_applications_status ON unnati.applications(status);
-CREATE INDEX idx_applications_applied_at ON unnati.applications(applied_at);
-CREATE INDEX idx_ai_cache_user_id ON unnati.ai_cache(user_id);
-CREATE INDEX idx_activities_user_id ON unnati.activities(user_id);
-CREATE INDEX idx_notifications_user_id ON unnati.notifications(user_id);
-
 -- Enable RLS
 ALTER TABLE unnati.user_profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE unnati.applications ENABLE ROW LEVEL SECURITY;
@@ -74,7 +71,7 @@ ALTER TABLE unnati.ai_cache ENABLE ROW LEVEL SECURITY;
 ALTER TABLE unnati.activities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE unnati.notifications ENABLE ROW LEVEL SECURITY;
 
--- RLS Policies
+-- Allow all policies
 CREATE POLICY "allow_all" ON unnati.user_profiles FOR ALL USING (true);
 CREATE POLICY "allow_all" ON unnati.applications FOR ALL USING (true);
 CREATE POLICY "allow_all" ON unnati.ai_cache FOR ALL USING (true);
