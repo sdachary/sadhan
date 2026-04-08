@@ -1,6 +1,6 @@
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "@supabase/supabase-js";
 
-let supabaseInstance: SupabaseClient | null = null;
+let supabaseInstance = null;
 
 function getSupabaseUrl(): string {
   return process.env.SUPABASE_URL || "";
@@ -10,8 +10,11 @@ function getSupabaseKey(): string {
   return process.env.SUPABASE_ANON_KEY || "";
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AnySupabaseClient = any;
+
 // Lazy initialization to handle build-time missing env vars
-export function getSupabase(): SupabaseClient | null {
+export function getSupabase(): AnySupabaseClient {
   if (supabaseInstance) return supabaseInstance;
   
   const url = getSupabaseUrl();
