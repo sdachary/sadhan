@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { getSupabase } from "./supabase";
 
 export interface DbStatus {
   connected: boolean;
@@ -37,6 +37,8 @@ async function time<T>(fn: () => Promise<T>): Promise<{ result: T; ms: number }>
 
 export async function testDatabaseConnection(): Promise<DbStatus> {
   const start = performance.now();
+  const supabase = getSupabase();
+  
   const status: DbStatus = {
     connected: false,
     storage: {
@@ -63,7 +65,7 @@ export async function testDatabaseConnection(): Promise<DbStatus> {
     status.timing.total = performance.now() - start;
     return status;
   }
-
+  
   const connTest = await time(async () => {
     try {
       const { data, error } = await supabase.from("user_profiles").select("id").limit(1);

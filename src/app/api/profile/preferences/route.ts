@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 
 export const runtime = "edge";
 
@@ -12,7 +12,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: "user_id is required" }, { status: 400 });
     }
 
-    if (!supabase) {
+    const supabase = getSupabase();
+  if (!supabase) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
 

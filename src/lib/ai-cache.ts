@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { getSupabase } from "./supabase";
 
 function hashInputs(...inputs: string[]): string {
   const str = inputs.join("|");
@@ -17,6 +17,7 @@ export function generateCacheKey(type: string, ...inputs: string[]): string {
 }
 
 export async function getCache(userId: string, cacheKey: string): Promise<Json | null> {
+  const supabase = getSupabase();
   if (!supabase) return null;
 
   const now = new Date().toISOString();
@@ -42,6 +43,7 @@ export async function setCache(
   content: any,
   expiresInHours: number = 24
 ): Promise<void> {
+  const supabase = getSupabase();
   if (!supabase) return;
   if (!content || content.error) return;
 
@@ -63,6 +65,7 @@ export async function setCache(
 }
 
 export async function clearUserCache(userId: string): Promise<void> {
+  const supabase = getSupabase();
   if (!supabase) return;
 
   await supabase
@@ -72,6 +75,7 @@ export async function clearUserCache(userId: string): Promise<void> {
 }
 
 export async function cleanExpiredCache(): Promise<number> {
+  const supabase = getSupabase();
   if (!supabase) return 0;
 
   const now = new Date().toISOString();

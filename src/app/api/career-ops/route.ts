@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 
 export const runtime = "edge";
 
@@ -57,6 +57,7 @@ export async function POST(request: Request) {
     const result = JSON.parse(aiData.choices[0].message.content);
 
     // 2. Update the user profile in Supabase with the new findings
+    const supabase = getSupabase();
     if (supabase) {
       const { error: updateError } = await supabase
         .from('user_profiles')

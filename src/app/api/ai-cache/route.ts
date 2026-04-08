@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCache, setCache, clearUserCache } from "@/lib/ai-cache";
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 
 export const runtime = "edge";
 
@@ -52,6 +52,7 @@ export async function DELETE(request: NextRequest) {
   }
 
   if (key) {
+    const supabase = getSupabase();
     if (!supabase) return NextResponse.json({ error: "DB not available" }, { status: 500 });
     
     await supabase

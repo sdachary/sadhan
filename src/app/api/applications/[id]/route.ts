@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 
 export const runtime = "edge";
 
@@ -10,7 +10,8 @@ export async function GET(
   try {
     const { id } = await params;
 
-    if (!supabase) {
+    const supabase = getSupabase();
+  if (!supabase) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
 
@@ -48,7 +49,8 @@ export async function PUT(
     const body = await request.json();
     const { status, cover_letter, notes, match_score, job_url, location, salary_range, source } = body;
 
-    if (!supabase) {
+    const supabase = getSupabase();
+  if (!supabase) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
 
@@ -98,7 +100,8 @@ export async function DELETE(
   try {
     const { id } = await params;
 
-    if (!supabase) {
+    const supabase = getSupabase();
+  if (!supabase) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
 

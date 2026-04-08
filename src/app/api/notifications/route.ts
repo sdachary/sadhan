@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 
 export const runtime = "edge";
 
@@ -15,7 +15,8 @@ export async function GET(request: Request) {
     const offset = parseInt(searchParams.get('offset') || '0');
     const userId = searchParams.get('user_id');
 
-    if (!supabase) {
+    const supabase = getSupabase();
+  if (!supabase) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
 
@@ -59,7 +60,8 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { user_id, type, message, metadata } = body;
 
-    if (!supabase) {
+    const supabase = getSupabase();
+  if (!supabase) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
 
