@@ -1,12 +1,9 @@
--- Drop existing tables if they exist
-DROP TABLE IF EXISTS activities CASCADE;
-DROP TABLE IF EXISTS notifications CASCADE;
-DROP TABLE IF EXISTS ai_cache CASCADE;
-DROP TABLE IF EXISTS applications CASCADE;
-DROP TABLE IF EXISTS user_profiles CASCADE;
+-- Drop and recreate schema
+DROP SCHEMA IF EXISTS unnati CASCADE;
+CREATE SCHEMA unnati;
 
--- Create tables
-CREATE TABLE user_profiles (
+-- Create tables in unnati schema
+CREATE TABLE unnati.user_profiles (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     email TEXT UNIQUE NOT NULL,
     name TEXT,
@@ -18,9 +15,9 @@ CREATE TABLE user_profiles (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE TABLE applications (
+CREATE TABLE unnati.applications (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID REFERENCES user_profiles(id) ON DELETE CASCADE NOT NULL,
+    user_id UUID REFERENCES unnati.user_profiles(id) ON DELETE CASCADE NOT NULL,
     company_name TEXT NOT NULL,
     job_title TEXT NOT NULL,
     job_url TEXT,
@@ -30,9 +27,9 @@ CREATE TABLE applications (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE TABLE ai_cache (
+CREATE TABLE unnati.ai_cache (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID REFERENCES user_profiles(id) ON DELETE CASCADE NOT NULL,
+    user_id UUID REFERENCES unnati.user_profiles(id) ON DELETE CASCADE NOT NULL,
     cache_key TEXT NOT NULL,
     content JSONB,
     created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -40,9 +37,9 @@ CREATE TABLE ai_cache (
     UNIQUE(user_id, cache_key)
 );
 
-CREATE TABLE activities (
+CREATE TABLE unnati.activities (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID REFERENCES user_profiles(id) ON DELETE CASCADE NOT NULL,
+    user_id UUID REFERENCES unnati.user_profiles(id) ON DELETE CASCADE NOT NULL,
     type TEXT NOT NULL,
     message TEXT NOT NULL,
     metadata JSONB,
@@ -50,9 +47,9 @@ CREATE TABLE activities (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE TABLE notifications (
+CREATE TABLE unnati.notifications (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID REFERENCES user_profiles(id) ON DELETE CASCADE NOT NULL,
+    user_id UUID REFERENCES unnati.user_profiles(id) ON DELETE CASCADE NOT NULL,
     title TEXT NOT NULL,
     message TEXT NOT NULL,
     type TEXT DEFAULT 'info',
@@ -62,24 +59,24 @@ CREATE TABLE notifications (
 );
 
 -- Create indexes
-CREATE INDEX idx_user_profiles_email ON user_profiles(email);
-CREATE INDEX idx_applications_user_id ON applications(user_id);
-CREATE INDEX idx_applications_status ON applications(status);
-CREATE INDEX idx_applications_applied_at ON applications(applied_at);
-CREATE INDEX idx_ai_cache_user_id ON ai_cache(user_id);
-CREATE INDEX idx_activities_user_id ON activities(user_id);
-CREATE INDEX idx_notifications_user_id ON notifications(user_id);
+CREATE INDEX idx_user_profiles_email ON unnati.user_profiles(email);
+CREATE INDEX idx_applications_user_id ON unnati.applications(user_id);
+CREATE INDEX idx_applications_status ON unnati.applications(status);
+CREATE INDEX idx_applications_applied_at ON unnati.applications(applied_at);
+CREATE INDEX idx_ai_cache_user_id ON unnati.ai_cache(user_id);
+CREATE INDEX idx_activities_user_id ON unnati.activities(user_id);
+CREATE INDEX idx_notifications_user_id ON unnati.notifications(user_id);
 
 -- Enable RLS
-ALTER TABLE user_profiles ENABLE ROW LEVEL SECURITY;
-ALTER TABLE applications ENABLE ROW LEVEL SECURITY;
-ALTER TABLE ai_cache ENABLE ROW LEVEL SECURITY;
-ALTER TABLE activities ENABLE ROW LEVEL SECURITY;
-ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE unnati.user_profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE unnati.applications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE unnati.ai_cache ENABLE ROW LEVEL SECURITY;
+ALTER TABLE unnati.activities ENABLE ROW LEVEL SECURITY;
+ALTER TABLE unnati.notifications ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies
-CREATE POLICY "allow_all" ON user_profiles FOR ALL USING (true);
-CREATE POLICY "allow_all" ON applications FOR ALL USING (true);
-CREATE POLICY "allow_all" ON ai_cache FOR ALL USING (true);
-CREATE POLICY "allow_all" ON activities FOR ALL USING (true);
-CREATE POLICY "allow_all" ON notifications FOR ALL USING (true);
+CREATE POLICY "allow_all" ON unnati.user_profiles FOR ALL USING (true);
+CREATE POLICY "allow_all" ON unnati.applications FOR ALL USING (true);
+CREATE POLICY "allow_all" ON unnati.ai_cache FOR ALL USING (true);
+CREATE POLICY "allow_all" ON unnati.activities FOR ALL USING (true);
+CREATE POLICY "allow_all" ON unnati.notifications FOR ALL USING (true);
