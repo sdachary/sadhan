@@ -1,7 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-let supabaseInstance: any = null;
+let supabaseInstance: ReturnType<typeof createClient> | null = null;
 
 function getSupabaseUrl(): string {
   return process.env.SUPABASE_URL || "";
@@ -12,8 +11,7 @@ function getSupabaseKey(): string {
 }
 
 // Lazy initialization to handle build-time missing env vars
-// Using explicit any to avoid schema-related TypeScript issues with Supabase client
-export function getSupabase(): any {
+export function getSupabase(): ReturnType<typeof createClient> | null {
   if (supabaseInstance) return supabaseInstance;
   
   const url = getSupabaseUrl();
