@@ -27,11 +27,7 @@ export function getSupabase(): SupabaseClient | null {
   }
   
   try {
-    supabaseInstance = createClient(url, key, {
-      db: {
-        schema: 'unnati'
-      }
-    });
+    supabaseInstance = createClient(url, key);
     return supabaseInstance;
   } catch (error) {
     console.error('Failed to initialize Supabase:', error);

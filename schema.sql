@@ -2,6 +2,9 @@
 DROP SCHEMA IF EXISTS unnati CASCADE;
 CREATE SCHEMA unnati;
 
+-- Set search path so queries work without schema prefix
+ALTER DATABASE CURRENT DATABASE SET search_path = '$user', 'unnati', 'public';
+
 -- Create tables in unnati schema
 CREATE TABLE unnati.user_profiles (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
