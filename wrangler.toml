@@ -1,6 +1,7 @@
 name = "unnati"
 compatibility_date = "2025-04-08"
 pages_build_output_dir = ".vercel/output/static"
+compatibility_flags = ["nodejs_compat"]
 
 [vars]
 SUPABASE_URL = "https://facurlopyzmmrjnllsnd.supabase.co"
