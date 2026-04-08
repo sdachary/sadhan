@@ -1,67 +1,176 @@
-# Unnati AI Job Hunter 🚀
+# Unnati V2 🚀
 
-Unnati is a fully automated, zero-cost AI job hunting platform built with **Next.js 15**, **Supabase**, and **Cloudflare Pages**. It discovers jobs using the **Adzuna API** and automatically applies to them using a **Hugging Face Playwright Worker**.
-
----
-
-## 🛠 Project Structure
-
-- **`/src/app`**: The Next.js frontend and Edge-compatible API routes.
-- **`/src/lib`**: Supabase client and shared utilities.
-- **`/docker`**: The "Apply Worker" source code for deployment on Hugging Face.
+AI-powered career acceleration platform with automated job search, smart applications, and intelligent resume optimization.
 
 ---
 
-## 🔐 Environment Variables (Registry)
+## Project Overview
 
-You must set these variables in your **Cloudflare Dashboard** AND your **Hugging Face Space**.
+Unnati V2 is a fully serverless job hunting automation platform built with:
 
-| Variable | Source | Required For |
-| :--- | :--- | :--- |
-| `SUPABASE_URL` | Supabase Dashboard | Database Connectivity |
-| `SUPABASE_ANON_KEY` | Supabase Dashboard | Database Authentication |
-| `OPENROUTER_API_KEY` | OpenRouter | AI Resume/Cover Letter Refinement |
-| `ADZUNA_APP_ID` | Adzuna Developers | Job Search Discovery |
-| `ADZUNA_APP_KEY` | Adzuna Developers | Job Search Discovery |
+- **Frontend**: Next.js 15, React, Tailwind CSS
+- **Backend**: Cloudflare Workers, Edge Runtime
+- **Database**: Supabase (PostgreSQL)
+- **Storage**: Supabase Storage
+- **AI**: Cloudflare Workers AI, Groq, OpenRouter
+- **Job Search**: Adzuna API
 
----
-
-## 🚀 Deployment Guide
-
-### Phase 1: The Dashboard (Cloudflare Pages)
-1. **Fork this repository** to your GitHub account.
-2. Go to **Cloudflare Pages** and click "Connect to Git."
-3. Select the `unnati` repository.
-4. **Build Settings**:
-   - **Framework Preset**: `Next.js`
-   - **Build Command**: `npm run pages:build`
-   - **Output Directory**: `.vercel/output/static`
-   - **Compatibility Flag**: `nodejs_compat` (Mandatory)
-5. Add all **Environment Variables** in the Cloudflare Settings tab.
-
-### Phase 2: The Database (Supabase)
-1. Create a `user_profiles` table for your preferences.
-2. Create an `applications` table for job tracking.
-3. **Important**: Add a UNIQUE constraint on `job_url` in the `applications` table to prevent duplicates.
-
-### Phase 3: The Runner (Hugging Face Spaces)
-1. Go to [Hugging Face Spaces](https://huggingface.co/new-space).
-2. Create a new Space with **Docker SDK**.
-3. Upload the contents of the `/docker` folder:
-   - `Dockerfile`
-   - `worker.js`
-   - `package.json`
-4. Add `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `OPENROUTER_API_KEY` to the Space Secrets.
+**Zero local dependencies** - runs entirely in the cloud.
 
 ---
 
-## 📈 Usage
+## Quick Start Checklist
 
-1. **Dashboard**: Upload your resume and set your Job Roles/Location.
-2. **Toggle Hunt**: Switch the "Automatic Hunt" toggle to **ON**.
-3. **Sit Back**: The system will now scan for jobs every few hours and start the application process automatically!
+- [ ] Create a [Cloudflare](https://cloudflare.com) account
+- [ ] Create a [Supabase](https://supabase.com) project
+- [ ] Get API keys:
+  - [Groq](https://console.groq.com) - AI processing
+  - [OpenRouter](https://openrouter.ai) - AI fallback
+  - [Adzuna](https://developer.adzuna.com) - Job search API
 
 ---
 
-## ⚖️ License
-MIT - Created with ❤️ by Nisha Orchestrator & The Unnati Team.
+## Installation & Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/your-username/unnati.git
+cd unnati
+```
+
+### 2. Configure environment variables
+
+Create a `.dev.vars` file in the project root:
+
+```env
+SUPABASE_URL=your_supabase_url
+SUPABASE_ANON_KEY=your_supabase_anon_key
+GROQ_API_KEY=your_groq_api_key
+OPENROUTER_API_KEY=your_openrouter_api_key
+ADZUNA_APP_ID=your_adzuna_app_id
+ADZUNA_APP_KEY=your_adzuna_app_key
+```
+
+### 3. Database setup
+
+Run the migration in Supabase SQL editor to create required tables:
+
+- `user_profiles` - User preferences and settings
+- `applications` - Job application tracking
+- `notifications` - User notifications
+- `ai_cache` - Cached AI responses
+
+---
+
+## API Routes Documentation
+
+### Profile
+- `GET /api/profile` - Fetch user profile
+- `POST /api/profile` - Create/update profile
+
+### Applications
+- `GET /api/applications` - List all applications
+- `POST /api/applications` - Create new application
+- `DELETE /api/applications` - Remove application
+
+### Notifications
+- `GET /api/notifications` - Fetch notifications
+- `POST /api/notifications` - Create notification
+- `PUT /api/notifications/read` - Mark as read
+
+### Jobs
+- `POST /api/jobs/search` - Search jobs via Adzuna
+- `POST /api/jobs/refine` - AI refine job recommendations
+
+### Resume
+- `POST /api/resume/upload` - Upload resume to storage
+
+### AI
+- `POST /api/career-ops` - Career operations AI
+- `GET /api/ai-cache` - Get cached AI responses
+- `POST /api/ai-cache` - Store AI response
+- `DELETE /api/ai-cache` - Clear cache
+
+### Hunt
+- `POST /api/hunt/toggle` - Toggle auto-hunt mode
+
+---
+
+## Deployment Guide
+
+### Cloudflare Pages Setup
+
+1. **Connect Repository**
+   - Go to [Cloudflare Pages](https://dash.cloudflare.com)
+   - Click "Connect to Git" and select your repository
+
+2. **Build Settings**
+   - Framework Preset: `Next.js`
+   - Build Command: `npm run pages:build`
+   - Output Directory: `.vercel/output/static`
+   - Compatibility Flag: `nodejs_compat`
+
+3. **Environment Variables**
+   Add all required variables in the Cloudflare dashboard Settings tab.
+
+### Deploy
+
+```bash
+npm run deploy
+```
+
+---
+
+## Project Structure
+
+```
+unnati/
+├── src/
+│   ├── app/                    # Next.js app router
+│   │   ├── api/               # API routes
+│   │   │   ├── profile/       # Profile endpoints
+│   │   │   ├── applications/  # Application tracking
+│   │   │   ├── notifications/  # Notifications
+│   │   │   ├── jobs/          # Job search
+│   │   │   ├── resume/        # Resume upload
+│   │   │   ├── ai/            # AI operations
+│   │   │   ├── career-ops/    # Career automation
+│   │   │   └── hunt/          # Hunt toggle
+│   │   ├── profile/           # Profile page
+│   │   ├── applications/      # Applications page
+│   │   ├── hunt/              # Hunt dashboard
+│   │   └── layout.tsx         # Root layout
+│   ├── components/            # React components
+│   │   ├── ui/                # UI primitives
+│   │   └── ...                # Feature components
+│   ├── lib/                   # Utilities
+│   │   ├── supabase.ts        # Supabase client
+│   │   └── utils.ts           # Helper functions
+│   └── styles/                # Global styles
+├── public/                    # Static assets
+├── Dockerfile                 # Container config
+├── package.json               # Dependencies
+├── next.config.ts             # Next.js config
+├── tailwind.config.ts        # Tailwind config
+└── wrangler.toml              # Cloudflare config
+```
+
+---
+
+## Tech Stack
+
+| Category | Technology |
+|----------|-------------|
+| Frontend | Next.js 15, React 18, Tailwind CSS |
+| Backend | Cloudflare Workers, Edge Runtime |
+| Database | Supabase (PostgreSQL) |
+| Storage | Supabase Storage |
+| AI | Workers AI, Groq, OpenRouter |
+| Job Data | Adzuna API |
+
+---
+
+## License
+
+MIT - Built with ❤️ by The Unnati Team
