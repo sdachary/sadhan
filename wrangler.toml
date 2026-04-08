@@ -6,3 +6,8 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 SUPABASE_URL = "https://facurlopyzmmrjnllsnd.supabase.co"
 NEXT_PUBLIC_APP_URL = "https://unnati-70z.pages.dev"
+
+# Add your API keys below or set them in Cloudflare Pages dashboard
+# Required for build: SUPABASE_ANON_KEY
+# Required for AI: GROQ_API_KEY, OPENROUTER_API_KEY
+# Required for jobs: ADZUNA_APP_ID, ADZUNA_APP_KEY
