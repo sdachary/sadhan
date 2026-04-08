@@ -98,9 +98,9 @@ export default function Home() {
 
   const fetchApplications = async () => {
     try {
-      const res = await fetch("/api/applications");
-      const data = await res.json();
-      setApplications(data);
+      const res = await fetch("/api/applications?status=APPLIED&limit=100");
+      const response = await res.json();
+      setApplications(response.data || []);
     } catch (error) {
       console.error("Failed to fetch applications:", error);
     }

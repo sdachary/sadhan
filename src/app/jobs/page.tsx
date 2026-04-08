@@ -25,9 +25,7 @@ export default function JobsPage() {
     setError(null);
     try {
       const params = new URLSearchParams();
-      if (filters.status.length === 1) {
-        params.set("status", filters.status[0]);
-      }
+      params.set("status", "FOUND");
       params.set("limit", "20");
       params.set("offset", "0");
 

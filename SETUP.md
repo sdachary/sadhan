@@ -3,73 +3,24 @@
 ## Tech Stack
 - **Frontend**: Next.js 14 + TypeScript + Tailwind CSS
 - **Serverless**: Cloudflare Pages
-- **Database**: Supabase (dedicated schema: `unnati`)
+- **Database**: Supabase
 - **Storage**: Supabase Storage (for resume uploads)
 
-## Setup Guide
+## Quick Setup
 
-### 1. Database Setup (Supabase)
+### 1. Database Schema Fix (Required)
 
-**Option A: Dedicated Schema (Recommended)**
+If you already have a Supabase project, run this SQL to add the missing column:
+
 ```sql
--- Run this in your existing Supabase SQL Editor
--- Creates a dedicated 'unnati' schema for your job hunt app
+-- Add missing applied_at column to applications table
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS applied_at TIMESTAMP WITH TIME ZONE DEFAULT NOW();
 
--- Create schema
-CREATE SCHEMA IF NOT EXISTS unnati;
-
--- Create tables in unnati schema
-CREATE TABLE IF NOT EXISTS unnati.users (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  email TEXT UNIQUE NOT NULL,
-  name TEXT,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS unnati.applications (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID REFERENCES unnati.users(id) ON DELETE CASCADE,
-  company_name TEXT NOT NULL,
-  job_title TEXT NOT NULL,
-  job_url TEXT,
-  status TEXT DEFAULT 'APPLIED',
-  resume_url TEXT,
-  cover_letter TEXT,
-  notes TEXT,
-  applied_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS unnati.resumes (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID REFERENCES unnati.users(id) ON DELETE CASCADE,
-  file_name TEXT NOT NULL,
-  file_url TEXT NOT NULL,
-  uploaded_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-
--- Enable RLS
-ALTER TABLE unnati.users ENABLE ROW LEVEL SECURITY;
-ALTER TABLE unnati.applications ENABLE ROW LEVEL SECURITY;
-ALTER TABLE unnati.resumes ENABLE ROW LEVEL SECURITY;
-
--- RLS Policies
-CREATE POLICY "Users can manage own data" ON unnati.users
-  FOR ALL USING (auth.uid() = id);
-
-CREATE POLICY "Users can manage own applications" ON unnati.applications
-  FOR ALL USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can manage own resumes" ON unnati.resumes
-  FOR ALL USING (auth.uid() = user_id);
+-- Also ensure all required columns exist
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS job_hash TEXT UNIQUE;
 ```
 
-### 2. Storage Setup
-1. Go to Supabase Dashboard → Storage
-2. Create new bucket: `unnati-resumes`
-3. Add policy for authenticated users to upload/download
-
-### 3. Environment Variables
+### 2. Environment Variables
 
 ```env
 # Supabase
@@ -81,7 +32,7 @@ SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
 NEXT_PUBLIC_APP_URL=https://unnati.pages.dev
 ```
 
-### 4. Deploy to Cloudflare Pages
+### Deploy to Cloudflare Pages
 
 ```bash
 # Install dependencies
@@ -94,30 +45,12 @@ npm run build
 npx wrangler pages deploy .vercel/output/static
 ```
 
-### 5. GitHub Repository
-
-Create a repository and push your code:
-
-```bash
-cd /home/deepak/Work/unnati
-git init
-git add .
-git commit -m "Initial commit: Unnati job hunt platform"
-
-# Create repo on GitHub and add remote
-git remote add origin https://github.com/yourusername/unnati.git
-git branch -M main
-git push -u origin main
-```
-
-Then connect the repo to Cloudflare Pages in the dashboard.
-
 ## Service Providers Summary
 
 | Service | Purpose | Free Tier |
 |---------|---------|-----------|
-| **Cloudflare Pages** | Serverless hosting | 500 min/month, unlimited sites |
-| **Supabase** | PostgreSQL + Auth + Storage | 500MB DB, 1GB Storage, 50k MAU |
+| **Cloudflare Pages** | Serverless hosting | 500 min/month |
+| **Supabase** | PostgreSQL + Auth + Storage | 500MB DB, 1GB Storage |
 | **GitHub** | Code repository | Unlimited repos |
 
 ## Project Structure
