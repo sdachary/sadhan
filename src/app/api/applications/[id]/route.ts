@@ -58,7 +58,7 @@ export async function PUT(
       return NextResponse.json({ error: "Application ID is required" }, { status: 400 });
     }
 
-    const updateData: Record<string, any> = {
+    const updateData: Record<string, unknown> = {
       updated_at: new Date().toISOString()
     };
 
