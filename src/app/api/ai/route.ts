@@ -1,0 +1,104 @@
+import { NextResponse } from "next/server";
+import { runAI, TaskType } from "@/lib/ai/orchestrator";
+import { getCache, setCache } from "@/lib/ai-cache";
+
+export const runtime = "edge";
+
+const TIMEOUT_MS = 25000;
+
+const VALID_TASKS: TaskType[] = ['resume_parse', 'job_match', 'cover_letter', 'company_research'];
+
+interface RequestBody {
+  task: TaskType;
+  prompt: string;
+  systemPrompt?: string;
+  temperature?: number;
+  maxTokens?: number;
+  useCache?: boolean;
+}
+
+export async function POST(request: Request) {
+  try {
+    let body: RequestBody;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    }
+
+    const { task, prompt, systemPrompt, temperature, maxTokens, useCache = true } = body;
+
+    if (!task || !prompt) {
+      return NextResponse.json({ error: "Missing required fields: task, prompt" }, { status: 400 });
+    }
+
+    if (!VALID_TASKS.includes(task)) {
+      return NextResponse.json({ error: `Invalid task. Must be one of: ${VALID_TASKS.join(', ')}` }, { status: 400 });
+    }
+
+    const userId = request.headers.get("x-user-id") || "anonymous";
+    const cacheKey = useCache ? `${task}:${Buffer.from(prompt).toString('base64').slice(0, 50)}` : null;
+
+    if (cacheKey && userId !== "anonymous") {
+      const cached = await getCache(userId, cacheKey);
+      if (cached) {
+        return NextResponse.json({
+          success: true,
+          content: cached,
+          cached: true,
+          provider: "cache"
+        });
+      }
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+    try {
+      const result = await runAI({
+        task,
+        prompt,
+        systemPrompt,
+        temperature,
+        maxTokens,
+      }, userId);
+
+      clearTimeout(timeoutId);
+
+      if (!result.success) {
+        return NextResponse.json({
+          success: false,
+          error: result.error || "AI request failed",
+          provider: result.provider
+        }, { status: 500 });
+      }
+
+      if (cacheKey && userId !== "anonymous" && result.content) {
+        await setCache(userId, cacheKey, result.content, 24).catch(console.error);
+      }
+
+      return NextResponse.json({
+        success: true,
+        content: result.content,
+        usage: result.usage,
+        provider: result.provider,
+        cached: false
+      });
+
+    } catch (fetchError) {
+      clearTimeout(timeoutId);
+      throw fetchError;
+    }
+
+  } catch (error: any) {
+    console.error("[AI] Route error:", error);
+
+    if (error.name === 'AbortError') {
+      return NextResponse.json({ error: "Request timed out" }, { status: 504 });
+    }
+
+    return NextResponse.json({
+      error: error.message || "Internal server error"
+    }, { status: 500 });
+  }
+}
