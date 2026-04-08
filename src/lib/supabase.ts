@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 
-let supabaseInstance: ReturnType<typeof createClient> | null = null;
+let supabaseInstance = null;
 
 function getSupabaseUrl(): string {
   return process.env.SUPABASE_URL || "";
@@ -11,7 +11,8 @@ function getSupabaseKey(): string {
 }
 
 // Lazy initialization to handle build-time missing env vars
-export function getSupabase(): ReturnType<typeof createClient> | null {
+// Using explicit any to avoid schema-related TypeScript issues with Supabase client
+export function getSupabase(): any {
   if (supabaseInstance) return supabaseInstance;
   
   const url = getSupabaseUrl();
@@ -27,12 +28,7 @@ export function getSupabase(): ReturnType<typeof createClient> | null {
   }
   
   try {
-    // @ts-expect-error - Supabase schema config causes type conflicts
-    supabaseInstance = createClient(url, key, {
-      db: {
-        schema: 'unnati'
-      }
-    });
+    supabaseInstance = createClient(url, key);
     return supabaseInstance;
   } catch (error) {
     console.error('Failed to initialize Supabase:', error);

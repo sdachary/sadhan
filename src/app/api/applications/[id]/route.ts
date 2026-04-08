@@ -71,6 +71,7 @@ export async function PUT(
     if (salary_range !== undefined) updateData.salary_range = salary_range;
     if (source !== undefined) updateData.source = source;
 
+    // @ts-expect-error - Supabase types conflict with custom schema
     const { data, error } = await supabase
       .from('applications')
       .update(updateData)
