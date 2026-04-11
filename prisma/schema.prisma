@@ -27,10 +27,14 @@ model UserProfile {
   matchThreshold      Int       @default(70)
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
+  careerOpsConfig     Json?
+  targetRoles         String[]
+  archetypes          Json?
 
   applications Application[]
   aiCache      AiCache[]
   activities   Activity[]
+  jobs        Job[]
 
   @@index([email])
   @@index([isActive])
@@ -51,6 +55,9 @@ model Application {
   salaryRange  String?
   jobHash      String?   @unique
   source       String?
+  evaluationData Json?
+  cvGeneratedAt DateTime?
+  evaluationAt  DateTime?
   appliedAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -92,4 +99,27 @@ model Activity {
   @@index([userId])
   @@index([read])
   @@index([createdAt])
+}
+
+model Job {
+  id            String    @id @default(uuid())
+  userId        String
+  companyName   String
+  jobTitle      String
+  jobUrl        String    @unique
+  source        String?
+  status        String    @default("FOUND")
+  matchScore    Int?
+  location      String?
+  salaryRange   String?
+  description   String?
+  evaluatedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@index([jobUrl])
 }
