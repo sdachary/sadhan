@@ -47,3 +47,6 @@ public/uploads/
 
 # cloudflare
 .wrangler/
+
+# worktrees
+.worktrees/
