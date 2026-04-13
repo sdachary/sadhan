@@ -3,6 +3,7 @@ DROP TABLE IF EXISTS notifications CASCADE;
 DROP TABLE IF EXISTS activities CASCADE;
 DROP TABLE IF EXISTS ai_cache CASCADE;
 DROP TABLE IF EXISTS applications CASCADE;
+DROP TABLE IF EXISTS rate_limits CASCADE;
 DROP TABLE IF EXISTS user_profiles CASCADE;
 
 -- Create schema
@@ -12,6 +13,7 @@ CREATE SCHEMA IF NOT EXISTS unnati;
 CREATE TABLE unnati.user_profiles (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     email TEXT UNIQUE NOT NULL,
+    password_hash TEXT,
     name TEXT,
     preferences JSONB DEFAULT '{}',
     resume_url TEXT,
@@ -64,12 +66,19 @@ CREATE TABLE unnati.notifications (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+CREATE TABLE unnati.rate_limits (
+    key TEXT PRIMARY KEY,
+    count INT DEFAULT 1,
+    reset_at TIMESTAMPTZ NOT NULL
+);
+
 -- Enable RLS
 ALTER TABLE unnati.user_profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE unnati.applications ENABLE ROW LEVEL SECURITY;
 ALTER TABLE unnati.ai_cache ENABLE ROW LEVEL SECURITY;
 ALTER TABLE unnati.activities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE unnati.notifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE unnati.rate_limits ENABLE ROW LEVEL SECURITY;
 
 -- Allow all policies
 CREATE POLICY "allow_all" ON unnati.user_profiles FOR ALL USING (true);
@@ -77,3 +86,7 @@ CREATE POLICY "allow_all" ON unnati.applications FOR ALL USING (true);
 CREATE POLICY "allow_all" ON unnati.ai_cache FOR ALL USING (true);
 CREATE POLICY "allow_all" ON unnati.activities FOR ALL USING (true);
 CREATE POLICY "allow_all" ON unnati.notifications FOR ALL USING (true);
+CREATE POLICY "allow_all" ON unnati.rate_limits FOR ALL USING (true);
+
+-- Index for rate limit cleanup
+CREATE INDEX IF NOT EXISTS idx_rate_limits_reset_at ON unnati.rate_limits(reset_at);

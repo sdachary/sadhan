@@ -8,29 +8,33 @@ generator client {
 }
 
 model UserProfile {
-  id                  String    @id @default(uuid())
-  email               String    @unique
-  name                String?
-  preferences         Json      @default("{}")
-  resumeUrl           String?
-  resumeParsedData    Json?
-  isActive            Boolean   @default(true)
-  preferredRoles      String[]
-  preferredLocation   String?
-  companyTypes        String[]
-  sectors             String[]
-  experienceLevel     String?
-  currentCtc          String?
-  expectedCtc         String?
-  skills              String[]
-  lastSearchAt        DateTime?
-  matchThreshold      Int       @default(70)
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
+  id                String    @id @default(uuid())
+  email             String    @unique
+  name              String?
+  preferences       Json      @default("{}")
+  resumeUrl         String?
+  resumeParsedData Json?
+  isActive          Boolean   @default(true)
+  preferredRoles    String[]
+  preferredLocation String?
+  companyTypes      String[]
+  sectors          String[]
+  experienceLevel String?
+  currentCtc       String?
+  expectedCtc      String?
+  skills           String[]
+  lastSearchAt     DateTime?
+  matchThreshold   Int       @default(70)
+  careerOpsConfig  Json?      // stores profile.yml data
+  targetRoles      String[]   // from config/profile.yml
+  archetypes      Json?      // career archetypes
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   applications Application[]
   aiCache      AiCache[]
   activities   Activity[]
+  jobs         Job[]
 
   @@index([email])
   @@index([isActive])
@@ -38,21 +42,24 @@ model UserProfile {
 }
 
 model Application {
-  id           String    @id @default(uuid())
-  userId       String
-  companyName  String
-  jobTitle     String
-  jobUrl       String?
-  status       String    @default("FOUND")
+  id            String     @id @default(uuid())
+  userId        String
+  companyName   String
+  jobTitle      String
+  jobUrl        String?
+  status       String     @default("FOUND")
   matchScore   Int?
+  evaluationData Json?     // full evaluation result
+  cvGeneratedAt DateTime?  // when tailored CV was generated
+  evaluationAt   DateTime?  // when evaluated
   coverLetter  String?
   notes        String?
-  location     String?
+  location    String?
   salaryRange  String?
-  jobHash      String?   @unique
+  jobHash      String?    @unique
   source       String?
-  appliedAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  appliedAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 
   user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -61,6 +68,29 @@ model Application {
   @@index([jobHash])
   @@index([matchScore])
   @@index([appliedAt])
+}
+
+model Job {
+  id          String    @id @default(uuid())
+  userId      String
+  companyName String
+  jobTitle    String
+  jobUrl      String    @unique
+  source      String?   // which portal (e.g., "linkedin", "indeed")
+  status      String    @default("FOUND")
+  matchScore  Int?
+  location    String?
+  salaryRange String?
+  description String?
+  evaluatedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@index([jobUrl])
 }
 
 model AiCache {

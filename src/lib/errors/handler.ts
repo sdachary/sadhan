@@ -1,7 +1,22 @@
+import { NextResponse } from "next/server";
+
 export interface ErrorResponse {
   status: number;
   message: string;
   code?: string;
+}
+
+export function withErrorHandling(
+  handler: (request: Request) => Promise<NextResponse>
+) {
+  return async function (request: Request) {
+    try {
+      return await handler(request);
+    } catch (error: unknown) {
+      const { status, message } = handleAPIError(error);
+      return NextResponse.json({ error: message }, { status });
+    }
+  };
 }
 
 export function handleAPIError(error: unknown): ErrorResponse {

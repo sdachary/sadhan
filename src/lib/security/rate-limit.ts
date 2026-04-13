@@ -1,45 +1,59 @@
+import { getSupabase } from "@/lib/supabase";
+
 interface RateLimitConfig {
   max: number;
   window: number;
 }
-
-const inMemoryStore = new Map<string, { count: number; resetAt: number }>();
 
 export const RATE_LIMITS: Record<string, RateLimitConfig> = {
   api: { max: 100, window: 60 },
   upload: { max: 10, window: 3600 },
 };
 
-function cleanupStore(): void {
-  const now = Date.now();
-  for (const [key, value] of inMemoryStore.entries()) {
-    if (value.resetAt < now) {
-      inMemoryStore.delete(key);
-    }
-  }
-}
-
-setInterval(cleanupStore, 60000);
-
-export function rateLimit(ip: string, action: string): { allowed: boolean; remaining: number } {
+export async function rateLimit(ip: string, action: string): Promise<{ allowed: boolean; remaining: number }> {
   const key = `${ip}:${action}`;
   const config = RATE_LIMITS[action] ?? RATE_LIMITS.api;
   const now = Date.now();
+  const windowStart = now - (config.window * 1000);
 
-  const entry = inMemoryStore.get(key);
+  const supabase = getSupabase();
+  if (!supabase) {
+    return { allowed: true, remaining: config.max };
+  }
 
-  if (!entry || entry.resetAt < now) {
-    inMemoryStore.set(key, {
-      count: 1,
-      resetAt: now + config.window * 1000,
-    });
+  try {
+    const { data: existing } = await supabase
+      .from('rate_limits')
+      .select('*')
+      .eq('key', key)
+      .gte('reset_at', new Date(windowStart).toISOString())
+      .single();
+
+    if (existing) {
+      if (existing.count >= config.max) {
+        return { allowed: false, remaining: 0 };
+      }
+
+      await supabase
+        .from('rate_limits')
+        .update({ count: existing.count + 1 })
+        .eq('key', key);
+
+      return { allowed: true, remaining: config.max - existing.count - 1 };
+    }
+
+    const resetAt = new Date(now + config.window * 1000).toISOString();
+    await supabase
+      .from('rate_limits')
+      .insert({
+        key,
+        count: 1,
+        reset_at: resetAt
+      });
+
     return { allowed: true, remaining: config.max - 1 };
+  } catch (error) {
+    console.error("Rate limit error:", error);
+    return { allowed: true, remaining: config.max };
   }
-
-  if (entry.count >= config.max) {
-    return { allowed: false, remaining: 0 };
-  }
-
-  entry.count += 1;
-  return { allowed: true, remaining: config.max - entry.count };
 }
