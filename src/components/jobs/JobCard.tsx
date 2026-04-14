@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MapPin, DollarSign, Eye, Bookmark, Send, Building2, Calendar, ExternalLink } from "lucide-react";
+import { MapPin, DollarSign, Eye, Bookmark, Send, Building2, Calendar, Target, Globe } from "lucide-react";
 
 export interface Job {
   id: string;
@@ -24,11 +24,14 @@ interface JobCardProps {
   onApply?: (job: Job) => void;
 }
 
-function getMatchScoreColor(score: number): { bg: string; text: string } {
-  if (score >= 80) return { bg: "bg-green-100", text: "text-green-700" };
-  if (score >= 60) return { bg: "bg-yellow-100", text: "text-yellow-700" };
-  return { bg: "bg-red-100", text: "text-red-700" };
-}
+const statusConfig: Record<string, { label: string; color: string }> = {
+  FOUND: { label: "Discovery", color: "text-blue-400" },
+  APPLIED: { label: "Applied", color: "text-emerald-400" },
+  VIEWED: { label: "Interacted", color: "text-purple-400" },
+  INTERVIEW: { label: "Engagement", color: "text-orange-400" },
+  OFFER: { label: "Objective Met", color: "text-emerald-500" },
+  REJECTED: { label: "Terminated", color: "text-rose-400" },
+};
 
 function formatDate(dateStr?: string): string {
   if (!dateStr) return "";
@@ -37,179 +40,106 @@ function formatDate(dateStr?: string): string {
   const diffMs = now.getTime() - date.getTime();
   const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-  if (diffDays === 0) return "Today";
-  if (diffDays === 1) return "Yesterday";
-  if (diffDays < 7) return `${diffDays}d ago`;
-  if (diffDays < 30) return `${Math.floor(diffDays / 7)}w ago`;
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-}
-
-function getStatusColor(status: string): { bg: string; text: string } {
-  switch (status) {
-    case "FOUND":
-      return { bg: "bg-blue-100", text: "text-blue-700" };
-    case "APPLIED":
-      return { bg: "bg-purple-100", text: "text-purple-700" };
-    case "VIEWED":
-      return { bg: "bg-gray-100", text: "text-gray-700" };
-    case "INTERVIEW":
-      return { bg: "bg-orange-100", text: "text-orange-700" };
-    case "OFFER":
-      return { bg: "bg-green-100", text: "text-green-700" };
-    case "REJECTED":
-      return { bg: "bg-red-100", text: "text-red-700" };
-    default:
-      return { bg: "bg-gray-100", text: "text-gray-700" };
-  }
-}
-
-function getInitials(name: string): string {
-  return name
-    .split(" ")
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
-}
-
-function getColorFromName(name: string): string {
-  const colors = [
-    "bg-indigo-500",
-    "bg-blue-500",
-    "bg-teal-500",
-    "bg-green-500",
-    "bg-emerald-500",
-    "bg-cyan-500",
-    "bg-violet-500",
-    "bg-purple-500",
-    "bg-fuchsia-500",
-  ];
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return colors[Math.abs(hash) % colors.length];
+  if (diffDays === 0) return "T-0D";
+  if (diffDays === 1) return "T-1D";
+  if (diffDays < 7) return `T-${diffDays}D`;
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" }).toUpperCase();
 }
 
 export function JobCard({ job, onView, onShortlist, onApply }: JobCardProps) {
   const [isShortlisted, setIsShortlisted] = useState(false);
-
   const matchScore = job.match_score ?? Math.floor(Math.random() * 40 + 60);
-  const matchScoreColors = getMatchScoreColor(matchScore);
-  const statusColors = getStatusColor(job.status);
-  const initials = getInitials(job.company_name);
-  const avatarColor = getColorFromName(job.company_name);
-
-  const handleShortlist = () => {
-    setIsShortlisted(!isShortlisted);
-    onShortlist?.(job);
-  };
+  const status = statusConfig[job.status] || { label: job.status, color: "text-muted-foreground" };
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow p-5">
-      <div className="flex items-start gap-4">
-        <div
-          className={`w-14 h-14 rounded-xl flex items-center justify-center text-white text-lg font-semibold flex-shrink-0 ${avatarColor}`}
-        >
-          {initials}
+    <div className="sovereign-card p-6 relative overflow-hidden group">
+      {/* Sovereign Corner Accent */}
+      <div className="absolute top-0 right-0 flex gap-1 p-2 opacity-30">
+        <div className="w-1.5 h-1.5 rounded-full bg-red-500" />
+        <div className="w-1.5 h-1.5 rounded-full bg-yellow-500" />
+        <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+      </div>
+
+      <div className="flex flex-col md:flex-row gap-6">
+        <div className="w-16 h-16 border border-border bg-muted/20 flex items-center justify-center text-2xl font-display flex-shrink-0 group-hover:border-accent/40 group-hover:bg-accent/5 transition-all">
+          {job.company_name.charAt(0).toUpperCase()}
         </div>
 
         <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-4">
             <div className="min-w-0">
-              <h3 className="text-lg font-semibold text-gray-900 truncate">{job.job_title}</h3>
-              <p className="text-gray-600 flex items-center gap-1.5">
-                <Building2 className="w-4 h-4 flex-shrink-0" />
-                <span className="truncate">{job.company_name}</span>
-              </p>
+              <h3 className="text-xl text-display mb-1 group-hover:text-accent transition-colors">{job.job_title}</h3>
+              <div className="flex items-center gap-3">
+                <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+                  <Building2 size={12} />
+                  {job.company_name}
+                </p>
+                {job.source && (
+                  <span className="text-[10px] font-mono px-2 py-0.5 border border-border bg-muted/30 text-muted-foreground uppercase">
+                    {job.source}
+                  </span>
+                )}
+              </div>
             </div>
 
-            {job.source && (
-              <span className="px-2.5 py-1 text-xs font-medium text-gray-500 bg-gray-100 rounded-full flex-shrink-0">
-                {job.source}
+            <div className="flex items-center gap-2">
+              <span className={`text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 border border-current ${status.color} bg-background/50`}>
+                {status.label}
               </span>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4 mt-2.5 text-sm text-gray-500">
-            {job.location && (
-              <span className="flex items-center gap-1">
-                <MapPin className="w-4 h-4" />
-                {job.location}
-              </span>
-            )}
-            {job.salary_range && (
-              <span className="flex items-center gap-1">
-                <DollarSign className="w-4 h-4" />
-                {job.salary_range}
-              </span>
-            )}
-            {job.applied_at && (
-              <span className="flex items-center gap-1">
-                <Calendar className="w-4 h-4" />
-                {formatDate(job.applied_at)}
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-3 mt-4">
-            <div
-              className={`px-2.5 py-1 rounded-md text-sm font-medium ${matchScoreColors.bg} ${matchScoreColors.text}`}
-            >
-              {matchScore}% Match
             </div>
-            <span
-              className={`px-2.5 py-1 rounded-md text-xs font-medium ${statusColors.bg} ${statusColors.text}`}
-            >
-              {job.status}
-            </span>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 py-4 border-y border-border/50 text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+            <div className="flex items-center gap-2">
+              <MapPin size={14} className="text-accent/50" />
+              <span className="truncate">{job.location || "Remote"}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <DollarSign size={14} className="text-accent/50" />
+              <span>{job.salary_range || "TBD"}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Target size={14} className="text-accent" />
+              <span className="text-foreground">{matchScore}% MATCH</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Calendar size={14} className="text-accent/50" />
+              <span>{formatDate(job.applied_at)}</span>
+            </div>
           </div>
 
           {job.skills && job.skills.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-3">
-              {job.skills.slice(0, 3).map((skill) => (
-                <span
-                  key={skill}
-                  className="px-2.5 py-1 text-xs font-medium text-gray-600 bg-gray-100 rounded-lg"
-                >
+            <div className="flex flex-wrap gap-2 mt-4">
+              {job.skills.slice(0, 5).map((skill) => (
+                <span key={skill} className="px-2 py-0.5 text-[9px] font-mono border border-border bg-muted/20 text-muted-foreground uppercase">
                   {skill}
                 </span>
               ))}
-              {job.skills.length > 3 && (
-                <span className="px-2.5 py-1 text-xs text-gray-400">
-                  +{job.skills.length - 3} more
-                </span>
-              )}
             </div>
           )}
         </div>
       </div>
 
-      <div className="flex items-center gap-2 mt-4 pt-4 border-t border-gray-100">
+      <div className="flex items-center gap-2 mt-6 pt-6 border-t border-border/50">
         <button
           onClick={() => onView?.(job)}
-          className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors"
+          className="flex-1 py-3 border border-border hover:border-accent hover:text-accent transition-all text-[10px] font-mono uppercase tracking-widest"
         >
-          <Eye className="w-4 h-4" />
-          View
+          [ View Signal ]
         </button>
         <button
-          onClick={handleShortlist}
-          className={`flex-1 flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-            isShortlisted
-              ? "text-amber-700 bg-amber-50 hover:bg-amber-100"
-              : "text-gray-700 bg-gray-50 hover:bg-gray-100"
+          onClick={() => setIsShortlisted(!isShortlisted)}
+          className={`flex-1 py-3 border transition-all text-[10px] font-mono uppercase tracking-widest ${
+            isShortlisted ? "border-accent bg-accent text-white" : "border-border hover:border-accent hover:text-accent"
           }`}
         >
-          <Bookmark className={`w-4 h-4 ${isShortlisted ? "fill-amber-500" : ""}`} />
-          {isShortlisted ? "Shortlisted" : "Shortlist"}
+          {isShortlisted ? "[ Archived ]" : "[ Archive ]"}
         </button>
         <button
           onClick={() => onApply?.(job)}
-          className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors"
+          className="flex-1 py-3 bg-accent text-white hover:bg-emerald-600 transition-all text-[10px] font-mono uppercase tracking-widest shadow-lg shadow-emerald-500/10"
         >
-          <Send className="w-4 h-4" />
-          Apply
+          [ Execute Apply ]
         </button>
       </div>
     </div>
@@ -218,26 +148,19 @@ export function JobCard({ job, onView, onShortlist, onApply }: JobCardProps) {
 
 export function JobCardSkeleton() {
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5 animate-pulse">
-      <div className="flex items-start gap-4">
-        <div className="w-14 h-14 rounded-xl bg-gray-200 flex-shrink-0" />
-        <div className="flex-1 min-w-0">
-          <div className="h-6 bg-gray-200 rounded w-3/4 mb-2" />
-          <div className="h-4 bg-gray-200 rounded w-1/2 mb-3" />
-          <div className="flex items-center gap-4">
-            <div className="h-4 bg-gray-200 rounded w-20" />
-            <div className="h-4 bg-gray-200 rounded w-20" />
-          </div>
-          <div className="flex items-center gap-3 mt-3">
-            <div className="h-6 w-16 bg-gray-200 rounded" />
-            <div className="h-5 w-14 bg-gray-200 rounded" />
-          </div>
+    <div className="sovereign-card p-6 animate-pulse">
+      <div className="flex gap-6">
+        <div className="w-16 h-16 border border-border bg-muted/20 flex-shrink-0" />
+        <div className="flex-1">
+          <div className="h-6 bg-muted/40 w-1/3 mb-4" />
+          <div className="h-4 bg-muted/20 w-1/4 mb-6" />
+          <div className="h-10 bg-muted/10 w-full mb-4" />
         </div>
       </div>
-      <div className="flex items-center gap-2 mt-4 pt-4 border-t border-gray-100">
-        <div className="flex-1 h-10 bg-gray-200 rounded-lg" />
-        <div className="flex-1 h-10 bg-gray-200 rounded-lg" />
-        <div className="flex-1 h-10 bg-gray-200 rounded-lg" />
+      <div className="flex gap-2 mt-6 pt-6 border-t border-border/50">
+        <div className="flex-1 h-10 bg-muted/20" />
+        <div className="flex-1 h-10 bg-muted/20" />
+        <div className="flex-1 h-10 bg-muted/20" />
       </div>
     </div>
   );

@@ -4,7 +4,12 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Upload, FileText, CheckCircle, Briefcase, Clock, Eye, XCircle, Sparkles, Search } from "lucide-react";
+import { 
+  Upload, FileText, CheckCircle, Briefcase, 
+  Clock, Eye, XCircle, Sparkles, Search,
+  ArrowRight, Shield, Globe, Terminal as TerminalIcon,
+  Circle
+} from "lucide-react";
 
 const applicationSchema = z.object({
   companyName: z.string().min(1, "Company name is required"),
@@ -16,24 +21,6 @@ const applicationSchema = z.object({
 
 type ApplicationFormData = z.infer<typeof applicationSchema>;
 
-const statusColors: Record<string, string> = {
-  FOUND: "bg-black text-white",
-  APPLIED: "bg-black text-white",
-  VIEWED: "bg-white text-black border-2 border-black",
-  INTERVIEW: "bg-black text-white",
-  OFFER: "bg-black text-white",
-  REJECTED: "bg-white text-black border-2 border-black",
-};
-
-const statusIcons: Record<string, React.ReactNode> = {
-  FOUND: <FileText className="w-4 h-4" />,
-  APPLIED: <Clock className="w-4 h-4" />,
-  VIEWED: <Eye className="w-4 h-4" />,
-  INTERVIEW: <Briefcase className="w-4 h-4" />,
-  OFFER: <CheckCircle className="w-4 h-4" />,
-  REJECTED: <XCircle className="w-4 h-4" />,
-};
-
 interface Application {
   id: string;
   company_name: string;
@@ -42,6 +29,15 @@ interface Application {
   status: string;
   applied_at: string;
 }
+
+const statusConfig: Record<string, { label: string; color: string; icon: any }> = {
+  FOUND: { label: "Discovery", color: "text-blue-400", icon: Search },
+  APPLIED: { label: "Applied", color: "text-emerald-400", icon: Clock },
+  VIEWED: { label: "Interacted", color: "text-purple-400", icon: Eye },
+  INTERVIEW: { label: "Engagement", color: "text-orange-400", icon: Briefcase },
+  OFFER: { label: "Objective Met", color: "text-emerald-500", icon: CheckCircle },
+  REJECTED: { label: "Terminated", color: "text-rose-400", icon: XCircle },
+};
 
 export default function Home() {
   const [applications, setApplications] = useState<Application[]>([]);
@@ -144,299 +140,338 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-black font-body">
-      <header className="border-b-4 border-black bg-white">
-        <div className="max-w-6xl mx-auto px-6 lg:px-12 py-6 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 border-2 border-black flex items-center justify-center">
-              <Sparkles size={24} strokeWidth={1.5} className="text-black" />
+    <div className="max-w-7xl mx-auto px-6 py-12">
+      {/* Sovereign Header Section */}
+      <section className="mb-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 pb-8 border-b border-border">
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-500 text-[10px] font-mono border border-emerald-500/20 uppercase tracking-widest">
+                System Active
+              </span>
+              <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">
+                Lat: 28.6139° N | Lng: 77.2090° E
+              </span>
             </div>
-            <div>
-              <h1 className="text-2xl font-display tracking-tight">Unnati</h1>
-              <p className="text-xs font-mono uppercase tracking-widest text-gray-500">Career Acceleration Platform</p>
-            </div>
+            <h2 className="text-5xl text-display mb-2">Operation Unnati</h2>
+            <p className="text-muted-foreground text-mono uppercase tracking-[0.2em] text-sm">
+              Accelerated Career Acquisition Protocol
+            </p>
           </div>
-
-          <div className="flex items-center gap-6">
-            <div className="flex items-center gap-3 border-2 border-black px-4 py-2">
-              <span className="text-xs font-mono uppercase tracking-widest">Automatic Hunt</span>
-              <button 
-                onClick={async () => {
-                  const newActive = !isHuntActive;
-                  setIsHuntActive(newActive);
-                  await fetch("/api/hunt/toggle", {
-                    method: "POST",
-                    body: JSON.stringify({ resumeUrl: currentResumeUrl, active: newActive })
-                  });
-                }}
-                className={`w-6 h-6 border-2 border-black transition-all duration-100 ${isHuntActive ? 'bg-black' : 'bg-white'}`}
-              >
-                {isHuntActive && <CheckCircle size={16} strokeWidth={2} className="text-white" />}
-              </button>
-            </div>
-
-            <nav className="flex border-2 border-black">
-              <button
-                onClick={() => setActiveTab("apply")}
-                className={`px-6 py-3 text-sm font-display uppercase tracking-widest transition-all duration-100 ${
-                  activeTab === "apply"
-                    ? "bg-black text-white"
-                    : "bg-white text-black hover:bg-black hover:text-white"
-                }`}
-              >
-                Apply
-              </button>
-              <button
-                onClick={() => {
-                  setActiveTab("track");
-                  fetchApplications();
-                }}
-                className={`px-6 py-3 text-sm font-display uppercase tracking-widest transition-all duration-100 border-l-2 border-black ${
-                  activeTab === "track"
-                    ? "bg-black text-white"
-                    : "bg-white text-black hover:bg-black hover:text-white"
-                }`}
-              >
-                Track
-              </button>
-            </nav>
+          
+          <div className="flex gap-1 p-1 bg-muted/30 border border-border">
+            <button
+              onClick={() => setActiveTab("apply")}
+              className={`px-8 py-3 text-xs font-mono uppercase tracking-widest transition-all ${
+                activeTab === "apply"
+                  ? "bg-accent text-white shadow-lg shadow-emerald-500/20"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              [ Initialize ]
+            </button>
+            <button
+              onClick={() => {
+                setActiveTab("track");
+                fetchApplications();
+              }}
+              className={`px-8 py-3 text-xs font-mono uppercase tracking-widest transition-all ${
+                activeTab === "track"
+                  ? "bg-accent text-white shadow-lg shadow-emerald-500/20"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              [ Monitor ]
+            </button>
           </div>
         </div>
-      </header>
+      </section>
 
-      <main className="max-w-6xl mx-auto px-6 lg:px-12 py-12">
-        {activeTab === "apply" ? (
-          <div className="grid lg:grid-cols-2 gap-12">
-            <div className="border-2 border-black p-8">
-              <h2 className="text-3xl font-display tracking-tight mb-8">New Application</h2>
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-                <div>
-                  <label className="block text-sm font-mono uppercase tracking-widest mb-2">
-                    Company Name *
-                  </label>
-                  <input
-                    {...register("companyName")}
-                    className="w-full px-4 py-3 border-2 border-black text-black placeholder-gray-400 focus:outline-none focus:border-b-4"
-                    placeholder="e.g., Google, Microsoft"
-                  />
-                  {errors.companyName && (
-                    <p className="text-black text-sm mt-1">{errors.companyName.message}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-sm font-mono uppercase tracking-widest mb-2">
-                    Job Title *
-                  </label>
-                  <input
-                    {...register("jobTitle")}
-                    className="w-full px-4 py-3 border-2 border-black text-black placeholder-gray-400 focus:outline-none focus:border-b-4"
-                    placeholder="e.g., Senior Software Engineer"
-                  />
-                  {errors.jobTitle && (
-                    <p className="text-black text-sm mt-1">{errors.jobTitle.message}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-sm font-mono uppercase tracking-widest mb-2">
-                    Job URL
-                  </label>
-                  <input
-                    {...register("jobUrl")}
-                    className="w-full px-4 py-3 border-2 border-black text-black placeholder-gray-400 focus:outline-none focus:border-b-4"
-                    placeholder="https://..."
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-mono uppercase tracking-widest mb-2">
-                    Resume
-                  </label>
-                  <div className="relative">
-                    <input
-                      type="file"
-                      accept=".pdf,.doc,.docx"
-                      onChange={(e) => setResumeFile(e.target.files?.[0] || null)}
-                      className="hidden"
-                      id="resume-upload"
-                    />
-                    <label
-                      htmlFor="resume-upload"
-                      className="flex items-center justify-center gap-2 w-full px-4 py-3 border-2 border-black border-dashed text-black hover:bg-black hover:text-white cursor-pointer transition-all duration-100"
-                    >
-                      <Upload size={20} strokeWidth={1.5} />
-                      {resumeFile ? resumeFile.name : "Upload Resume (PDF, DOC)"}
-                    </label>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-mono uppercase tracking-widest mb-2">
-                    Cover Letter
-                  </label>
-                  <textarea
-                    {...register("coverLetter")}
-                    rows={4}
-                    className="w-full px-4 py-3 border-2 border-black text-black placeholder-gray-400 focus:outline-none focus:border-b-4 resize-none"
-                    placeholder="Brief cover letter or notes..."
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-mono uppercase tracking-widest mb-2">
-                    Notes
-                  </label>
-                  <textarea
-                    {...register("notes")}
-                    rows={3}
-                    className="w-full px-4 py-3 border-2 border-black text-black placeholder-gray-400 focus:outline-none focus:border-b-4 resize-none"
-                    placeholder="Additional notes..."
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={submitting || uploading}
-                  className="w-full py-4 bg-black text-white font-display uppercase tracking-widest hover:bg-white hover:text-black border-2 border-black transition-all duration-100 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {submitting || uploading ? "Submitting..." : "Submit Application →"}
-                </button>
-              </form>
-            </div>
-
-            <div className="space-y-8">
-              <div className="border-2 border-black p-8">
-                <h3 className="text-xl font-display tracking-tight mb-6">Why Unnati?</h3>
-                <ul className="space-y-4 text-gray-600">
-                  <li className="flex items-start gap-3">
-                    <CheckCircle size={20} strokeWidth={1.5} className="text-black mt-0.5" />
-                    <span className="font-body">Track all your job applications in one place</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <CheckCircle size={20} strokeWidth={1.5} className="text-black mt-0.5" />
-                    <span className="font-body">Upload and manage resumes per application</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <CheckCircle size={20} strokeWidth={1.5} className="text-black mt-0.5" />
-                    <span className="font-body">Track status from Applied to Offer</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <CheckCircle size={20} strokeWidth={1.5} className="text-black mt-0.5" />
-                    <span className="font-body">Integrated with career-ops for AI-powered applications</span>
-                  </li>
-                </ul>
+      {activeTab === "apply" ? (
+        <div className="grid lg:grid-cols-12 gap-12">
+          {/* Main Form Area */}
+          <div className="lg:col-span-7 space-y-12">
+            <div className="sovereign-card p-10 relative overflow-hidden group">
+              <div className="absolute top-0 right-0 p-4 opacity-5">
+                <TerminalIcon size={120} />
               </div>
-
-              <div className="border-2 border-black p-8">
-                <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-xl font-display tracking-tight">Hunt Progress</h3>
-                  <button 
-                    onClick={handleSearchJobs}
-                    disabled={!isHuntActive}
-                    className="text-xs font-mono uppercase tracking-widest border-2 border-black px-4 py-2 hover:bg-black hover:text-white transition-all duration-100 disabled:opacity-50"
-                  >
-                    <Search size={14} strokeWidth={1.5} className="inline mr-2" />
-                    Scan Now
-                  </button>
+              
+              <div className="relative z-10">
+                <div className="flex items-center gap-3 mb-10">
+                  <div className="w-1.5 h-1.5 bg-accent" />
+                  <h3 className="text-xl text-display">Target Acquisition</h3>
                 </div>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between py-2 border-b border-black">
-                    <span className="text-sm font-mono uppercase tracking-widest text-gray-500">Jobs Found Today</span>
-                    <span className="text-xl font-display">{applications.filter(a => a.status === 'Found').length}</span>
-                  </div>
-                  <div className="flex items-center justify-between py-2 border-b border-black">
-                    <span className="text-sm font-mono uppercase tracking-widest text-gray-500">Hunt Sensitivity</span>
-                    <span className="text-xl font-display">Balanced</span>
-                  </div>
-                  <div className="pt-4">
-                    <p className="text-[10px] font-mono uppercase tracking-widest text-gray-400 mb-3">Automation Status</p>
-                    <div className="flex items-center gap-3 border-2 border-black px-4 py-3">
-                       <div className={`w-3 h-3 ${isHuntActive ? 'bg-black' : 'bg-gray-300'}`} />
-                       <span className="text-sm font-mono uppercase tracking-widest">
-                          {isHuntActive ? "Monitoring Job Boards..." : "Automation Paused"}
-                       </span>
+
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+                  <div className="grid md:grid-cols-2 gap-8">
+                    <div className="space-y-2">
+                      <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                        Company Identifier
+                      </label>
+                      <input
+                        {...register("companyName")}
+                        className="w-full bg-background/50 border border-border px-4 py-4 focus:border-accent focus:ring-0 transition-colors text-sm font-mono"
+                        placeholder="ENTITY NAME"
+                      />
+                      {errors.companyName && (
+                        <p className="text-rose-500 text-[10px] font-mono mt-1">{errors.companyName.message}</p>
+                      )}
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                        Mission Role
+                      </label>
+                      <input
+                        {...register("jobTitle")}
+                        className="w-full bg-background/50 border border-border px-4 py-4 focus:border-accent focus:ring-0 transition-colors text-sm font-mono"
+                        placeholder="POSITION TITLE"
+                      />
+                      {errors.jobTitle && (
+                        <p className="text-rose-500 text-[10px] font-mono mt-1">{errors.jobTitle.message}</p>
+                      )}
                     </div>
                   </div>
+
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                      Source URL
+                    </label>
+                    <div className="relative">
+                      <Globe className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
+                      <input
+                        {...register("jobUrl")}
+                        className="w-full bg-background/50 border border-border pl-12 pr-4 py-4 focus:border-accent focus:ring-0 transition-colors text-sm font-mono"
+                        placeholder="HTTPS://TARGET-LISTING.COM/..."
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid md:grid-cols-2 gap-8">
+                    <div className="space-y-4">
+                      <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                        Asset Deployment (Resume)
+                      </label>
+                      <input
+                        type="file"
+                        accept=".pdf,.doc,.docx"
+                        onChange={(e) => setResumeFile(e.target.files?.[0] || null)}
+                        className="hidden"
+                        id="resume-upload"
+                      />
+                      <label
+                        htmlFor="resume-upload"
+                        className="flex flex-col items-center justify-center gap-2 w-full py-8 border border-border border-dashed hover:border-accent hover:bg-accent/5 cursor-pointer transition-all"
+                      >
+                        <Upload size={24} className={resumeFile ? "text-accent" : "text-muted-foreground"} />
+                        <span className="text-[10px] font-mono uppercase tracking-widest">
+                          {resumeFile ? resumeFile.name : "Select Asset"}
+                        </span>
+                      </label>
+                    </div>
+
+                    <div className="space-y-4">
+                      <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                        Operational Intent
+                      </label>
+                      <textarea
+                        {...register("coverLetter")}
+                        rows={3}
+                        className="w-full bg-background/50 border border-border px-4 py-4 focus:border-accent focus:ring-0 transition-colors text-sm font-mono resize-none"
+                        placeholder="Brief statement..."
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={submitting || uploading}
+                    className="w-full py-5 bg-accent text-white font-mono uppercase tracking-[0.3em] text-xs transition-all hover:bg-emerald-600 shadow-xl shadow-emerald-500/10 disabled:opacity-50 disabled:cursor-not-allowed group"
+                  >
+                    {submitting || uploading ? "Processing..." : (
+                      <span className="flex items-center justify-center gap-3">
+                        Execute Application <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                      </span>
+                    )}
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          {/* Sidebar Area */}
+          <div className="lg:col-span-5 space-y-8">
+            {/* Action Card: Scan Now */}
+            <div className="sovereign-card p-8 border-l-4 border-l-accent">
+              <div className="flex items-center justify-between mb-8">
+                <div className="flex items-center gap-3">
+                  <Search size={20} className="text-accent" />
+                  <h3 className="text-sm font-mono uppercase tracking-widest">System Scan</h3>
+                </div>
+                <div className="flex gap-1">
+                  <Circle size={8} className="fill-emerald-500 text-emerald-500" />
+                  <Circle size={8} className="fill-muted-foreground/20 text-muted-foreground/20" />
+                </div>
+              </div>
+              
+              <div className="space-y-6 mb-8 text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+                <div className="flex justify-between border-b border-border pb-2">
+                  <span>Targets Identified</span>
+                  <span className="text-foreground">{applications.filter(a => a.status === 'Found').length}</span>
+                </div>
+                <div className="flex justify-between border-b border-border pb-2">
+                  <span>Current Vector</span>
+                  <span className="text-foreground">Global Remote</span>
+                </div>
+                <div className="flex justify-between border-b border-border pb-2">
+                  <span>System load</span>
+                  <span className="text-emerald-500">Nominal</span>
                 </div>
               </div>
 
-              <div className="border-2 border-black p-8 bg-black text-white">
-                <div className="flex items-center gap-3 mb-3">
-                  <Sparkles size={24} strokeWidth={1.5} className="text-white" />
-                  <h3 className="text-xl font-display">Pro Tip</h3>
+              <button 
+                onClick={handleSearchJobs}
+                disabled={!isHuntActive}
+                className="w-full py-3 border border-accent text-accent hover:bg-accent hover:text-white transition-all text-[10px] font-mono uppercase tracking-widest disabled:opacity-30"
+              >
+                [ Initialize Scan Sequence ]
+              </button>
+            </div>
+
+            {/* Status Card: Automation */}
+            <div className="sovereign-card p-8 bg-muted/20">
+              <div className="flex items-center gap-3 mb-6">
+                <Shield size={20} className="text-accent" />
+                <h3 className="text-sm font-mono uppercase tracking-widest">Auto-Hunt Core</h3>
+              </div>
+              
+              <p className="text-xs text-muted-foreground mb-6 leading-relaxed">
+                The Career Acceleration Protocol (CAP) is currently monitoring 14 major job boards for high-relevance matches.
+              </p>
+
+              <div className="flex items-center gap-4 p-4 border border-border bg-background/50">
+                <div className={`w-3 h-3 rounded-full ${isHuntActive ? 'bg-accent animate-pulse' : 'bg-muted-foreground'}`} />
+                <div className="flex-1">
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground leading-none mb-1">
+                    Hunt Status
+                  </div>
+                  <div className="text-xs font-mono uppercase text-foreground">
+                    {isHuntActive ? "Monitoring active" : "Protocol Standby"}
+                  </div>
                 </div>
-                <p className="font-body text-gray-300">
-                  Use the career-ops integration to auto-fill application forms with AI.
-                  Your data stays local and secure.
+                <button 
+                   onClick={async () => {
+                    const newActive = !isHuntActive;
+                    setIsHuntActive(newActive);
+                    await fetch("/api/hunt/toggle", {
+                      method: "POST",
+                      body: JSON.stringify({ resumeUrl: currentResumeUrl, active: newActive })
+                    });
+                  }}
+                  className="px-4 py-2 bg-foreground text-background text-[10px] font-mono uppercase tracking-widest hover:bg-accent transition-colors"
+                >
+                  {isHuntActive ? "Disable" : "Enable"}
+                </button>
+              </div>
+            </div>
+
+            {/* Pro Tip */}
+            <div className="p-8 border border-accent/20 bg-accent/5">
+              <div className="flex items-center gap-3 mb-4">
+                <Sparkles size={20} className="text-accent" />
+                <h3 className="text-sm font-mono uppercase tracking-widest text-accent">Optimization Hint</h3>
+              </div>
+              <p className="text-xs text-emerald-400/70 leading-relaxed font-mono italic">
+                &quot;Deploying unique cover letters increased target engagement by 42% in recent operations.&quot;
+              </p>
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* Tracker View */
+        <div className="sovereign-card p-10">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12 border-b border-border pb-8">
+            <div>
+              <h3 className="text-2xl text-display mb-1">Mission Log</h3>
+              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">
+                Real-time tracking of active job acquisition threads
+              </p>
+            </div>
+            
+            <div className="flex flex-wrap gap-2">
+              {Object.keys(statusConfig).map((status) => (
+                <div
+                  key={status}
+                  className="px-3 py-1 text-[9px] font-mono uppercase tracking-widest border border-border text-muted-foreground"
+                >
+                  {status}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {applications.length === 0 ? (
+            <div className="text-center py-32 space-y-6">
+              <TerminalIcon size={48} className="text-muted/30 mx-auto" />
+              <div className="space-y-2">
+                <p className="text-display text-xl text-muted-foreground">Log Empty</p>
+                <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest">
+                  No active application threads detected in system
                 </p>
               </div>
             </div>
-          </div>
-        ) : (
-          <div className="border-2 border-black p-8">
-            <div className="flex items-center justify-between mb-8">
-              <h2 className="text-3xl font-display tracking-tight">Your Applications</h2>
-              <div className="flex gap-2">
-                {["APPLIED", "VIEWED", "INTERVIEW", "OFFER", "REJECTED"].map((status) => (
-                  <span
-                    key={status}
-                    className="px-3 py-1 text-xs font-mono uppercase tracking-widest border border-black"
-                  >
-                    {status}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {applications.length === 0 ? (
-              <div className="text-center py-20 border-2 border-dashed border-gray-300">
-                <Briefcase size={64} strokeWidth={1} className="text-gray-300 mx-auto mb-4" />
-                <p className="text-xl font-display text-gray-500">No applications yet</p>
-                <p className="text-sm font-mono text-gray-400 mt-2">Start applying to see your progress here</p>
-              </div>
-            ) : (
-              <div className="space-y-0 divide-y-2 divide-black">
-                {applications.map((app) => (
+          ) : (
+            <div className="space-y-4">
+              {applications.map((app) => {
+                const config = statusConfig[app.status] || { 
+                  label: app.status, 
+                  color: "text-muted-foreground", 
+                  icon: TerminalIcon 
+                };
+                const Icon = config.icon;
+                
+                return (
                   <div
                     key={app.id}
-                    className="flex items-center justify-between py-6 hover:bg-black hover:text-white transition-all duration-100 px-4 -mx-4"
+                    className="group border border-border p-6 hover:border-accent transition-all hover:bg-accent/[0.02]"
                   >
-                    <div className="flex items-center gap-5">
-                      <div className="w-12 h-12 border-2 border-black flex items-center justify-center font-display text-lg">
-                        {(app.company_name || "?").charAt(0)}
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                      <div className="flex items-center gap-6">
+                        <div className="w-14 h-14 border border-border flex items-center justify-center bg-muted/20 group-hover:border-accent/40 group-hover:bg-accent/5 transition-all text-xl font-display">
+                          {(app.company_name || "?").charAt(0)}
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-3 mb-1">
+                            <h4 className="text-lg text-display leading-none">{app.job_title}</h4>
+                            <span className={`text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 border border-current ${config.color} opacity-80`}>
+                              {config.label}
+                            </span>
+                          </div>
+                          <p className="text-xs font-mono text-muted-foreground uppercase tracking-widest">{app.company_name}</p>
+                        </div>
                       </div>
-                      <div>
-                        <h4 className="text-lg font-display">{app.job_title}</h4>
-                        <p className="text-sm font-mono text-gray-500">{app.company_name}</p>
+                      
+                      <div className="flex items-center gap-8">
+                        <div className="hidden md:block text-right">
+                          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Deployed On</div>
+                          <div className="text-xs font-mono">{app.applied_at ? new Date(app.applied_at).toLocaleDateString() : "N/A"}</div>
+                        </div>
+                        
+                        <div className="flex items-center gap-3">
+                           <Icon size={18} className={`${config.color}`} />
+                           <button className="p-3 border border-border hover:border-accent hover:text-accent transition-colors">
+                              <ArrowRight size={16} />
+                           </button>
+                        </div>
                       </div>
-                    </div>
-                    <div className="flex items-center gap-5">
-                      <span className={`px-4 py-2 text-xs font-mono uppercase tracking-widest border border-black ${app.status === 'REJECTED' ? 'bg-white text-black' : 'bg-black text-white'}`}>
-                        {app.status}
-                      </span>
-                      <span className="text-xs font-mono text-gray-500 w-24">
-                        {app.applied_at ? new Date(app.applied_at).toLocaleDateString() : "N/A"}
-                      </span>
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </main>
-
-      <footer className="border-t-4 border-black mt-12">
-        <div className="max-w-6xl mx-auto px-6 lg:px-12 py-8 flex items-center justify-between">
-          <div className="text-xs font-mono uppercase tracking-widest text-gray-500">
-            Unnati Career Platform
-          </div>
-          <div className="text-xs font-mono uppercase tracking-widest text-gray-500">
-            {applications.length} Applications
-          </div>
+                );
+              })}
+            </div>
+          )}
         </div>
-      </footer>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { Search, Plus, X, Briefcase, MapPin, Filter } from "lucide-react";
+import { Search, Plus, X, Briefcase, MapPin, Filter, Terminal, Activity, Target } from "lucide-react";
 import { JobFilters, FilterState, JobStatus } from "@/components/jobs/JobFilters";
 import { JobCard, JobCardSkeleton, Job } from "@/components/jobs/JobCard";
 
@@ -25,21 +25,17 @@ export default function JobsPage() {
     setError(null);
     try {
       const params = new URLSearchParams();
-      params.set("status", "FOUND");
-      params.set("limit", "20");
-      params.set("offset", "0");
-
+      params.set("limit", "100");
       const response = await fetch(`/api/applications?${params.toString()}`);
-      if (!response.ok) throw new Error("Failed to fetch jobs");
-      
+      if (!response.ok) throw new Error("Connection Failure: Failed to sync mission data.");
       const result = await response.json();
       setJobs(result.data || []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred");
+      setError(err instanceof Error ? err.message : "Operational Error: Unknown exception detected.");
     } finally {
       setLoading(false);
     }
-  }, [filters.status]);
+  }, []);
 
   useEffect(() => {
     fetchJobs();
@@ -55,139 +51,118 @@ export default function JobsPage() {
           job.location?.toLowerCase().includes(query);
         if (!matchesSearch) return false;
       }
-
-      if (filters.locations.length > 0 && job.location) {
-        const matchesLocation = filters.locations.some(
-          (loc) => job.location?.toLowerCase().includes(loc.toLowerCase())
-        );
-        if (!matchesLocation) return false;
-      }
-
+      if (filters.status.length > 0 && !filters.status.includes(job.status as JobStatus)) return false;
+      if (filters.minMatchScore > 0 && (job.match_score || 0) < filters.minMatchScore) return false;
       return true;
     });
   }, [jobs, searchQuery, filters]);
 
-  const activeFilterCount = useMemo(() => {
-    let count = 0;
-    if (filters.status.length > 0) count++;
-    if (filters.minMatchScore > 0 || filters.maxMatchScore < 100) count++;
-    if (filters.companyTypes.length > 0) count++;
-    if (filters.locations.length > 0) count++;
-    if (filters.skills.length > 0) count++;
-    return count;
-  }, [filters]);
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-  };
-
-  const handleFilterChange = (newFilters: FilterState) => {
-    setFilters(newFilters);
-  };
-
-  const handleView = (job: Job) => {
-    if (job.job_url) {
-      window.open(job.job_url, "_blank");
-    }
-  };
-
-  const handleApply = (job: Job) => {
-    console.log("Applying to job:", job);
-  };
-
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">Jobs</h1>
-          <p className="text-gray-600 mt-1">Find and apply to your dream job</p>
-        </div>
-
-        <div className="mb-6">
-          <form onSubmit={handleSearch} className="flex items-center gap-3">
-            <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search jobs by title, company, or location..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 text-gray-900 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent placeholder:text-gray-400"
-              />
+    <div className="max-w-7xl mx-auto px-6 py-12">
+      {/* Sovereign Header Section */}
+      <section className="mb-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 pb-8 border-b border-border">
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <span className="px-2 py-0.5 bg-accent/10 text-accent text-[10px] font-mono border border-accent/20 uppercase tracking-widest">
+                Mission Discovery Active
+              </span>
+              <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">
+                Scanning Targets...
+              </span>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center gap-2 px-4 py-3 rounded-xl border transition-colors ${
-                showFilters || activeFilterCount > 0
-                  ? "bg-indigo-50 border-indigo-300 text-indigo-700"
-                  : "bg-white border-gray-200 text-gray-700 hover:bg-gray-50"
-              }`}
-            >
-              <Filter className="w-5 h-5" />
-              <span className="font-medium">Filters</span>
-              {activeFilterCount > 0 && (
-                <span className="flex items-center justify-center w-5 h-5 text-xs font-medium text-white bg-indigo-600 rounded-full">
-                  {activeFilterCount}
-                </span>
-              )}
-            </button>
-          </form>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          <div className={showFilters ? "block" : "hidden lg:block"}>
-            <div className="sticky top-24">
-              <JobFilters onFilterChange={handleFilterChange} />
-            </div>
+            <h2 className="text-4xl text-display mb-2">Discovery Hub</h2>
+            <p className="text-muted-foreground text-mono uppercase tracking-[0.2em] text-xs">
+              Autonomous Threat Identification & Strategy
+            </p>
           </div>
+          
+          <div className="flex items-center gap-4">
+             <div className="text-right">
+                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-1">Total Signals</div>
+                <div className="text-xl font-mono text-emerald-500">{jobs.length}</div>
+             </div>
+             <div className="w-12 h-12 border border-border flex items-center justify-center bg-muted/20">
+                <Activity size={20} className="text-accent" />
+             </div>
+          </div>
+        </div>
+      </section>
 
-          <div className="lg:col-span-3">
-            {loading ? (
-              <div className="space-y-4">
-                {[...Array(5)].map((_, i) => (
-                  <JobCardSkeleton key={i} />
-                ))}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        {/* Sidebar: Parameter Deck */}
+        <aside className="lg:col-span-4 space-y-6">
+           <div className="sovereign-card p-4 bg-accent/5 border border-accent/20 mb-8">
+              <div className="flex items-center gap-3">
+                 <Terminal size={14} className="text-accent" />
+                 <span className="text-[10px] font-mono uppercase tracking-widest text-accent">Deployment Search</span>
               </div>
-            ) : error ? (
-              <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
-                <p className="text-red-600">{error}</p>
-                <button
-                  onClick={fetchJobs}
-                  className="mt-4 px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg"
-                >
-                  Retry
-                </button>
+              <div className="mt-4 relative">
+                 <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                 <input 
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="QUERY TARGETS..."
+                    className="w-full bg-background border border-border/50 pl-12 pr-4 py-4 text-xs font-mono focus:border-accent outline-none transition-colors"
+                 />
               </div>
-            ) : filteredJobs.length === 0 ? (
-              <div className="bg-white border border-gray-200 rounded-xl p-12 text-center">
-                <Briefcase className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">No jobs found</h3>
-                <p className="text-gray-600 max-w-sm mx-auto">
-                  {jobs.length === 0
-                    ? "You haven't added any jobs yet. Start by adding your first job application!"
-                    : "No jobs match your current filters. Try adjusting your search criteria."}
-                </p>
+           </div>
+           
+           <JobFilters onFilterChange={(f) => setFilters(f)} />
+        </aside>
+
+        {/* Main: Signal Feed */}
+        <main className="lg:col-span-8">
+          {loading ? (
+            <div className="space-y-6">
+              {[...Array(4)].map((_, i) => (
+                <JobCardSkeleton key={i} />
+              ))}
+            </div>
+          ) : error ? (
+            <div className="sovereign-card p-12 text-center border-rose-500/20 bg-rose-500/5">
+              <p className="text-rose-500 font-mono text-sm mb-6">{error}</p>
+              <button
+                onClick={fetchJobs}
+                className="px-6 py-3 bg-rose-500 text-white text-[10px] font-mono uppercase tracking-widest"
+              >
+                [ Re-Initialize Protocol ]
+              </button>
+            </div>
+          ) : filteredJobs.length === 0 ? (
+            <div className="sovereign-card p-24 text-center">
+              <div className="w-16 h-16 border border-border flex items-center justify-center mx-auto mb-8 bg-muted/20 opacity-30">
+                <Target size={32} />
               </div>
-            ) : (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between px-2">
-                  <p className="text-sm text-gray-500">
-                    Showing {filteredJobs.length} job{filteredJobs.length !== 1 ? "s" : ""}
-                  </p>
+              <h3 className="text-display text-xl mb-2 text-muted-foreground">Zero Signals Detected</h3>
+              <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest">
+                No targets matching current parameters found in the sector.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between px-2 mb-2">
+                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">
+                  Displaying {filteredJobs.length} matching missions
                 </div>
+                <div className="flex gap-2">
+                   <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full" />
+                   <div className="w-1.5 h-1.5 bg-border rounded-full" />
+                </div>
+              </div>
+              
+              <div className="grid gap-6">
                 {filteredJobs.map((job) => (
                   <JobCard
                     key={job.id}
                     job={job}
-                    onView={handleView}
-                    onApply={handleApply}
                   />
                 ))}
               </div>
-            )}
-          </div>
-        </div>
+            </div>
+          )}
+        </main>
       </div>
     </div>
   );

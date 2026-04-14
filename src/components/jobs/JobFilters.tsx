@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { X, SlidersHorizontal, Filter } from "lucide-react";
+import { X, SlidersHorizontal, Target, CheckCircle, Search, Filter } from "lucide-react";
 
 export type JobStatus = "FOUND" | "APPLIED" | "VIEWED" | "INTERVIEW" | "OFFER" | "REJECTED";
 
@@ -19,19 +19,17 @@ export interface FilterState {
 }
 
 const STATUS_OPTIONS: { value: JobStatus; label: string }[] = [
-  { value: "FOUND", label: "Found" },
+  { value: "FOUND", label: "Discovery" },
   { value: "APPLIED", label: "Applied" },
-  { value: "VIEWED", label: "Viewed" },
-  { value: "INTERVIEW", label: "Interview" },
-  { value: "OFFER", label: "Offer" },
-  { value: "REJECTED", label: "Rejected" },
+  { value: "VIEWED", label: "Interacted" },
+  { value: "INTERVIEW", label: "Engagement" },
+  { value: "OFFER", label: "Objective Met" },
+  { value: "REJECTED", label: "Terminated" },
 ];
 
 const COMPANY_TYPES = ["Startup", "Big Tech", "Enterprise", "Consulting", "Fintech", "Healthcare"];
-
-const LOCATIONS = ["Remote", "San Francisco, CA", "New York, NY", "Austin, TX", "Seattle, WA", "London, UK"];
-
-const SKILLS = ["React", "TypeScript", "Node.js", "Python", "Go", "AWS", "PostgreSQL", "Machine Learning"];
+const LOCATIONS = ["Remote", "London", "New York", "San Francisco", "Austin", "Seattle"];
+const SKILLS = ["React", "TypeScript", "Node.js", "Python", "Go", "AWS", "Machine Learning"];
 
 export function JobFilters({ onFilterChange }: JobFiltersProps) {
   const [isOpen, setIsOpen] = useState(true);
@@ -44,218 +42,126 @@ export function JobFilters({ onFilterChange }: JobFiltersProps) {
     skills: [],
   });
 
-  const activeFilterCount = useMemo(() => {
+  const handleToggle = (key: keyof FilterState, value: any) => {
+    const current = filters[key] as any[];
+    const next = current.includes(value) ? current.filter(v => v !== value) : [...current, value];
+    const newFilters = { ...filters, [key]: next };
+    setFilters(newFilters);
+    onFilterChange?.(newFilters);
+  };
+
+  const activeCount = useMemo(() => {
     let count = 0;
-    if (filters.status.length > 0) count++;
+    if (filters.status.length) count++;
     if (filters.minMatchScore > 0 || filters.maxMatchScore < 100) count++;
-    if (filters.companyTypes.length > 0) count++;
-    if (filters.locations.length > 0) count++;
-    if (filters.skills.length > 0) count++;
+    if (filters.companyTypes.length) count++;
+    if (filters.locations.length) count++;
+    if (filters.skills.length) count++;
     return count;
   }, [filters]);
 
-  const handleStatusToggle = (status: JobStatus) => {
-    const newStatus = filters.status.includes(status)
-      ? filters.status.filter((s) => s !== status)
-      : [...filters.status, status];
-    const newFilters = { ...filters, status: newStatus };
-    setFilters(newFilters);
-    onFilterChange?.(newFilters);
-  };
-
-  const handleCompanyTypeToggle = (type: string) => {
-    const newTypes = filters.companyTypes.includes(type)
-      ? filters.companyTypes.filter((t) => t !== type)
-      : [...filters.companyTypes, type];
-    const newFilters = { ...filters, companyTypes: newTypes };
-    setFilters(newFilters);
-    onFilterChange?.(newFilters);
-  };
-
-  const handleLocationToggle = (location: string) => {
-    const newLocations = filters.locations.includes(location)
-      ? filters.locations.filter((l) => l !== location)
-      : [...filters.locations, location];
-    const newFilters = { ...filters, locations: newLocations };
-    setFilters(newFilters);
-    onFilterChange?.(newFilters);
-  };
-
-  const handleSkillToggle = (skill: string) => {
-    const newSkills = filters.skills.includes(skill)
-      ? filters.skills.filter((s) => s !== skill)
-      : [...filters.skills, skill];
-    const newFilters = { ...filters, skills: newSkills };
-    setFilters(newFilters);
-    onFilterChange?.(newFilters);
-  };
-
-  const handleMatchScoreChange = (value: number, type: "min" | "max") => {
-    const newFilters = {
-      ...filters,
-      minMatchScore: type === "min" ? value : filters.minMatchScore,
-      maxMatchScore: type === "max" ? value : filters.maxMatchScore,
-    };
-    setFilters(newFilters);
-    onFilterChange?.(newFilters);
-  };
-
-  const handleClearAll = () => {
-    const newFilters: FilterState = {
-      status: [],
-      minMatchScore: 0,
-      maxMatchScore: 100,
-      companyTypes: [],
-      locations: [],
-      skills: [],
-    };
-    setFilters(newFilters);
-    onFilterChange?.(newFilters);
-  };
-
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors"
-      >
+    <div className="sovereign-card overflow-hidden">
+      <div className="p-6 border-b border-border flex items-center justify-between bg-muted/30">
         <div className="flex items-center gap-3">
-          <SlidersHorizontal className="w-5 h-5 text-gray-600" />
-          <span className="font-medium text-gray-900">Filters</span>
-          {activeFilterCount > 0 && (
-            <span className="flex items-center justify-center w-5 h-5 text-xs font-medium text-white bg-indigo-600 rounded-full">
-              {activeFilterCount}
-            </span>
-          )}
+          <SlidersHorizontal size={18} className="text-accent" />
+          <h3 className="text-xs font-mono uppercase tracking-[0.2em]">Parameter Deck</h3>
         </div>
-        <svg
-          className={`w-5 h-5 text-gray-500 transition-transform ${isOpen ? "rotate-180" : ""}`}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
+        {activeCount > 0 && (
+          <div className="px-2 py-0.5 bg-accent text-white text-[10px] font-mono">
+            {activeCount} ACTIVE
+          </div>
+        )}
+      </div>
+
+      <div className="p-6 space-y-8">
+        {/* Status */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Vector Status</label>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {STATUS_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                onClick={() => handleToggle("status", opt.value)}
+                className={`px-3 py-1.5 text-[10px] font-mono border uppercase tracking-widest transition-all ${
+                  filters.status.includes(opt.value)
+                    ? "border-accent bg-accent/10 text-accent"
+                    : "border-border hover:border-accent/40 text-muted-foreground"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Match Score */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Relevance Threshold</label>
+            <span className="text-[10px] font-mono text-accent">{filters.minMatchScore}%+</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="10"
+            value={filters.minMatchScore}
+            onChange={(e) => {
+              const val = parseInt(e.target.value);
+              setFilters({ ...filters, minMatchScore: val });
+              onFilterChange?.({ ...filters, minMatchScore: val });
+            }}
+            className="w-full h-1 bg-border rounded-none appearance-none cursor-pointer accent-accent"
+          />
+        </div>
+
+        {/* Categories */}
+        {[
+          { label: "Entity Type", key: "companyTypes" as const, options: COMPANY_TYPES },
+          { label: "Geographic Constraint", key: "locations" as const, options: LOCATIONS },
+          { label: "Technical Assets", key: "skills" as const, options: SKILLS },
+        ].map((section) => (
+          <div key={section.key} className="space-y-4">
+            <label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">{section.label}</label>
+            <div className="flex flex-wrap gap-2">
+              {section.options.map((opt) => (
+                <button
+                  key={opt}
+                  onClick={() => handleToggle(section.key, opt)}
+                  className={`px-3 py-1.5 text-[10px] font-mono border uppercase tracking-widest transition-all ${
+                    (filters[section.key] as string[]).includes(opt)
+                      ? "border-accent bg-accent/10 text-accent"
+                      : "border-border hover:border-accent/40 text-muted-foreground"
+                  }`}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+
+        <button
+          onClick={() => {
+            const cleared = {
+              status: [],
+              minMatchScore: 0,
+              maxMatchScore: 100,
+              companyTypes: [],
+              locations: [],
+              skills: [],
+            };
+            setFilters(cleared);
+            onFilterChange?.(cleared);
+          }}
+          className="w-full py-3 border border-border text-muted-foreground hover:text-rose-400 hover:border-rose-400/40 transition-all text-[10px] font-mono uppercase tracking-widest flex items-center justify-center gap-2"
         >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
-      </button>
-
-      {isOpen && (
-        <div className="px-5 pb-5 space-y-5 border-t border-gray-100">
-          {activeFilterCount > 0 && (
-            <button
-              onClick={handleClearAll}
-              className="mt-4 flex items-center gap-1.5 text-sm text-indigo-600 hover:text-indigo-700"
-            >
-              <X className="w-4 h-4" />
-              Clear all filters
-            </button>
-          )}
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2.5">Status</label>
-            <div className="flex flex-wrap gap-2">
-              {STATUS_OPTIONS.map((option) => (
-                <button
-                  key={option.value}
-                  onClick={() => handleStatusToggle(option.value)}
-                  className={`px-3 py-1.5 text-sm rounded-lg border transition-all ${
-                    filters.status.includes(option.value)
-                      ? "bg-indigo-50 border-indigo-300 text-indigo-700"
-                      : "bg-white border-gray-200 text-gray-600 hover:border-gray-300"
-                  }`}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2.5">
-              Match Score: {filters.minMatchScore}% - {filters.maxMatchScore}%
-            </label>
-            <div className="flex items-center gap-4">
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value={filters.minMatchScore}
-                onChange={(e) => handleMatchScoreChange(parseInt(e.target.value), "min")}
-                className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
-              />
-              <span className="text-sm text-gray-500">-</span>
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value={filters.maxMatchScore}
-                onChange={(e) => handleMatchScoreChange(parseInt(e.target.value), "max")}
-                className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
-              />
-            </div>
-            <div className="flex justify-between mt-1 text-xs text-gray-400">
-              <span>0%</span>
-              <span>100%</span>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2.5">Company Type</label>
-            <div className="flex flex-wrap gap-2">
-              {COMPANY_TYPES.map((type) => (
-                <button
-                  key={type}
-                  onClick={() => handleCompanyTypeToggle(type)}
-                  className={`px-3 py-1.5 text-sm rounded-lg border transition-all ${
-                    filters.companyTypes.includes(type)
-                      ? "bg-indigo-50 border-indigo-300 text-indigo-700"
-                      : "bg-white border-gray-200 text-gray-600 hover:border-gray-300"
-                  }`}
-                >
-                  {type}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2.5">Location</label>
-            <div className="flex flex-wrap gap-2">
-              {LOCATIONS.map((location) => (
-                <button
-                  key={location}
-                  onClick={() => handleLocationToggle(location)}
-                  className={`px-3 py-1.5 text-sm rounded-lg border transition-all ${
-                    filters.locations.includes(location)
-                      ? "bg-indigo-50 border-indigo-300 text-indigo-700"
-                      : "bg-white border-gray-200 text-gray-600 hover:border-gray-300"
-                  }`}
-                >
-                  {location}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2.5">Skills</label>
-            <div className="flex flex-wrap gap-2">
-              {SKILLS.map((skill) => (
-                <button
-                  key={skill}
-                  onClick={() => handleSkillToggle(skill)}
-                  className={`px-3 py-1.5 text-sm rounded-lg border transition-all ${
-                    filters.skills.includes(skill)
-                      ? "bg-indigo-50 border-indigo-300 text-indigo-700"
-                      : "bg-white border-gray-200 text-gray-600 hover:border-gray-300"
-                  }`}
-                >
-                  {skill}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+          <X size={14} /> [ Global Reset ]
+        </button>
+      </div>
     </div>
   );
 }
