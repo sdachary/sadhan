@@ -12,7 +12,7 @@ export interface JobProcessorOptions {
   userProfile: UserProfile;
   matchThreshold?: number;
   saveAll?: boolean;
-  supabase: SupabaseClient;
+  supabase: SupabaseClient<any, any, any>;
 }
 
 function unifyToJobListing(job: UnifiedJob) {

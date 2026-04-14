@@ -11,7 +11,7 @@ export interface DashboardStats {
 }
 
 export async function getDashboardStats(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<any, any, any>,
   userId: string
 ): Promise<DashboardStats> {
   const today = new Date();

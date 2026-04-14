@@ -39,7 +39,7 @@ export function generateJobHash(job: JobInput): string {
 }
 
 export async function checkDuplicate(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<any, any, any>,
   jobHash: string
 ): Promise<{ exists: boolean; existingId?: string }> {
   try {
@@ -67,7 +67,7 @@ export async function checkDuplicate(
 }
 
 export async function saveJob(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<any, any, any>,
   job: UnifiedJob,
   userId: string
 ): Promise<string> {
@@ -113,7 +113,7 @@ export async function saveJob(
 }
 
 export async function processJobBatch(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<any, any, any>,
   jobs: UnifiedJob[],
   userId: string
 ): Promise<{ saved: number; skipped: number }> {

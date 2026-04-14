@@ -14,7 +14,7 @@ export interface STARStory {
 }
 
 export async function getSTARStories(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<any, any, any>,
   userId: string
 ): Promise<STARStory[]> {
   const { data, error } = await supabase
@@ -43,7 +43,7 @@ export async function getSTARStories(
 }
 
 export async function addSTARStory(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<any, any, any>,
   story: Omit<STARStory, 'id' | 'createdAt' | 'updatedAt'>
 ): Promise<STARStory> {
   const { data, error } = await supabase
@@ -80,7 +80,7 @@ export async function addSTARStory(
 }
 
 export async function updateSTARStory(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<any, any, any>,
   id: string,
   story: Partial<Omit<STARStory, 'id' | 'userId' | 'createdAt' | 'updatedAt'>>
 ): Promise<STARStory> {
@@ -118,7 +118,7 @@ export async function updateSTARStory(
 }
 
 export async function deleteSTARStory(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<any, any, any>,
   id: string
 ): Promise<void> {
   const { error } = await supabase

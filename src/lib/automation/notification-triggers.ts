@@ -3,7 +3,7 @@ import { ActivityType } from '../types';
 import { getSupabase } from '../supabase';
 
 async function createActivity(
-  supabase: SupabaseClient | null,
+  supabase: SupabaseClient<any, any, any> | null,
   userId: string,
   type: ActivityType,
   message: string,

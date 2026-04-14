@@ -4,7 +4,7 @@ const OLD_FILE_THRESHOLD_DAYS = 90;
 const OLD_FILE_THRESHOLD_MS = OLD_FILE_THRESHOLD_DAYS * 24 * 60 * 60 * 1000;
 
 export async function cleanupOldFiles(
-  supabase: SupabaseClient
+  supabase: SupabaseClient<any, any, any>
 ): Promise<{ deleted: number; freedMb: number }> {
   if (!supabase) {
     return { deleted: 0, freedMb: 0 };
@@ -52,7 +52,7 @@ export async function cleanupOldFiles(
 }
 
 export async function getStorageUsage(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<any, any, any>,
   userId: string
 ): Promise<{ totalMb: number; fileCount: number }> {
   if (!supabase || !userId) {

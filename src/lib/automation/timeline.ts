@@ -10,7 +10,7 @@ export interface TimelineEvent {
 }
 
 export async function getTimeline(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<any, any, any>,
   applicationId: string
 ): Promise<TimelineEvent[]> {
   if (!supabase || !applicationId) {
@@ -39,7 +39,7 @@ export async function getTimeline(
 }
 
 export async function addTimelineEvent(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<any, any, any>,
   applicationId: string,
   type: TimelineEvent['type'],
   oldValue?: string,
