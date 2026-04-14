@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { scanPortals, getDefaultPortals } from '@/lib/career-ops/scan';
-import { getCareerOpsConfig } from '@/lib/career-ops/config';
-import { getSupabase } from '@/lib/supabase';
+
+export const runtime = 'edge';
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,26 +14,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    let config = null;
-    const supabase = getSupabase();
+    const { getCareerOpsConfig } = await import('@/lib/career-ops/config');
+    const config = getCareerOpsConfig(userId || 'default');
+    const portalsConfig = getDefaultPortals();
 
-    if (supabase && userId) {
-      const { data: profile } = await supabase
-        .from('career_profiles')
-        .select('config')
-        .eq('user_id', userId)
-        .single();
-
-      if (profile?.config) {
-        config = profile.config;
-      }
-    }
-
-    if (!config) {
-      config = getCareerOpsConfig(userId || 'default');
-    }
-
-    const portalsToScan = portals && portals.length > 0 ? portals : getDefaultPortals();
+    const { scanPortals } = await import('@/lib/career-ops/scan');
+    const portalsToScan = portals && portals.length > 0 ? portals : portalsConfig;
 
     const result = await scanPortals(portalsToScan, keywords);
 
@@ -48,9 +33,17 @@ export async function POST(request: NextRequest) {
   }
 }
 
+function getDefaultPortals() {
+  return [
+    { name: 'linkedin', searchUrl: 'https://www.linkedin.com/jobs/search/?keywords={query}', selectors: { title: '.job-card-list__title', company: '.job-card-container__company-name', url: '.job-card-list__title a' } },
+    { name: 'indeed', searchUrl: 'https://www.indeed.com/jobs?q={query}', selectors: { title: '.jobTitle', company: '.companyName', url: '.jobTitle a' } },
+  ];
+}
+
 export async function GET() {
+  const portals = getDefaultPortals();
   return NextResponse.json({
-    portals: getDefaultPortals(),
+    portals,
     message: 'Use POST to scan with keywords'
   });
 }

@@ -3,6 +3,10 @@ compatibility_date = "2025-04-08"
 pages_build_output_dir = ".vercel/output/static"
 compatibility_flags = ["nodejs_compat"]
 
+[[kv_namespaces]]
+binding = "CAREEROPS"
+id = "f613cb1acb3b4e1f9f74d2bdc06a1388"
+
 [vars]
 SUPABASE_URL = "https://facurlopyzmmrjnllsnd.supabase.co"
 SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZhY3VybG9weXptbXJqbmxsc25kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0MDYyNjksImV4cCI6MjA5MDk4MjI2OX0.qA6BSbd-06rIVTx6QaWoLR2Vxofo2k8xBQ9o6rJdrLE"

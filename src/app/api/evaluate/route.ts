@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { evaluateJob } from '@/lib/career-ops/evaluate';
-import { getCareerOpsConfig } from '@/lib/career-ops/config';
-import { getSupabase } from '@/lib/supabase';
+
+export const runtime = 'edge';
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,24 +14,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    let config = null;
-    const supabase = getSupabase();
-
-    if (supabase && userId) {
-      const { data: profile } = await supabase
-        .from('career_profiles')
-        .select('config')
-        .eq('user_id', userId)
-        .single();
-
-      if (profile?.config) {
-        config = profile.config;
-      }
-    }
-
-    if (!config) {
-      config = getCareerOpsConfig(userId || 'default');
-    }
+    const { getCareerOpsConfig } = await import('@/lib/career-ops/config');
+    let config = getCareerOpsConfig(userId || 'default');
 
     if (!config) {
       return NextResponse.json(
@@ -41,6 +24,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const { evaluateJob } = await import('@/lib/career-ops/evaluate');
     const result = await evaluateJob(jobUrl || '', jobDescription, config);
 
     return NextResponse.json(result);

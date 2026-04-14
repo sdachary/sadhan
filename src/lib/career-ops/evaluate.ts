@@ -59,12 +59,14 @@ function calculateMatchScore(jobDescription: string, config: CareerOpsConfig): n
   const lower = jobDescription.toLowerCase();
   const skills = config.narrative?.superpowers || [];
   
+  if (skills.length === 0) return 50;
+  
   let matches = 0;
   for (const skill of skills) {
     if (lower.includes(skill.toLowerCase())) matches++;
   }
   
-  const baseScore = (matches / Math.max(skills.length, 1)) * 100;
+  const baseScore = (matches / skills.length) * 100;
   return Math.min(Math.round(baseScore + 20), 100);
 }
 

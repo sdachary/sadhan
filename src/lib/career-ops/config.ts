@@ -1,56 +1,78 @@
-import fs from 'fs';
-import path from 'path';
 import type { CareerOpsConfig } from './types';
 
-const CAREEROPS_DIR = path.join(process.cwd(), 'career-ops');
-
 export function getCareerOpsConfig(userId: string): CareerOpsConfig | null {
-  const profilePath = path.join(CAREEROPS_DIR, 'config', 'profile.yml');
-  
-  if (!fs.existsSync(profilePath)) {
-    return null;
+  try {
+    const cached = (global as any).__careerOpsConfig;
+    if (cached) return cached;
+    
+    const CAREEROPS_KV = (globalThis as any).CAREEROPS || (process.env as any).CAREEROPS;
+    
+    if (!CAREEROPS_KV) {
+      console.warn('CAREEROPS KV not bound');
+      return getDefaultConfig();
+    }
+    
+    const key = `career_ops_config_${userId || 'default'}`;
+    const configStr = CAREEROPS_KV.get(key);
+    
+    if (!configStr) {
+      return getDefaultConfig();
+    }
+    
+    const config = JSON.parse(configStr);
+    (global as any).__careerOpsConfig = config;
+    return config;
+  } catch (error) {
+    console.error('Failed to load career-ops config from KV:', error);
+    return getDefaultConfig();
   }
-  
-  const yaml = fs.readFileSync(profilePath, 'utf-8');
-  return parseYAML(yaml);
 }
 
-function parseYAML(yaml: string): CareerOpsConfig {
-  const config: any = {};
+function getDefaultConfig(): CareerOpsConfig {
+  return {
+    candidate: {
+      fullName: '',
+      email: '',
+      phone: '',
+      location: '',
+    },
+    targetRoles: {
+      primary: [],
+      archetypes: [],
+    },
+    narrative: {
+      headline: '',
+      exitStory: '',
+      superpowers: [],
+      proofPoints: [],
+    },
+    compensation: {
+      targetRange: '',
+      currency: 'USD',
+      minimum: '',
+      locationFlexibility: '',
+    },
+    location: {
+      country: '',
+      city: '',
+      timezone: '',
+      visaStatus: '',
+    },
+  };
+}
+
+export async function setCareerOpsConfig(userId: string, config: CareerOpsConfig): Promise<void> {
+  const CAREEROPS_KV = (globalThis as any).CAREEROPS || (process.env as any).CAREEROPS;
   
-  const lines = yaml.split('\n');
-  let currentSection: string | null = null;
-  
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) continue;
-    
-    if (trimmed.endsWith(':') && !trimmed.includes(' ')) {
-      currentSection = trimmed.slice(0, -1);
-      config[currentSection] = {};
-      continue;
-    }
-    
-    if (currentSection && trimmed.includes(':')) {
-      const [key, ...valueParts] = trimmed.split(':');
-      const value = valueParts.join(':').trim().replace(/^["']|["']$/g, '');
-      
-      if (key.trim() && value) {
-        (config[currentSection] as any)[key.trim()] = value;
-      }
-    }
+  if (!CAREEROPS_KV) {
+    throw new Error('CAREEROPS KV not bound');
   }
   
-  return config as CareerOpsConfig;
+  const key = `career_ops_config_${userId || 'default'}`;
+  await CAREEROPS_KV.put(key, JSON.stringify(config));
+  (global as any).__careerOpsConfig = config;
 }
 
 export function getPortalsConfig(): any {
-  const portalsPath = path.join(CAREEROPS_DIR, 'portals.yml');
-  
-  if (!fs.existsSync(portalsPath)) {
-    return null;
-  }
-  
-  const yaml = fs.readFileSync(portalsPath, 'utf-8');
-  return parseYAML(yaml);
+  return null;
 }
