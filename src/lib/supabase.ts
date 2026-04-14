@@ -7,7 +7,9 @@ export function getSupabase() {
   if (!supabaseUrl || !supabaseKey) {
     return null;
   }
-  return createClient(supabaseUrl, supabaseKey);
+  return createClient(supabaseUrl, supabaseKey, {
+    db: { schema: 'unnati' }
+  });
 }
 
 export const supabase = typeof window !== 'undefined' ? null : getSupabase();

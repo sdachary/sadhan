@@ -36,11 +36,11 @@ const statusIcons: Record<string, React.ReactNode> = {
 
 interface Application {
   id: string;
-  companyName: string;
-  jobTitle: string;
-  jobUrl: string | null;
+  company_name: string;
+  job_title: string;
+  job_url: string | null;
   status: string;
-  appliedAt: string;
+  applied_at: string;
 }
 
 export default function Home() {
@@ -58,8 +58,8 @@ export default function Home() {
         const res = await fetch("/api/profile");
         const data = await res.json();
         if (data.profile) {
-          setIsHuntActive(data.profile.is_active);
-          setCurrentResumeUrl(data.profile.resume_url);
+          setIsHuntActive(data.profile.is_active || false);
+          setCurrentResumeUrl(data.profile.resume_url || "");
         }
         fetchApplications();
       } catch (err) {
@@ -93,7 +93,7 @@ export default function Home() {
 
   const fetchApplications = async () => {
     try {
-      const res = await fetch("/api/applications?status=APPLIED&limit=100");
+      const res = await fetch("/api/applications?limit=100");
       const response = await res.json();
       setApplications(response.data || []);
     } catch (error) {
@@ -121,7 +121,15 @@ export default function Home() {
       await fetch("/api/applications", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, resumeUrl, status: "APPLIED" }),
+        body: JSON.stringify({ 
+          company_name: data.companyName,
+          job_title: data.jobTitle,
+          job_url: data.jobUrl,
+          cover_letter: data.coverLetter,
+          notes: data.notes,
+          resumeUrl, 
+          status: "APPLIED" 
+        }),
       });
 
       reset();
@@ -396,11 +404,11 @@ export default function Home() {
                   >
                     <div className="flex items-center gap-5">
                       <div className="w-12 h-12 border-2 border-black flex items-center justify-center font-display text-lg">
-                        {app.companyName.charAt(0)}
+                        {(app.company_name || "?").charAt(0)}
                       </div>
                       <div>
-                        <h4 className="text-lg font-display">{app.jobTitle}</h4>
-                        <p className="text-sm font-mono text-gray-500">{app.companyName}</p>
+                        <h4 className="text-lg font-display">{app.job_title}</h4>
+                        <p className="text-sm font-mono text-gray-500">{app.company_name}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-5">
@@ -408,7 +416,7 @@ export default function Home() {
                         {app.status}
                       </span>
                       <span className="text-xs font-mono text-gray-500 w-24">
-                        {new Date(app.appliedAt).toLocaleDateString()}
+                        {app.applied_at ? new Date(app.applied_at).toLocaleDateString() : "N/A"}
                       </span>
                     </div>
                   </div>
