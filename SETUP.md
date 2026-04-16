@@ -10,7 +10,7 @@ Follow these steps to set up **Unnati** on your local machine.
 
 ## 2. Environment Setup
 
-Copy the example configuration (if one exists) or create a `.env.local` file in the root:
+Create a `.env.local` file in the root:
 
 ```env
 # Supabase (Required)
@@ -32,7 +32,37 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 3.  Copy and paste the entire content of `schema.sql` from this repository.
 4.  Run the query. This will create the `unnati` schema and all required tables.
 
-## 4. Local Installation
+### Schema Overview
+
+| Table | Description |
+|-------|-------------|
+| `user_profiles` | User profiles and preferences |
+| `applications` | Job applications and their status |
+| `job_listings` | Jobs found from various portals |
+| `application_documents` | Tailored resumes and cover letters |
+| `approval_queue` | Jobs pending approval before applying |
+| `portal_credentials` | Encrypted credentials for job portals |
+| `activities` | Activity log for all actions |
+| `notifications` | User notifications |
+| `ai_cache` | Cached AI responses |
+
+## 4. Portal Credential Setup
+
+Add your job portal credentials to enable auto-applications:
+
+1.  Go to **Settings** in the dashboard.
+2.  Click **Add Credential** for the desired portal.
+3.  Enter your username and password.
+4.  Credentials are encrypted before storage.
+
+Supported portals:
+- LinkedIn
+- Indeed
+- Naukri
+- Glassdoor
+- Foundit
+
+## 5. Local Installation
 
 ```bash
 # Clone the repository
@@ -50,7 +80,25 @@ Your application should now be running at [http://localhost:3000](http://localho
 
 ---
 
-## 🔧 Troubleshooting
+## API Endpoints
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/auth/callback` | GET | OAuth callback handler |
+| `/api/auth/refresh` | POST | Refresh auth token |
+| `/api/jobs/scan` | POST | Trigger job scan |
+| `/api/jobs/search` | GET | Search jobs |
+| `/api/applications` | GET/POST | List/create applications |
+| `/api/applications/[id]` | GET/PATCH/DELETE | Manage application |
+| `/api/applications/[id]/approve` | POST | Approve for apply |
+| `/api/applications/[id]/tailor` | POST | Generate tailored resume |
+| `/api/credentials` | GET/POST | Manage portal credentials |
+| `/api/credentials/[id]` | DELETE | Remove credential |
+
+---
+
+## Troubleshooting
 
 - **Supabase Connectivity**: Ensure you added the `db: { schema: 'unnati' }` configuration if you manually initialize the client.
-- **Edge Runtime Errors**: Remember that API routes use the Edge Runtime. Avoid using Node.js built-ins like `fs`, `path`, or `child_process` in `src/app/api`.
+- **Edge Runtime Errors**: API routes use the Edge Runtime. Avoid using Node.js built-ins like `fs`, `path`, or `child_process` in `src/app/api`.
+- **Credential Errors**: Make sure portal credentials are valid and not expired.
