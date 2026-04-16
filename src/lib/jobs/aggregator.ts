@@ -63,7 +63,7 @@ export interface ParsedJob {
 }
 
 export async function searchAllPortals(params: SearchParams): Promise<ParsedJob[]> {
-  const { keywords, location, portals = ['remotive', 'adzuna'], remote_only } = params;
+  const { keywords, location, portals = ['linkedin', 'indeed', 'naukri', 'glassdoor', 'foundit'], remote_only } = params;
   
   try {
     const jobs = await searchJobs({

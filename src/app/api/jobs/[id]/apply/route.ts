@@ -16,6 +16,8 @@ export async function POST(
   try {
     const { id } = await params;
     const body = await request.json();
+    // Note: Auth is simplified - user_id comes from request body
+    // TODO: Replace with proper auth (e.g., session/JWT) when auth is implemented
     const { user_id, cover_letter, notes } = body;
 
     const supabase = getSupabase();

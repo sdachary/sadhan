@@ -18,16 +18,9 @@ export async function GET(request: Request) {
 
     let query = supabase.from('job_listings').select('*', { count: 'exact' });
 
-    const { data: profile } = await supabase
-      .from('user_profiles')
-      .select('id')
-      .limit(1)
-      .single();
-    
-    const userId = profile?.id;
-    if (userId) {
-      query = query.eq('user_id', userId);
-    }
+    // Note: User filtering disabled until full auth is implemented
+    // Re-enable: const { data: profile } = await supabase.from('user_profiles').select('id').limit(1).single();
+    // if (profile?.id) { query = query.eq('user_id', profile.id); }
 
     if (minScore > 0) {
       query = query.gte('match_score', minScore);
