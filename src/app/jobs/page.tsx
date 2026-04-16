@@ -1,24 +1,15 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { Search, Plus, X, Briefcase, MapPin, Filter, Terminal, Activity, Target } from "lucide-react";
-import { JobFilters, FilterState, JobStatus } from "@/components/jobs/JobFilters";
-import { JobCard, JobCardSkeleton, Job } from "@/components/jobs/JobCard";
+import { Search, Filter } from "lucide-react";
+import { JobCardSimple } from "@/components/jobs/JobCardSimple";
 
 export default function JobsPage() {
-  const [jobs, setJobs] = useState<Job[]>([]);
+  const [jobs, setJobs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [filters, setFilters] = useState<FilterState>({
-    status: [],
-    minMatchScore: 0,
-    maxMatchScore: 100,
-    companyTypes: [],
-    locations: [],
-    skills: [],
-  });
   const [searchQuery, setSearchQuery] = useState("");
-  const [showFilters, setShowFilters] = useState(true);
+  const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const fetchJobs = useCallback(async () => {
     setLoading(true);
@@ -51,119 +42,81 @@ export default function JobsPage() {
           job.location?.toLowerCase().includes(query);
         if (!matchesSearch) return false;
       }
-      if (filters.status.length > 0 && !filters.status.includes(job.status as JobStatus)) return false;
-      if (filters.minMatchScore > 0 && (job.match_score || 0) < filters.minMatchScore) return false;
+      if (statusFilter !== "all" && job.status !== statusFilter) return false;
       return true;
     });
-  }, [jobs, searchQuery, filters]);
+  }, [jobs, searchQuery, statusFilter]);
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-12">
-      {/* Sovereign Header Section */}
-      <section className="mb-12">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 pb-8 border-b border-border">
-          <div>
-            <div className="flex items-center gap-2 mb-4">
-              <span className="px-2 py-0.5 bg-accent/10 text-accent text-[10px] font-mono border border-accent/20 uppercase tracking-widest">
-                Job Discovery
-              </span>
-              <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">
-                Finding jobs...
-              </span>
-            </div>
-            <h2 className="text-4xl text-display mb-2">Discovery Hub</h2>
-            <p className="text-muted-foreground text-mono uppercase tracking-[0.2em] text-xs">
-              Job Matching
-            </p>
-          </div>
-          
-          <div className="flex items-center gap-4">
-             <div className="text-right">
-                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-1">Total Signals</div>
-                <div className="text-xl font-mono text-emerald-500">{jobs.length}</div>
-             </div>
-             <div className="w-12 h-12 border border-border flex items-center justify-center bg-muted/20">
-                <Activity size={20} className="text-accent" />
-             </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-        {/* Sidebar: Parameter Deck */}
-        <aside className="lg:col-span-4 space-y-6">
-           <div className="sovereign-card p-4 bg-accent/5 border border-accent/20 mb-8">
-              <div className="flex items-center gap-3">
-                 <Terminal size={14} className="text-accent" />
-                 <span className="text-[10px] font-mono uppercase tracking-widest text-accent">Deployment Search</span>
-              </div>
-              <div className="mt-4 relative">
-                 <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                 <input 
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                     placeholder="Search jobs..."
-                    className="w-full bg-background border border-border/50 pl-12 pr-4 py-4 text-xs font-mono focus:border-accent outline-none transition-colors"
-                 />
-              </div>
-           </div>
-           
-           <JobFilters onFilterChange={(f) => setFilters(f)} />
-        </aside>
-
-        {/* Main: Signal Feed */}
-        <main className="lg:col-span-8">
-          {loading ? (
-            <div className="space-y-6">
-              {[...Array(4)].map((_, i) => (
-                <JobCardSkeleton key={i} />
-              ))}
-            </div>
-          ) : error ? (
-            <div className="sovereign-card p-12 text-center border-rose-500/20 bg-rose-500/5">
-              <p className="text-rose-500 font-mono text-sm mb-6">{error}</p>
-              <button
-                onClick={fetchJobs}
-                className="px-6 py-3 bg-rose-500 text-white text-[10px] font-mono uppercase tracking-widest"
-              >
-                [ Try Again ]
-              </button>
-            </div>
-          ) : filteredJobs.length === 0 ? (
-            <div className="sovereign-card p-24 text-center">
-              <div className="w-16 h-16 border border-border flex items-center justify-center mx-auto mb-8 bg-muted/20 opacity-30">
-                <Target size={32} />
-              </div>
-              <h3 className="text-display text-xl mb-2 text-muted-foreground">Zero Signals Detected</h3>
-              <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest">
-                No matching jobs found
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between px-2 mb-2">
-                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">
-                  Showing {filteredJobs.length} jobs
-                </div>
-                <div className="flex gap-2">
-                   <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full" />
-                   <div className="w-1.5 h-1.5 bg-border rounded-full" />
-                </div>
-              </div>
-              
-              <div className="grid gap-6">
-                {filteredJobs.map((job) => (
-                  <JobCard
-                    key={job.id}
-                    job={job}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-        </main>
+    <div className="max-w-4xl mx-auto px-6 py-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">Find Jobs</h1>
+        <p className="text-gray-600">Browse and apply for open positions that match your skills.</p>
       </div>
+
+      <div className="flex flex-col sm:flex-row gap-4 mb-8">
+        <div className="flex-1 relative">
+          <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search by job title, company, or location..."
+            className="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-xl focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all"
+          />
+        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="px-4 py-3 border border-gray-200 rounded-xl focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all bg-white"
+        >
+          <option value="all">All Status</option>
+          <option value="FOUND">New</option>
+          <option value="APPLIED">Applied</option>
+          <option value="VIEWED">Viewed</option>
+          <option value="INTERVIEW">Interview</option>
+          <option value="OFFER">Offer</option>
+          <option value="REJECTED">Rejected</option>
+        </select>
+      </div>
+
+      {loading ? (
+        <div className="space-y-4">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="bg-white rounded-xl p-5 border border-gray-100 animate-pulse">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 bg-gray-100 rounded-lg" />
+                <div className="flex-1">
+                  <div className="h-5 bg-gray-100 w-1/3 mb-3 rounded" />
+                  <div className="h-4 bg-gray-50 w-1/4 rounded" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : error ? (
+        <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
+          <p className="text-red-600 mb-4">{error}</p>
+          <button
+            onClick={fetchJobs}
+            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+          >
+            Try Again
+          </button>
+        </div>
+      ) : filteredJobs.length === 0 ? (
+        <div className="bg-gray-50 rounded-xl p-12 text-center">
+          <p className="text-gray-500 mb-2">No jobs found</p>
+          <p className="text-sm text-gray-400">Try adjusting your search or filters.</p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <p className="text-sm text-gray-500 mb-4">{filteredJobs.length} job{filteredJobs.length !== 1 ? "s" : ""} found</p>
+          {filteredJobs.map((job) => (
+            <JobCardSimple key={job.id} job={job} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

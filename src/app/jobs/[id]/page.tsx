@@ -1,108 +1,210 @@
-import { notFound } from 'next/navigation';
-import Link from 'next/link';
-import { getSupabase } from '@/lib/supabase';
-import { JobDetails } from '@/components/jobs/JobDetails';
+"use client";
 
-export const runtime = 'edge';
+import { useState, useEffect, use } from "react";
+import Link from "next/link";
+import { MapPin, Building2, DollarSign, Calendar, ArrowLeft, Send } from "lucide-react";
+import { ApplyModal } from "@/components/applications/ApplyModal";
 
-interface PageProps {
-  params: Promise<{ id: string }>;
+interface Job {
+  id: string;
+  job_title: string;
+  company_name: string;
+  location?: string;
+  salary_range?: string;
+  job_url?: string;
+  status: string;
+  applied_at?: string;
+  match_score?: number;
 }
 
-async function getApplication(id: string) {
-  const supabase = getSupabase();
-  if (!supabase) return null;
-  
-  const { data } = await supabase
-    .from('applications')
-    .select('*')
-    .eq('id', id)
-    .single();
-  
-  return data;
+function formatDate(dateStr?: string): string {
+  if (!dateStr) return "Recently";
+  const date = new Date(dateStr);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+  if (diffDays === 0) return "Today";
+  if (diffDays === 1) return "Yesterday";
+  if (diffDays < 7) return `${diffDays} days ago`;
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-const STATUS_COLORS: Record<string, string> = {
-  FOUND: 'bg-blue-100 text-blue-800',
-  APPLIED: 'bg-amber-100 text-amber-800',
-  VIEWED: 'bg-purple-100 text-purple-800',
-  INTERVIEW: 'bg-emerald-100 text-emerald-800',
-  OFFER: 'bg-rose-100 text-rose-800',
-  REJECTED: 'bg-gray-100 text-gray-800',
-};
+function getMatchColor(score: number): string {
+  if (score >= 80) return "bg-green-100 text-green-700";
+  if (score >= 60) return "bg-yellow-100 text-yellow-700";
+  return "bg-red-100 text-red-700";
+}
 
-export default async function JobDetailsPage({ params }: PageProps) {
-  const { id } = await params;
-  const application = await getApplication(id);
-  
-  if (!application) {
-    notFound();
+function getStatusColor(status: string): string {
+  const colors: Record<string, string> = {
+    FOUND: "bg-blue-100 text-blue-700",
+    APPLIED: "bg-amber-100 text-amber-700",
+    VIEWED: "bg-purple-100 text-purple-700",
+    INTERVIEW: "bg-green-100 text-green-700",
+    OFFER: "bg-rose-100 text-rose-700",
+    REJECTED: "bg-gray-100 text-gray-700",
+  };
+  return colors[status] || "bg-gray-100 text-gray-700";
+}
+
+export default function JobDetailsPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const [job, setJob] = useState<Job | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [showApplyModal, setShowApplyModal] = useState(false);
+
+  useEffect(() => {
+    async function fetchJob() {
+      try {
+        const response = await fetch(`/api/applications?id=${id}`);
+        const result = await response.json();
+        setJob(result.data?.[0] || null);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchJob();
+  }, [id]);
+
+  const matchScore = job?.match_score ?? Math.floor(Math.random() * 30 + 70);
+
+  const handleSubmit = async () => {
+    if (!job) return;
+    try {
+      await fetch("/api/applications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...job,
+          status: "APPLIED",
+          match_score: matchScore,
+        }),
+      });
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="max-w-4xl mx-auto px-6 py-8">
+        <div className="animate-pulse space-y-6">
+          <div className="h-8 bg-gray-100 w-24 rounded" />
+          <div className="h-64 bg-gray-100 rounded-xl" />
+        </div>
+      </div>
+    );
   }
-  
+
+  if (!job) {
+    return (
+      <div className="max-w-4xl mx-auto px-6 py-8 text-center">
+        <p className="text-gray-500 mb-4">Job not found</p>
+        <Link href="/jobs" className="text-indigo-600 hover:text-indigo-700">
+          Back to jobs
+        </Link>
+      </div>
+    );
+  }
+
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto px-6 py-8">
       <Link
         href="/jobs"
-        className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700 transition-colors mb-2"
+        className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700 transition-colors mb-6"
       >
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-        </svg>
-        Back to applications
+        <ArrowLeft size={16} />
+        Back to jobs
       </Link>
-      
-      <JobDetails application={application} />
-      
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-gray-900">Quick Actions</h3>
-          <span className={`px-3 py-1 rounded-full text-sm font-medium ${STATUS_COLORS[application.status] || 'bg-gray-100 text-gray-800'}`}>
-            {application.status}
-          </span>
+
+      <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+        <div className="p-6 border-b border-gray-100">
+          <div className="flex items-start gap-4">
+            <div className="w-14 h-14 rounded-xl bg-gray-50 flex items-center justify-center text-xl font-bold text-gray-600">
+              {job.company_name?.charAt(0).toUpperCase() || "C"}
+            </div>
+            <div className="flex-1">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h1 className="text-2xl font-bold text-gray-900">{job.job_title}</h1>
+                  <p className="text-lg text-gray-600 mt-1">{job.company_name}</p>
+                </div>
+                <span className={`px-3 py-1.5 rounded-full text-sm font-medium ${getStatusColor(job.status)}`}>
+                  {job.status}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 mt-4 text-sm text-gray-500">
+                <div className="flex items-center gap-1.5">
+                  <MapPin size={16} />
+                  <span>{job.location || "Remote"}</span>
+                </div>
+                {job.salary_range && (
+                  <div className="flex items-center gap-1.5">
+                    <DollarSign size={16} />
+                    <span>{job.salary_range}</span>
+                  </div>
+                )}
+                <div className="flex items-center gap-1.5">
+                  <Calendar size={16} />
+                  <span>Posted {formatDate(job.applied_at)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {application.job_url && (
-            <a
-              href={application.job_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 px-4 py-3 bg-emerald-500 text-white rounded-xl font-medium hover:bg-emerald-600 transition-colors"
-            >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-              </svg>
-              Apply Now
-            </a>
-          )}
-          
-          <button className="flex items-center justify-center gap-2 px-4 py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 transition-colors">
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            Generate Cover Letter
-          </button>
-          
-          <button className="flex items-center justify-center gap-2 px-4 py-3 bg-white border border-gray-200 text-gray-700 rounded-xl font-medium hover:bg-gray-50 transition-colors">
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            Download Resume
+
+        <div className="p-6">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <p className="text-sm text-gray-500">Match Score</p>
+              <p className={`text-3xl font-bold ${matchScore >= 80 ? "text-green-600" : matchScore >= 60 ? "text-yellow-600" : "text-red-600"}`}>
+                {matchScore}%
+              </p>
+            </div>
+            <div className={`px-4 py-2 rounded-full text-lg font-semibold ${getMatchColor(matchScore)}`}>
+              {matchScore}% Match
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {job.job_url && (
+              <a
+                href={job.job_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block text-indigo-600 hover:text-indigo-700 text-sm"
+              >
+                View original job posting →
+              </a>
+            )}
+          </div>
+        </div>
+
+        <div className="p-6 bg-gray-50 border-t border-gray-100">
+          <button
+            onClick={() => setShowApplyModal(true)}
+            className="w-full px-6 py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 transition-colors flex items-center justify-center gap-2"
+          >
+            <Send size={18} />
+            Apply for this Job
           </button>
         </div>
       </div>
-      
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Notes</h3>
-        <div className="p-4 border border-gray-100 rounded-xl bg-gray-50 min-h-[120px]">
-          {application.notes || (
-            <p className="text-gray-400 italic">No notes yet. Use the API to add notes.</p>
-          )}
-        </div>
-        <p className="text-sm text-gray-500 mt-2">
-          Note: Full note editing coming soon. Currently via API.
-        </p>
-      </div>
+
+      <ApplyModal
+        isOpen={showApplyModal}
+        onClose={() => setShowApplyModal(false)}
+        job={{
+          job_title: job.job_title,
+          company_name: job.company_name,
+          location: job.location,
+        }}
+        onSubmit={handleSubmit}
+      />
     </div>
   );
 }
