@@ -119,7 +119,7 @@ export function QuickActions() {
             )}
           </div>
           <span className={`text-sm font-medium ${isHuntActive ? 'text-green-700' : 'text-amber-700'}`}>
-            {isHuntActive ? 'Hunt On' : 'Start Hunt'}
+            {isHuntActive ? 'Active' : 'Auto-search'}
           </span>
         </button>
 

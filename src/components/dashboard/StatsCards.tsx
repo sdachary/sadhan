@@ -172,16 +172,14 @@ export function StatsCards() {
   }
 
   const cards = [
-    { icon: '📋', label: 'Total Applications', value: stats.totalApplications, color: 'bg-blue-500' },
-    { icon: '✨', label: 'Jobs Found Today', value: stats.jobsFoundToday, color: 'bg-emerald-500' },
+    { icon: '📋', label: 'Applications', value: stats.totalApplications, color: 'bg-blue-500' },
     { icon: '⏳', label: 'Pending Review', value: stats.pendingReview, color: 'bg-amber-500' },
-    { icon: '📅', label: 'Interviews Scheduled', value: stats.interviewsScheduled, color: 'bg-purple-500' },
-    { icon: '🎁', label: 'Offers Received', value: stats.offersReceived, color: 'bg-rose-500' },
-    { icon: '🔥', label: 'Active Days', value: stats.activeDays, color: 'bg-orange-500' },
+    { icon: '📅', label: 'Interviews', value: stats.interviewsScheduled, color: 'bg-purple-500' },
+    { icon: '📬', label: 'Responses', value: stats.offersReceived, color: 'bg-emerald-500' },
   ];
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
       {cards.map((card, index) => (
         <StatCard
           key={card.label}
