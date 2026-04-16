@@ -27,11 +27,11 @@ export default function JobsPage() {
       const params = new URLSearchParams();
       params.set("limit", "100");
       const response = await fetch(`/api/applications?${params.toString()}`);
-      if (!response.ok) throw new Error("Connection Failure: Failed to sync mission data.");
+      if (!response.ok) throw new Error("Failed to load jobs");
       const result = await response.json();
       setJobs(result.data || []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Operational Error: Unknown exception detected.");
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -65,15 +65,15 @@ export default function JobsPage() {
           <div>
             <div className="flex items-center gap-2 mb-4">
               <span className="px-2 py-0.5 bg-accent/10 text-accent text-[10px] font-mono border border-accent/20 uppercase tracking-widest">
-                Mission Discovery Active
+                Job Discovery
               </span>
               <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">
-                Scanning Targets...
+                Finding jobs...
               </span>
             </div>
             <h2 className="text-4xl text-display mb-2">Discovery Hub</h2>
             <p className="text-muted-foreground text-mono uppercase tracking-[0.2em] text-xs">
-              Autonomous Threat Identification & Strategy
+              Job Matching
             </p>
           </div>
           
@@ -103,7 +103,7 @@ export default function JobsPage() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="QUERY TARGETS..."
+                     placeholder="Search jobs..."
                     className="w-full bg-background border border-border/50 pl-12 pr-4 py-4 text-xs font-mono focus:border-accent outline-none transition-colors"
                  />
               </div>
@@ -127,7 +127,7 @@ export default function JobsPage() {
                 onClick={fetchJobs}
                 className="px-6 py-3 bg-rose-500 text-white text-[10px] font-mono uppercase tracking-widest"
               >
-                [ Re-Initialize Protocol ]
+                [ Try Again ]
               </button>
             </div>
           ) : filteredJobs.length === 0 ? (
@@ -137,14 +137,14 @@ export default function JobsPage() {
               </div>
               <h3 className="text-display text-xl mb-2 text-muted-foreground">Zero Signals Detected</h3>
               <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest">
-                No targets matching current parameters found in the sector.
+                No matching jobs found
               </p>
             </div>
           ) : (
             <div className="space-y-6">
               <div className="flex items-center justify-between px-2 mb-2">
                 <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">
-                  Displaying {filteredJobs.length} matching missions
+                  Showing {filteredJobs.length} jobs
                 </div>
                 <div className="flex gap-2">
                    <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full" />

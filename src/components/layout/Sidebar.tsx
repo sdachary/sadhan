@@ -7,11 +7,7 @@ import {
   LayoutDashboard,
   Briefcase,
   Send,
-  Star,
-  GraduationCap,
-  BarChart3,
   Settings,
-  HelpCircle,
   ChevronLeft,
   ChevronRight,
   Bell,
@@ -28,17 +24,12 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Jobs", href: "/jobs", icon: Briefcase, badge: 12 },
-  { label: "Applied", href: "/applied", icon: Send },
-  { label: "Shortlist", href: "/shortlist", icon: Star, badge: 3 },
-  { label: "Interview Prep", href: "/interview", icon: GraduationCap },
-  { label: "Analytics", href: "/analytics", icon: BarChart3 },
+  { label: "Jobs", href: "/jobs", icon: Briefcase },
+  { label: "Applications", href: "/applied", icon: Send },
+  { label: "Settings", href: "/settings", icon: Settings },
 ];
 
-const bottomNavItems: NavItem[] = [
-  { label: "Settings", href: "/settings", icon: Settings },
-  { label: "Help", href: "/help", icon: HelpCircle },
-];
+
 
 interface SidebarProps {
   isOpen?: boolean;
@@ -168,43 +159,7 @@ export function Sidebar({ isOpen = true, onToggle }: SidebarProps) {
           </ul>
         </nav>
 
-        {/* Bottom Navigation */}
-        <div className="border-t border-gray-200 p-4">
-          <ul className="space-y-1">
-            {bottomNavItems.map((item) => {
-              const Icon = item.icon;
-              const active = isActive(item.href);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className={`
-                      group flex items-center rounded-lg px-3 py-2.5
-                      transition-all duration-200
-                      ${
-                        active
-                          ? "bg-indigo-50 text-indigo-700"
-                          : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"
-                      }
-                      ${isCollapsed ? "justify-center" : ""}
-                    `}
-                  >
-                    <Icon
-                      className={`h-5 w-5 shrink-0 ${
-                        active ? "text-indigo-600" : "text-gray-500"
-                      }`}
-                    />
-                    {!isCollapsed && (
-                      <span className="ml-3 text-sm font-medium">
-                        {item.label}
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+
       </aside>
 
       {/* Mobile toggle button */}
