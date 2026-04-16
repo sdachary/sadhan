@@ -59,15 +59,15 @@ export function PendingApprovals() {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-2xl p-6 border border-gray-200">
+      <div className="bg-muted rounded-2xl p-6 border border-border">
         <div className="flex items-center gap-2 mb-6">
-          <Clock className="w-5 h-5 text-gray-400" />
-          <h2 className="text-lg font-semibold text-gray-900">
+          <Clock className="w-5 h-5 text-muted-foreground" />
+          <h2 className="text-lg font-semibold text-foreground">
             Pending Approvals
           </h2>
         </div>
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
+          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
         </div>
       </div>
     );
@@ -75,17 +75,17 @@ export function PendingApprovals() {
 
   if (approvals.length === 0) {
     return (
-      <div className="bg-white rounded-2xl p-6 border border-gray-200">
+      <div className="bg-muted rounded-2xl p-6 border border-border">
         <div className="flex items-center gap-2 mb-6">
-          <Clock className="w-5 h-5 text-gray-400" />
-          <h2 className="text-lg font-semibold text-gray-900">
+          <Clock className="w-5 h-5 text-muted-foreground" />
+          <h2 className="text-lg font-semibold text-foreground">
             Pending Approvals
           </h2>
         </div>
         <div className="text-center py-12">
-          <CheckCircle className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-500 mb-2">All caught up!</p>
-          <p className="text-sm text-gray-400">
+          <CheckCircle className="w-12 h-12 text-muted-foreground/50 mx-auto mb-4" />
+          <p className="text-foreground mb-2">All caught up!</p>
+          <p className="text-sm text-muted-foreground">
             No pending items need your approval
           </p>
         </div>
@@ -94,15 +94,15 @@ export function PendingApprovals() {
   }
 
   return (
-    <div className="bg-white rounded-2xl p-6 border border-gray-200">
+    <div className="bg-muted rounded-2xl p-6 border border-border">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
-          <Clock className="w-5 h-5 text-gray-400" />
-          <h2 className="text-lg font-semibold text-gray-900">
+          <Clock className="w-5 h-5 text-muted-foreground" />
+          <h2 className="text-lg font-semibold text-foreground">
             Pending Approvals
           </h2>
         </div>
-        <span className="px-2 py-1 bg-amber-100 text-amber-700 text-xs font-medium rounded-full">
+        <span className="px-2 py-1 bg-amber-500/20 text-amber-400 text-xs font-medium rounded-full">
           {approvals.length} pending
         </span>
       </div>
@@ -111,14 +111,14 @@ export function PendingApprovals() {
         {approvals.map((approval) => (
           <div
             key={approval.id}
-            className="p-4 rounded-xl border border-gray-100"
+            className="p-4 rounded-xl border border-border bg-background/50"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1 min-w-0">
-                <h3 className="font-medium text-gray-900">
+                <h3 className="font-medium text-foreground">
                   {approval.job_title}
                 </h3>
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-sm text-muted-foreground mt-1">
                   {approval.company}
                 </p>
               </div>
@@ -126,7 +126,7 @@ export function PendingApprovals() {
                 <button
                   onClick={() => handleAction(approval.id, "approved")}
                   disabled={processing === approval.id}
-                  className="p-2 rounded-lg bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition-colors disabled:opacity-50"
+                  className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 transition-colors disabled:opacity-50"
                 >
                   {processing === approval.id ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -137,7 +137,7 @@ export function PendingApprovals() {
                 <button
                   onClick={() => handleAction(approval.id, "rejected")}
                   disabled={processing === approval.id}
-                  className="p-2 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 transition-colors disabled:opacity-50"
+                  className="p-2 rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors disabled:opacity-50"
                 >
                   <XCircle className="w-4 h-4" />
                 </button>

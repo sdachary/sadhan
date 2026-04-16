@@ -38,18 +38,18 @@ export default function CVPage() {
 
   return (
     <div className="max-w-4xl mx-auto p-6">
-      <h1 className="text-3xl font-bold mb-8">CV Generator</h1>
+      <h1 className="text-3xl font-bold text-foreground mb-8">CV Generator</h1>
       
       {!cvHtml ? (
         <div className="space-y-4">
-          <p className="text-gray-600">
+          <p className="text-muted-foreground">
             Generate a tailored CV based on your Career-Ops profile.
           </p>
           
           <button
             onClick={() => handleGenerate()}
             disabled={generating}
-            className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg disabled:opacity-50"
+            className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg disabled:opacity-50 hover:bg-blue-500 transition-colors"
           >
             {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
             {generating ? "Generating..." : "Generate CV"}
@@ -60,23 +60,23 @@ export default function CVPage() {
           <div className="flex gap-2">
             <button
               onClick={handleDownload}
-              className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg"
+              className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-500 transition-colors"
             >
               <Download className="w-4 h-4" />
               Download HTML
             </button>
             <button
               onClick={() => setCvHtml(null)}
-              className="px-6 py-3 border rounded-lg"
+              className="px-6 py-3 border border-border rounded-lg text-foreground hover:bg-muted transition-colors"
             >
               Generate New
             </button>
           </div>
           
-          <div className="border rounded-lg p-4 bg-white">
+          <div className="border border-border rounded-lg p-4 bg-muted">
             <iframe
               srcDoc={cvHtml}
-              className="w-full h-[600px] border"
+              className="w-full h-[600px] border border-border rounded"
               title="CV Preview"
             />
           </div>

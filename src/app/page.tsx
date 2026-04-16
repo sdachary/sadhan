@@ -29,17 +29,21 @@ export default function Home() {
   return (
     <div className="max-w-7xl mx-auto px-6 py-12">
       <section className="mb-12">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-gray-200">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-border">
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <span className="px-3 py-1 bg-emerald-100 text-emerald-700 text-xs font-medium rounded-full">
+              <span className={`px-3 py-1 text-xs font-medium rounded-full ${
+                isActive 
+                  ? 'bg-emerald-500/20 text-emerald-400' 
+                  : 'bg-amber-500/20 text-amber-400'
+              }`}>
                 {isActive ? "Active" : "Setup needed"}
               </span>
             </div>
-            <h1 className="text-4xl font-bold text-gray-900 mb-2">
+            <h1 className="text-4xl font-bold text-foreground mb-2">
               Welcome to Unnati
             </h1>
-            <p className="text-gray-500 text-lg">
+            <p className="text-muted-foreground text-lg">
               Your AI-powered job search assistant
             </p>
           </div>
@@ -58,20 +62,20 @@ export default function Home() {
       </section>
 
       <section className="mb-12">
-        <div className="bg-gradient-to-r from-indigo-50 to-violet-50 rounded-2xl p-8 border border-indigo-100">
+        <div className="bg-gradient-to-r from-indigo-500/10 to-violet-500/10 rounded-2xl p-8 border border-indigo-500/20">
           <div className="flex items-center gap-3 mb-4">
-            <Sparkles className="w-5 h-5 text-indigo-600" />
-            <h2 className="text-xl font-semibold text-gray-900">
+            <Sparkles className="w-5 h-5 text-indigo-400" />
+            <h2 className="text-xl font-semibold text-foreground">
               Need to find new jobs?
             </h2>
           </div>
-          <p className="text-gray-600 mb-6 max-w-2xl">
+          <p className="text-muted-foreground mb-6 max-w-2xl">
             Let Unnati scan job boards and find positions that match your profile.
             We will recommend jobs for you to review and apply.
           </p>
           <Link
             href="/jobs"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-500 transition-colors"
           >
             <Briefcase className="w-5 h-5" />
             Browse Jobs

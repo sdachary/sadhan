@@ -63,31 +63,31 @@ export function QuickActions() {
   }, [router]);
 
   return (
-    <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-      <h2 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
+    <div className="bg-muted rounded-2xl p-6 border border-border">
+      <h2 className="text-lg font-semibold text-foreground mb-4">Quick Actions</h2>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <button
           onClick={handleAddJob}
-          className="flex flex-col items-center justify-center gap-2 p-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 transition-colors group"
+          className="flex flex-col items-center justify-center gap-2 p-4 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 transition-colors group"
         >
-          <div className="w-10 h-10 rounded-lg bg-indigo-500 flex items-center justify-center text-white shadow-md group-hover:scale-110 transition-transform">
+          <div className="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-md group-hover:scale-110 transition-transform">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
             </svg>
           </div>
-          <span className="text-sm font-medium text-indigo-700">Add Job</span>
+          <span className="text-sm font-medium text-indigo-400">Add Job</span>
         </button>
 
         <button
           onClick={handleRefreshJobs}
-          className="flex flex-col items-center justify-center gap-2 p-4 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors group"
+          className="flex flex-col items-center justify-center gap-2 p-4 rounded-xl bg-muted-foreground/5 hover:bg-muted-foreground/10 border border-border transition-colors group"
         >
-          <div className="w-10 h-10 rounded-lg bg-gray-500 flex items-center justify-center text-white shadow-md group-hover:rotate-180 transition-transform duration-500">
+          <div className="w-10 h-10 rounded-lg bg-muted-foreground flex items-center justify-center text-background shadow-md group-hover:rotate-180 transition-transform duration-500">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
           </div>
-          <span className="text-sm font-medium text-gray-700">Refresh</span>
+          <span className="text-sm font-medium text-muted-foreground">Refresh</span>
         </button>
 
         <button
@@ -95,12 +95,12 @@ export function QuickActions() {
           disabled={isLoading || !profile?.resume_url || isToggling}
           className={`flex flex-col items-center justify-center gap-2 p-4 rounded-xl transition-colors group ${
             isHuntActive 
-              ? 'bg-green-50 hover:bg-green-100' 
-              : 'bg-amber-50 hover:bg-amber-100'
+              ? 'bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20' 
+              : 'bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20'
           } ${!profile?.resume_url ? 'opacity-50 cursor-not-allowed' : ''}`}
         >
           <div className={`w-10 h-10 rounded-lg flex items-center justify-center text-white shadow-md group-hover:scale-110 transition-transform ${
-            isHuntActive ? 'bg-green-500' : 'bg-amber-500'
+            isHuntActive ? 'bg-emerald-500' : 'bg-amber-500'
           }`}>
             {isToggling ? (
               <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -118,7 +118,7 @@ export function QuickActions() {
               </svg>
             )}
           </div>
-          <span className={`text-sm font-medium ${isHuntActive ? 'text-green-700' : 'text-amber-700'}`}>
+          <span className={`text-sm font-medium ${isHuntActive ? 'text-emerald-400' : 'text-amber-400'}`}>
             {isHuntActive ? 'Active' : 'Auto-search'}
           </span>
         </button>
@@ -126,9 +126,9 @@ export function QuickActions() {
         <button
           onClick={handleScanNow}
           disabled={isScanning}
-          className="flex flex-col items-center justify-center gap-2 p-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 transition-colors group"
+          className="flex flex-col items-center justify-center gap-2 p-4 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 transition-colors group"
         >
-          <div className="w-10 h-10 rounded-lg bg-emerald-500 flex items-center justify-center text-white shadow-md group-hover:scale-110 transition-transform">
+          <div className="w-10 h-10 rounded-lg bg-emerald-600 flex items-center justify-center text-white shadow-md group-hover:scale-110 transition-transform">
             {isScanning ? (
               <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
@@ -140,7 +140,7 @@ export function QuickActions() {
               </svg>
             )}
           </div>
-          <span className="text-sm font-medium text-emerald-700">Scan Now</span>
+          <span className="text-sm font-medium text-emerald-400">Scan Now</span>
         </button>
       </div>
     </div>

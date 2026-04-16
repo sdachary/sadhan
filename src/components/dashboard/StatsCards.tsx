@@ -58,7 +58,7 @@ function StatCard({ icon, label, value, delay, color }: StatCardProps) {
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl bg-white p-6 shadow-sm border border-gray-100 transition-all duration-500 hover:shadow-md hover:-translate-y-1 ${
+      className={`relative overflow-hidden rounded-2xl bg-muted p-6 shadow-sm border border-border transition-all duration-500 hover:border-accent/50 hover:shadow-lg hover:-translate-y-1 ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
       }`}
       style={{ transitionDelay: `${delay}ms` }}
@@ -70,10 +70,10 @@ function StatCard({ icon, label, value, delay, color }: StatCardProps) {
         </div>
       </div>
       <div className="mt-4">
-        <p className="text-3xl font-bold text-gray-900 tabular-nums">
+        <p className="text-3xl font-bold text-foreground tabular-nums">
           {displayValue}
         </p>
-        <p className="mt-1 text-sm font-medium text-gray-500">{label}</p>
+        <p className="mt-1 text-sm font-medium text-muted-foreground">{label}</p>
       </div>
     </div>
   );
@@ -81,13 +81,13 @@ function StatCard({ icon, label, value, delay, color }: StatCardProps) {
 
 function SkeletonCard() {
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-white p-6 shadow-sm border border-gray-100 animate-pulse">
+    <div className="relative overflow-hidden rounded-2xl bg-muted p-6 shadow-sm border border-border animate-pulse">
       <div className="flex items-start justify-between">
-        <div className="w-12 h-12 rounded-xl bg-gray-200" />
+        <div className="w-12 h-12 rounded-xl bg-muted-foreground/20" />
       </div>
       <div className="mt-4">
-        <div className="h-8 w-16 bg-gray-200 rounded" />
-        <div className="mt-2 h-4 w-24 bg-gray-200 rounded" />
+        <div className="h-8 w-16 bg-muted-foreground/20 rounded" />
+        <div className="mt-2 h-4 w-24 bg-muted-foreground/20 rounded" />
       </div>
     </div>
   );
@@ -163,9 +163,9 @@ export function StatsCards() {
 
   if (error || !stats) {
     return (
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <StatCard key={i} icon="⚠️" label="Error" value={0} delay={i * 100} color="bg-gray-500" />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <StatCard key={i} icon="⚠️" label="Error" value={0} delay={i * 100} color="bg-muted-foreground" />
         ))}
       </div>
     );
