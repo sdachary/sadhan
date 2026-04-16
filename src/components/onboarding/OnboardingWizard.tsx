@@ -1,27 +1,26 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { ChevronLeft, ChevronRight, Check } from "lucide-react";
+import { ChevronLeft, Check } from "lucide-react";
 import Step1Roles from "./Step1Roles";
 import Step2Location from "./Step2Location";
-import Step3CompanyType from "./Step3CompanyType";
-import Step4Sectors from "./Step4Sectors";
-import Step5Experience from "./Step5Experience";
-import Step6Resume from "./Step6Resume";
-import Step7HuntSettings from "./Step7HuntSettings";
+import Step3Experience from "./Step3Experience";
+import Step4Portals from "./Step4Portals";
 import Step8Launch from "./Step8Launch";
 
 interface OnboardingData {
   roles: string[];
   locations: string[];
   remoteOnly: boolean;
-  companyTypes: string[];
-  sectors: string[];
   experience: string;
   resume: any;
-  autoApply: boolean;
-  matchThreshold: number;
-  frequency: string;
+  portals: {
+    linkedin?: { email: string; password: string };
+    indeed?: { email: string; password: string };
+    naukri?: { email: string; password: string };
+    glassdoor?: { email: string; password: string };
+    foundit?: { email: string; password: string };
+  };
   [key: string]: any;
 }
 
@@ -32,12 +31,17 @@ interface OnboardingWizardProps {
 const STEPS = [
   { id: 1, title: "Roles", required: true },
   { id: 2, title: "Location", required: true },
-  { id: 3, title: "Company Type", required: true },
-  { id: 4, title: "Sectors", required: true },
-  { id: 5, title: "Experience", required: true },
-  { id: 6, title: "Resume", required: false },
-  { id: 7, title: "Hunt Settings", required: true },
-  { id: 8, title: "Launch", required: true },
+  { id: 3, title: "Experience", required: true },
+  { id: 4, title: "Portals", required: false },
+  { id: 5, title: "Launch", required: true },
+];
+
+const STEP_TITLES = [
+  "What roles are you looking for?",
+  "Where are you located?",
+  "Tell us about your experience",
+  "Connect your job portals",
+  "Review and launch",
 ];
 
 export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
@@ -46,13 +50,9 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
     roles: [],
     locations: [],
     remoteOnly: false,
-    companyTypes: [],
-    sectors: [],
     experience: "",
     resume: null,
-    autoApply: false,
-    matchThreshold: 70,
-    frequency: "daily",
+    portals: {},
   });
 
   const updateData = useCallback((update: Partial<OnboardingData>) => {
@@ -66,16 +66,10 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
       case 2:
         return data.locations.length > 0;
       case 3:
-        return data.companyTypes.length > 0;
-      case 4:
-        return data.sectors.length > 0;
-      case 5:
         return !!data.experience;
-      case 6:
+      case 4:
         return true;
-      case 7:
-        return true;
-      case 8:
+      case 5:
         return true;
       default:
         return false;
@@ -112,16 +106,10 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
       case 2:
         return <Step2Location {...commonProps} />;
       case 3:
-        return <Step3CompanyType {...commonProps} />;
+        return <Step3Experience {...commonProps} />;
       case 4:
-        return <Step4Sectors {...commonProps} />;
+        return <Step4Portals {...commonProps} />;
       case 5:
-        return <Step5Experience {...commonProps} />;
-      case 6:
-        return <Step6Resume {...commonProps} />;
-      case 7:
-        return <Step7HuntSettings {...commonProps} />;
-      case 8:
         return <Step8Launch {...commonProps} onComplete={handleComplete} />;
       default:
         return null;
@@ -133,10 +121,10 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
       <div className="max-w-3xl mx-auto">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-white mb-2">Welcome to Unnati</h1>
-          <p className="text-white/60">Let&apos;s set up your job hunt</p>
+          <p className="text-white/60">Let&apos;s set up your job hunt in a few simple steps</p>
         </div>
 
-        <div className="bg-white/10 backdrop-blur-xl rounded-2xl border border-white/10 p-6 mb-6">
+        <div className="bg-white/10 backdrop-blur-xl rounded-2xl border border-white/10 p-4 mb-6">
           <div className="flex items-center justify-between">
             {STEPS.map((step, index) => (
               <div key={step.id} className="flex items-center">
@@ -171,17 +159,28 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
         </div>
 
         <div className="bg-white/10 backdrop-blur-xl rounded-2xl border border-white/10 p-8">
+          <div className="text-center mb-6">
+            <span className="text-amber-400 text-sm font-medium uppercase tracking-wider">
+              Step {currentStep} of {STEPS.length}
+            </span>
+            <h2 className="text-2xl font-bold text-white mt-2">
+              {STEP_TITLES[currentStep - 1]}
+            </h2>
+          </div>
           {renderStep()}
         </div>
 
         <div className="flex items-center justify-between mt-6 text-white/60 text-sm">
+          <button
+            onClick={handleBack}
+            disabled={currentStep === 1}
+            className="flex items-center gap-1 hover:text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            Back
+          </button>
           <span>
-            Step {currentStep} of {STEPS.length}
-          </span>
-          <span>
-            {STEPS[currentStep - 1]?.required && (
-              <span className="text-amber-400">* Required</span>
-            )}
+            {currentStep === 1 && "* Required"}
           </span>
         </div>
       </div>
