@@ -7,8 +7,9 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const limit = parseInt(searchParams.get('limit') || '10');
-    const offset = parseInt(searchParams.get('offset') || '0');
+    const page = parseInt(searchParams.get('page') || '1');
     const sort = searchParams.get('sort') || 'match_score';
+    const minScore = parseInt(searchParams.get('min_score') || '0');
 
     const supabase = getSupabase();
     if (!supabase) {
@@ -28,12 +29,19 @@ export async function GET(request: Request) {
       query = query.eq('user_id', userId);
     }
 
-    if (sort === 'match_score') {
-      query = query.order('match_score', { ascending: false });
-    } else if (sort === 'posted_at') {
-      query = query.order('posted_at', { ascending: false });
+    if (minScore > 0) {
+      query = query.gte('match_score', minScore);
     }
 
+    if (sort === 'match_score') {
+      query = query.order('match_score', { ascending: false });
+    } else if (sort === 'fetched_at' || sort === 'posted_at') {
+      query = query.order('fetched_at', { ascending: false });
+    } else {
+      query = query.order('created_at', { ascending: false });
+    }
+
+    const offset = (page - 1) * limit;
     const { data, error, count } = await query
       .range(offset, offset + limit - 1);
 
@@ -41,9 +49,12 @@ export async function GET(request: Request) {
 
     return NextResponse.json({
       data: data || [],
-      count: count || 0,
-      limit,
-      offset
+      pagination: {
+        page,
+        limit,
+        count: count || 0,
+        totalPages: Math.ceil((count || 0) / limit)
+      }
     });
 
   } catch (error: any) {
