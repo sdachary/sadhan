@@ -77,11 +77,15 @@ export async function encryptPassword(plaintext: string, masterPassword?: string
     plaintextBuffer
   );
 
+  const encryptedArray = new Uint8Array(encryptedBuffer);
+  const ciphertext = encryptedArray.slice(0, -16);
+  const authTag = encryptedArray.slice(-16);
+
   return {
-    encrypted: arrayBufferToBase64(encryptedBuffer),
+    encrypted: arrayBufferToBase64(ciphertext.buffer),
     iv: arrayBufferToBase64(iv),
     salt: arrayBufferToBase64(salt),
-    authTag: arrayBufferToBase64(iv),
+    authTag: arrayBufferToBase64(authTag.buffer),
   };
 }
 
@@ -91,14 +95,19 @@ export async function decryptPassword(encryptedData: EncryptedData, masterPasswo
   const salt = base64ToArrayBuffer(encryptedData.salt);
   const iv = base64ToArrayBuffer(encryptedData.iv);
   const ivArray = new Uint8Array(iv);
-  const encryptedBuffer = base64ToArrayBuffer(encryptedData.encrypted);
+  const authTag = base64ToArrayBuffer(encryptedData.authTag);
+  const ciphertext = base64ToArrayBuffer(encryptedData.encrypted);
+  
+  const combined = new Uint8Array(ciphertext.byteLength + authTag.byteLength);
+  combined.set(new Uint8Array(ciphertext));
+  combined.set(new Uint8Array(authTag), ciphertext.byteLength);
   
   const key = await deriveKey(keyPassword, salt);
 
   const decryptedBuffer = await crypto.subtle.decrypt(
-    { name: ALGORITHM, iv: ivArray },
+    { name: ALGORITHM, iv: ivArray, tagLength: TAG_LENGTH },
     key,
-    encryptedBuffer
+    combined
   );
 
   const decoder = new TextDecoder();
