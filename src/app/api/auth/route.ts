@@ -18,16 +18,10 @@ export async function POST(request: Request) {
     const supabase = getSupabaseClient();
 
     if (action === "getUser") {
-      const authHeader = request.headers.get("authorization");
-      if (!authHeader?.startsWith("Bearer ")) {
-        return NextResponse.json({ error: "No authorization" }, { status: 401 });
-      }
-
-      const token = authHeader.replace("Bearer ", "");
-      const { data: { user }, error } = await supabase.auth.getUser(token);
+      const { data: { user }, error } = await supabase.auth.getUser();
 
       if (error || !user) {
-        return NextResponse.json({ error: "Invalid token" }, { status: 401 });
+        return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
       }
 
       return NextResponse.json({
@@ -36,11 +30,7 @@ export async function POST(request: Request) {
     }
 
     if (action === "signOut") {
-      const authHeader = request.headers.get("authorization");
-      if (authHeader?.startsWith("Bearer ")) {
-        const token = authHeader.replace("Bearer ", "");
-        await supabase.auth.signOut(token);
-      }
+      await supabase.auth.signOut();
       return NextResponse.json({ success: true });
     }
 
