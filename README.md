@@ -4,6 +4,14 @@
 
 ---
 
+## Authentication
+
+- **Users**: Supabase Auth (email/password)
+- **Routes**: `/login`, `/register`, `/dashboard`
+- **Supabase**: `https://facurlopyzmmrjnllsnd.supabase.co`
+
+---
+
 ## Features
 
 - **Auto job search** - Unnati searches portals based on your preferences
