@@ -1,27 +1,54 @@
 "use client";
 
-import { useState } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { useState, useEffect } from "react";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+let supabase: SupabaseClient | null = null;
 
-const supabase = createClient(supabaseUrl, supabaseKey, {
-  auth: { flowType: "pkce" }
-});
+function getSupabaseClient() {
+  if (supabase) return supabase;
+  
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  
+  if (!supabaseUrl || !supabaseKey) {
+    return null;
+  }
+  
+  supabase = createClient(supabaseUrl, supabaseKey, {
+    auth: { flowType: "pkce" }
+  });
+  
+  return supabase;
+}
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [clientReady, setClientReady] = useState(false);
+
+  useEffect(() => {
+    const client = getSupabaseClient();
+    if (client) {
+      setClientReady(true);
+    }
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    const client = getSupabaseClient();
+    if (!client) {
+      setError("Supabase not configured. Please set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.");
+      return;
+    }
+
     setError("");
     setLoading(true);
 
-    const { error: err } = await supabase.auth.signInWithPassword({
+    const { error: err } = await client.auth.signInWithPassword({
       email,
       password
     });
@@ -33,6 +60,14 @@ export default function Login() {
       window.location.href = "/dashboard";
     }
   };
+
+  if (!clientReady) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-900 to-purple-900">
+        <div className="text-white">Loading...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-900 to-purple-900">

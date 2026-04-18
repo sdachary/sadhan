@@ -1,14 +1,26 @@
 "use client";
 
-import { useState } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { useState, useEffect } from "react";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+let supabase: SupabaseClient | null = null;
 
-const supabase = createClient(supabaseUrl, supabaseKey, {
-  auth: { flowType: "pkce" }
-});
+function getSupabaseClient() {
+  if (supabase) return supabase;
+  
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  
+  if (!supabaseUrl || !supabaseKey) {
+    return null;
+  }
+  
+  supabase = createClient(supabaseUrl, supabaseKey, {
+    auth: { flowType: "pkce" }
+  });
+  
+  return supabase;
+}
 
 export default function Register() {
   const [email, setEmail] = useState("");
@@ -18,10 +30,24 @@ export default function Register() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [clientReady, setClientReady] = useState(false);
+
+  useEffect(() => {
+    const client = getSupabaseClient();
+    if (client) {
+      setClientReady(true);
+    }
+  }, []);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+
+    const client = getSupabaseClient();
+    if (!client) {
+      setError("Supabase not configured. Please set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.");
+      return;
+    }
 
     if (password !== confirmPassword) {
       setError("Passwords do not match");
@@ -35,7 +61,7 @@ export default function Register() {
 
     setLoading(true);
 
-    const { data, error: err } = await supabase.auth.signUp({
+    const { data, error: err } = await client.auth.signUp({
       email,
       password,
       options: { data: { name } }
@@ -47,12 +73,19 @@ export default function Register() {
       setError(err.message);
     } else {
       setSuccess(true);
-      setLoading(false);
       setTimeout(() => {
         window.location.href = "/login";
       }, 2000);
     }
   };
+
+  if (!clientReady) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-900 to-purple-900">
+        <div className="text-white">Loading...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-900 to-purple-900">
