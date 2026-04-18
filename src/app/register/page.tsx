@@ -16,6 +16,7 @@ export default function Register() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [name, setName] = useState("");
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -45,7 +46,11 @@ export default function Register() {
     if (err) {
       setError(err.message);
     } else {
-      window.location.href = "/login?registered=true";
+      setSuccess(true);
+      setLoading(false);
+      setTimeout(() => {
+        window.location.href = "/login";
+      }, 2000);
     }
   };
 
@@ -60,6 +65,12 @@ export default function Register() {
         {error && (
           <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">
             {error}
+          </div>
+        )}
+
+        {success && (
+          <div className="bg-green-50 text-green-600 p-3 rounded-lg mb-4 text-sm">
+            Account created! Redirecting to login...
           </div>
         )}
 
