@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { Terminal, ArrowLeft } from "lucide-react";
@@ -25,18 +26,31 @@ function getSupabaseClient() {
 }
 
 export default function Login() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [clientReady, setClientReady] = useState(false);
+  const checkedSession = useRef(false);
 
   useEffect(() => {
-    const client = getSupabaseClient();
-    if (client) {
-      setClientReady(true);
-    }
-  }, []);
+    const checkSession = async () => {
+      const client = getSupabaseClient();
+      if (client) {
+        setClientReady(true);
+        // Check if already logged in
+        const { data } = await client.auth.getSession();
+        if (data.session && !checkedSession.current) {
+          checkedSession.current = true;
+          const params = new URLSearchParams(window.location.search);
+          const redirect = params.get('redirect') || '/dashboard';
+          router.push(redirect);
+        }
+      }
+    };
+    checkSession();
+  }, [router]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();

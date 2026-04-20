@@ -29,7 +29,8 @@ export async function GET(request: Request) {
       throw error;
     }
 
-    return NextResponse.json({ success: true, profile: data || {} });
+    // Return null profile if none exists - indicates not authenticated
+    return NextResponse.json({ success: true, profile: data });
 
   } catch (error: any) {
     console.error("Profile GET error:", error);

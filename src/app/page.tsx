@@ -17,7 +17,8 @@ export default function Home() {
       try {
         const res = await fetch("/api/profile");
         const data = await res.json();
-        if (data.profile) {
+        // Only set logged in if profile actually exists with user_id
+        if (data.profile && data.profile.user_id) {
           setIsActive(data.profile.is_active || false);
           setIsLoggedIn(true);
         }
