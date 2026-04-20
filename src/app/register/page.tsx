@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { Terminal, ArrowLeft } from "lucide-react";
 
 let supabase: SupabaseClient | null = null;
 
@@ -81,96 +83,116 @@ export default function Register() {
 
   if (!clientReady) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-900 to-purple-900">
-        <div className="text-white">Loading...</div>
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-foreground">Loading...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-900 to-purple-900">
-      <div className="bg-white rounded-xl shadow-2xl p-8 w-full max-w-md">
-        <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-gray-900">Unnati</h1>
-          <p className="text-gray-600 mt-2">Create your account</p>
+    <div className="min-h-screen flex items-center justify-center bg-background px-6">
+      <div className="w-full max-w-md">
+        <Link 
+          href="/" 
+          className="inline-flex items-center gap-2 text-muted-foreground hover:text-accent mb-8 transition-colors"
+        >
+          <ArrowLeft size={16} />
+          <span className="text-sm font-mono uppercase tracking-widest">Back</span>
+        </Link>
+
+        <div className="mb-8">
+          <div className="flex items-center gap-3 mb-2">
+            <Terminal size={24} className="text-accent" />
+            <span className="text-2xl text-display font-bold text-foreground">Unnati</span>
+          </div>
+          <p className="text-muted-foreground">Create your account</p>
         </div>
 
-        {error && (
-          <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">
-            {error}
-          </div>
-        )}
+        <div className="bg-muted border border-border rounded-xl p-8">
+          {error && (
+            <div className="bg-red-500/10 border border-red-500/30 text-red-400 p-3 rounded-lg mb-4 text-sm font-mono">
+              {error}
+            </div>
+          )}
 
-        {success && (
-          <div className="bg-green-50 text-green-600 p-3 rounded-lg mb-4 text-sm">
-            Account created! Redirecting to login...
-          </div>
-        )}
+          {success && (
+            <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-3 rounded-lg mb-4 text-sm font-mono">
+              Account created! Redirecting to login...
+            </div>
+          )}
 
-        <form onSubmit={handleRegister}>
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              placeholder="John Doe"
-            />
-          </div>
+          <form onSubmit={handleRegister}>
+            <div className="mb-4">
+              <label htmlFor="name" className="block text-sm font-mono uppercase tracking-widest text-muted-foreground mb-2">Full Name</label>
+              <input
+                id="name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent text-foreground placeholder:text-muted-foreground"
+                placeholder="John Doe"
+              />
+            </div>
 
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              placeholder="you@email.com"
-              required
-            />
-          </div>
+            <div className="mb-4">
+              <label htmlFor="reg-email" className="block text-sm font-mono uppercase tracking-widest text-muted-foreground mb-2">Email</label>
+              <input
+                id="reg-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent text-foreground placeholder:text-muted-foreground"
+                placeholder="you@email.com"
+                required
+              />
+            </div>
 
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              placeholder="Min 6 characters"
-              minLength={6}
-              required
-            />
-          </div>
+            <div className="mb-4">
+              <label htmlFor="reg-password" className="block text-sm font-mono uppercase tracking-widest text-muted-foreground mb-2">Password</label>
+              <input
+                id="reg-password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent text-foreground placeholder:text-muted-foreground"
+                placeholder="Min 6 characters"
+                minLength={6}
+                required
+                aria-describedby="password-hint"
+              />
+              <span id="password-hint" className="sr-only">Must be at least 6 characters</span>
+            </div>
 
-          <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Confirm Password</label>
-            <input
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              placeholder="••••••••"
-              required
-            />
-          </div>
+            <div className="mb-6">
+              <label htmlFor="confirm-password" className="block text-sm font-mono uppercase tracking-widest text-muted-foreground mb-2">Confirm Password</label>
+              <input
+                id="confirm-password"
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent text-foreground placeholder:text-muted-foreground"
+                placeholder="••••••••"
+                required
+              />
+            </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-indigo-600 text-white py-2 rounded-lg font-medium hover:bg-indigo-700 disabled:opacity-50"
-          >
-            {loading ? "Creating..." : "Create Account"}
-          </button>
-        </form>
+            <button
+              type="submit"
+              disabled={loading}
+              aria-busy={loading}
+              className="w-full bg-accent text-accent-foreground py-3 rounded-lg font-medium hover:bg-accent/90 disabled:opacity-50 transition-colors"
+            >
+              {loading ? "Creating..." : "Create Account"}
+            </button>
+          </form>
 
-        <p className="text-center mt-6 text-sm text-gray-600">
-          Already have an account?{" "}
-          <a href="/login" className="text-indigo-600 hover:underline">
-            Sign in
-          </a>
-        </p>
+          <p className="text-center mt-6 text-sm text-muted-foreground">
+            Already have an account?{" "}
+            <Link href="/login" className="text-accent hover:underline">
+              Sign in
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

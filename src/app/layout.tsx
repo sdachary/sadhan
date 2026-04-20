@@ -20,6 +20,12 @@ export const metadata: Metadata = {
   description: "High-performance job application tracking and automated career acceleration.",
 };
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0a0a0a",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{

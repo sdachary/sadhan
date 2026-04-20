@@ -1,9 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Sparkles, Terminal, Activity, Bell } from "lucide-react";
 
 export const Header = () => {
+  const pathname = usePathname();
+  const isAuthPage = pathname === "/login" || pathname === "/register";
+
+  if (isAuthPage) {
+    return null;
+  }
+
   return (
     <header className="sticky top-0 z-40 glass-deck">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
@@ -23,13 +31,13 @@ export const Header = () => {
           </Link>
           
           <nav className="hidden md:flex items-center gap-1">
-            <Link href="/dashboard" className="px-5 py-2 text-sm text-mono uppercase tracking-widest hover:text-accent transition-colors">
+            <Link href="/dashboard" className="px-5 py-3 min-h-[44px] text-sm text-mono uppercase tracking-widest hover:text-accent transition-colors">
               Terminal
             </Link>
-            <Link href="/jobs" className="px-5 py-2 text-sm text-mono uppercase tracking-widest hover:text-accent transition-colors">
+            <Link href="/jobs" className="px-5 py-3 min-h-[44px] text-sm text-mono uppercase tracking-widest hover:text-accent transition-colors">
               Discovery
             </Link>
-            <Link href="/cv" className="px-5 py-2 text-sm text-mono uppercase tracking-widest hover:text-accent transition-colors">
+            <Link href="/cv" className="px-5 py-3 min-h-[44px] text-sm text-mono uppercase tracking-widest hover:text-accent transition-colors">
               Assets
             </Link>
           </nav>
@@ -41,7 +49,7 @@ export const Header = () => {
             <span className="text-[10px] text-mono uppercase tracking-widest text-muted-foreground">Hunt Active</span>
           </div>
           
-          <button className="p-2 border border-border hover:border-accent transition-colors text-muted-foreground hover:text-accent">
+          <button className="p-3 min-h-[44px] min-w-[44px] border border-border hover:border-accent transition-colors text-muted-foreground hover:text-accent" aria-label="Notifications">
             <Bell size={18} />
           </button>
           
