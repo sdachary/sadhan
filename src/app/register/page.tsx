@@ -69,7 +69,10 @@ export default function Register() {
     const { data, error: err } = await client.auth.signUp({
       email,
       password,
-      options: { data: { name } }
+      options: { 
+        data: { name },
+        emailRedirectTo: 'https://unnati-70z.pages.dev/'
+      }
     });
 
     setLoading(false);
