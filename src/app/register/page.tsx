@@ -32,13 +32,16 @@ export default function Register() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [configError, setConfigError] = useState("");
   const [clientReady, setClientReady] = useState(false);
 
   useEffect(() => {
     const client = getSupabaseClient();
-    if (client) {
-      setClientReady(true);
+    if (!client) {
+      setConfigError("Supabase not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local");
+      return;
     }
+    setClientReady(true);
   }, []);
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -80,6 +83,17 @@ export default function Register() {
       }, 2000);
     }
   };
+
+  if (configError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background px-6">
+        <div className="bg-red-500/10 border border-red-500/30 text-red-400 p-6 rounded-xl max-w-md">
+          <h2 className="font-bold mb-2">Configuration Error</h2>
+          <p className="text-sm">{configError}</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!clientReady) {
     return (

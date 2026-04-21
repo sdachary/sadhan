@@ -31,22 +31,25 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [configError, setConfigError] = useState("");
   const [clientReady, setClientReady] = useState(false);
   const checkedSession = useRef(false);
 
   useEffect(() => {
     const checkSession = async () => {
       const client = getSupabaseClient();
-      if (client) {
-        setClientReady(true);
-        // Check if already logged in
-        const { data } = await client.auth.getSession();
-        if (data.session && !checkedSession.current) {
-          checkedSession.current = true;
-          const params = new URLSearchParams(window.location.search);
-          const redirect = params.get('redirect') || '/dashboard';
-          router.push(redirect);
-        }
+      if (!client) {
+        setConfigError("Supabase not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local");
+        return;
+      }
+      setClientReady(true);
+      // Check if already logged in
+      const { data } = await client.auth.getSession();
+      if (data.session && !checkedSession.current) {
+        checkedSession.current = true;
+        const params = new URLSearchParams(window.location.search);
+        const redirect = params.get('redirect') || '/dashboard';
+        router.push(redirect);
       }
     };
     checkSession();
@@ -78,6 +81,17 @@ export default function Login() {
       window.location.href = redirect;
     }
   };
+
+  if (configError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background px-6">
+        <div className="bg-red-500/10 border border-red-500/30 text-red-400 p-6 rounded-xl max-w-md">
+          <h2 className="font-bold mb-2">Configuration Error</h2>
+          <p className="text-sm">{configError}</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!clientReady) {
     return (
