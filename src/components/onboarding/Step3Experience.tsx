@@ -150,29 +150,31 @@ export default function Step3Experience({ data, onUpdate, onNext, onBack }: Step
   return (
     <div className="space-y-8">
       <div>
-        <label className="block text-sm font-medium text-white/80 mb-3">
-          What&apos;s your experience level?
+        <label className="block text-sm font-medium text-slate-700 mb-3">
+          What's your experience level?
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {experienceOptions.map((option) => (
             <button
               key={option.value}
               onClick={() => handleSelectExperience(option.value)}
-              className={`p-4 rounded-xl border-2 text-left transition-all ${
+              className={`p-4 rounded-lg text-left transition-all ${
                 selectedExperience === option.value
-                  ? "border-amber-500 bg-amber-500/10 text-white"
-                  : "border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:border-white/20"
+                  ? "bg-indigo-600 text-white shadow-sm"
+                  : "bg-slate-50 text-slate-700 hover:bg-slate-100"
               }`}
             >
               <div className="font-medium">{option.label}</div>
-              <div className="text-sm text-white/50 mt-1">{option.description}</div>
+              <div className={`text-sm mt-1 ${selectedExperience === option.value ? "text-indigo-200" : "text-slate-500"}`}>
+                {option.description}
+              </div>
             </button>
           ))}
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-white/80 mb-3">
+        <label className="block text-sm font-medium text-slate-700 mb-3">
           Upload your resume (optional)
         </label>
         
@@ -182,10 +184,10 @@ export default function Step3Experience({ data, onUpdate, onNext, onBack }: Step
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onClick={() => inputRef.current?.click()}
-            className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all ${
+            className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all ${
               isDragging
-                ? "border-amber-500 bg-amber-500/10"
-                : "border-white/10 hover:border-white/30 bg-white/5"
+                ? "border-indigo-600 bg-indigo-50"
+                : "border-slate-200 hover:border-indigo-300 bg-slate-50"
             } ${isUploading ? "pointer-events-none opacity-60" : ""}`}
           >
             <input
@@ -199,12 +201,12 @@ export default function Step3Experience({ data, onUpdate, onNext, onBack }: Step
             
             {isUploading ? (
               <div className="flex flex-col items-center">
-                <Loader2 className="w-10 h-10 text-amber-400 animate-spin mb-3" />
-                <p className="text-white font-medium">Uploading...</p>
+                <Loader2 className="w-10 h-10 text-indigo-600 animate-spin mb-3" />
+                <p className="text-slate-900 font-medium">Uploading...</p>
                 {uploadProgress !== null && (
-                  <div className="w-48 h-2 bg-white/10 rounded-full mt-3 overflow-hidden">
+                  <div className="w-48 h-2 bg-slate-200 rounded-full mt-3 overflow-hidden">
                     <div
-                      className="h-full bg-amber-500 transition-all duration-300"
+                      className="h-full bg-indigo-600 transition-all duration-300"
                       style={{ width: `${uploadProgress}%` }}
                     />
                   </div>
@@ -212,44 +214,44 @@ export default function Step3Experience({ data, onUpdate, onNext, onBack }: Step
               </div>
             ) : (
               <>
-                <div className="w-14 h-14 bg-amber-500/20 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <Upload className="w-7 h-7 text-amber-400" />
+                <div className="w-14 h-14 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Upload className="w-7 h-7 text-indigo-600" />
                 </div>
-                <p className="text-white font-medium mb-1">
+                <p className="text-slate-900 font-medium mb-1">
                   Drag and drop your resume here
                 </p>
-                <p className="text-white/50 text-sm">
+                <p className="text-slate-500 text-sm">
                   PDF, DOC, DOCX up to 5MB
                 </p>
               </>
             )}
           </div>
         ) : (
-          <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+          <div className="bg-slate-50 rounded-lg p-4">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-white/10 rounded-lg flex items-center justify-center text-2xl">
+              <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center text-2xl shadow-sm">
                 {getFileIcon(file.type)}
               </div>
               <div className="flex-1">
-                <p className="text-white font-medium truncate">{file.name}</p>
-                <p className="text-white/50 text-sm">{formatFileSize(file.size)}</p>
+                <p className="text-slate-900 font-medium truncate">{file.name}</p>
+                <p className="text-slate-500 text-sm">{formatFileSize(file.size)}</p>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle className="w-5 h-5 text-green-400" />
-                <span className="text-sm text-green-400">Uploaded</span>
+                <CheckCircle className="w-5 h-5 text-green-500" />
+                <span className="text-sm text-green-500">Uploaded</span>
               </div>
             </div>
-            <div className="flex gap-4 mt-4 pt-4 border-t border-white/10">
+            <div className="flex gap-4 mt-4 pt-4 border-t border-slate-200">
               <button
                 onClick={handleReplace}
-                className="text-sm text-amber-400 hover:text-amber-300 font-medium"
+                className="text-sm text-indigo-600 hover:text-indigo-700 font-medium"
               >
                 Replace file
               </button>
-              <span className="text-white/20">|</span>
+              <span className="text-slate-300">|</span>
               <button
                 onClick={handleRemove}
-                className="text-sm text-red-400 hover:text-red-300 font-medium flex items-center gap-1"
+                className="text-sm text-red-500 hover:text-red-600 font-medium flex items-center gap-1"
               >
                 <X className="w-4 h-4" />
                 Remove
@@ -260,23 +262,23 @@ export default function Step3Experience({ data, onUpdate, onNext, onBack }: Step
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 p-4 bg-red-500/10 rounded-lg border border-red-500/20">
-          <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0" />
-          <p className="text-sm text-red-400">{error}</p>
+        <div className="flex items-center gap-2 p-4 bg-red-50 rounded-lg">
+          <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
+          <p className="text-sm text-red-600">{error}</p>
         </div>
       )}
 
       <div className="flex gap-3 pt-4">
         <button
           onClick={onBack}
-          className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-white font-medium hover:bg-white/10 transition-all"
+          className="flex-1 py-3 rounded-lg bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 transition-all"
         >
           Back
         </button>
         <button
           onClick={onNext}
           disabled={!selectedExperience}
-          className="flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold hover:from-amber-400 hover:to-orange-400 transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="flex-1 py-3 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           Continue
           <ChevronRight className="w-4 h-4" />

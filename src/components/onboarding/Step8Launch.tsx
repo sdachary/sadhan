@@ -116,14 +116,14 @@ export default function Step8Launch({ data, onBack, onComplete }: StepProps) {
     return (
       <div className="w-full max-w-2xl mx-auto text-center py-12">
         <div className="relative">
-          <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce">
-            <PartyPopper className="w-12 h-12 text-green-600" />
+          <div className="w-24 h-24 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce">
+            <PartyPopper className="w-12 h-12 text-green-500" />
           </div>
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-32 bg-amber-400/20 rounded-full animate-ping" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-32 bg-indigo-50 rounded-full animate-ping" />
         </div>
-        <h2 className="text-3xl font-bold text-gray-900 mb-3">Hunt Activated!</h2>
-        <p className="text-gray-600 text-lg mb-6">
-          Your job hunt is now live. We&apos;ll keep an eye out for perfect opportunities for you.
+        <h2 className="text-3xl font-bold text-slate-900 mb-3">Hunt Activated!</h2>
+        <p className="text-slate-600 text-lg mb-6">
+          Your job hunt is now live. We'll keep an eye out for perfect opportunities for you.
         </p>
         <div className="flex items-center justify-center gap-2 text-green-600">
           <CheckCircle className="w-5 h-5 animate-pulse" />
@@ -134,11 +134,11 @@ export default function Step8Launch({ data, onBack, onComplete }: StepProps) {
   }
 
   const SummaryItem = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) => (
-    <div className="flex items-start gap-3 py-3 border-b border-gray-100 last:border-0">
-      <div className="text-gray-400 mt-0.5">{icon}</div>
+    <div className="flex items-start gap-3 py-3 border-b border-slate-100 last:border-0">
+      <div className="text-slate-400 mt-0.5">{icon}</div>
       <div className="flex-1">
-        <p className="text-xs text-gray-500 uppercase tracking-wider mb-1">{label}</p>
-        <div className="text-sm font-medium text-gray-900">{value}</div>
+        <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">{label}</p>
+        <div className="text-sm font-medium text-slate-900">{value}</div>
       </div>
     </div>
   );
@@ -146,12 +146,12 @@ export default function Step8Launch({ data, onBack, onComplete }: StepProps) {
   return (
     <div className="w-full max-w-2xl mx-auto">
       <div className="mb-8">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Review and Launch</h2>
-        <p className="text-gray-600">Confirm your preferences and start the hunt</p>
+        <h2 className="text-2xl font-bold text-slate-900 mb-2">Review and Launch</h2>
+        <p className="text-slate-600">Confirm your preferences and start the hunt</p>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-        <div className="bg-gradient-to-r from-purple-600 to-indigo-600 px-6 py-4">
+      <div className="bg-white rounded-lg shadow-sm overflow-hidden">
+        <div className="bg-indigo-600 px-6 py-4">
           <h3 className="text-white font-semibold flex items-center gap-2">
             <CheckCircle className="w-5 h-5" />
             Your Profile Summary
@@ -203,7 +203,7 @@ export default function Step8Launch({ data, onBack, onComplete }: StepProps) {
             value={data.resume?.name ? `Uploaded (${data.resume.name})` : "Not uploaded"}
           />
 
-          <div className="col-span-1 sm:col-span-2 pt-2 mt-2 border-t border-gray-100">
+          <div className="col-span-1 sm:col-span-2 pt-2 mt-2 border-t border-slate-100">
             <SummaryItem 
               icon={<Zap className="w-4 h-4" />}
               label="Hunt Settings"
@@ -212,16 +212,16 @@ export default function Step8Launch({ data, onBack, onComplete }: StepProps) {
                   <div className="flex items-center gap-2">
                     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium ${
                       data.autoApply 
-                        ? "bg-purple-100 text-purple-700" 
-                        : "bg-gray-100 text-gray-600"
+                        ? "bg-indigo-100 text-indigo-700" 
+                        : "bg-slate-100 text-slate-600"
                     }`}>
                       {data.autoApply ? "Auto-apply ON" : "Suggestions only"}
                     </span>
-                    <span className="text-gray-500 text-xs">
+                    <span className="text-slate-500 text-xs">
                       Match: {data.matchThreshold || 70}%
                     </span>
                   </div>
-                  <p className="text-gray-500 text-xs">
+                  <p className="text-slate-500 text-xs">
                     Frequency: {frequencyLabels[data.frequency] || "Daily"}
                   </p>
                 </div>
@@ -232,8 +232,8 @@ export default function Step8Launch({ data, onBack, onComplete }: StepProps) {
       </div>
 
       {error && (
-        <div className="mt-4 p-4 bg-red-50 rounded-lg border border-red-200">
-          <p className="text-sm text-red-700">{error}</p>
+        <div className="mt-4 p-4 bg-red-50 rounded-lg">
+          <p className="text-sm text-red-600">{error}</p>
         </div>
       )}
 
@@ -241,7 +241,7 @@ export default function Step8Launch({ data, onBack, onComplete }: StepProps) {
         <button
           onClick={onBack}
           disabled={isSubmitting}
-          className="flex items-center gap-2 px-6 py-3 rounded-lg font-medium text-gray-600 hover:bg-gray-100 transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-6 py-3 rounded-lg font-medium text-slate-600 hover:bg-slate-100 transition-colors disabled:opacity-50"
         >
           <ChevronLeft className="w-5 h-5" />
           Back
@@ -249,7 +249,7 @@ export default function Step8Launch({ data, onBack, onComplete }: StepProps) {
         <button
           onClick={handleLaunch}
           disabled={isSubmitting}
-          className="flex items-center gap-2 px-8 py-3 rounded-lg font-medium bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:from-purple-700 hover:to-indigo-700 transition-all disabled:opacity-70"
+          className="flex items-center gap-2 px-8 py-3 rounded-lg font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition-all disabled:opacity-70"
         >
           {isSubmitting ? (
             <>

@@ -59,22 +59,21 @@ function StatCard({ icon, label, value, delay, color }: StatCardProps) {
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl bg-muted p-6 shadow-sm border border-border transition-all duration-500 hover:border-accent/50 hover:shadow-lg hover:-translate-y-1 ${
+      className={`bg-white rounded-lg shadow-sm p-6 group ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
       }`}
       style={{ transitionDelay: `${delay}ms` }}
     >
-      <div className={`absolute top-0 right-0 w-24 h-24 rounded-full opacity-10 transform translate-x-8 -translate-y-8 ${color}`} />
-      <div className="flex items-start justify-between">
-        <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-xl ${color.replace('bg-', 'bg-opacity-20 bg-')}`}>
+      <div className="flex items-center justify-between mb-4">
+        <div className={`w-10 h-10 rounded-lg flex items-center justify-center text-lg ${color.replace('bg-', 'bg-opacity-10 bg-')} group-hover:scale-110 transition-transform`}>
           {icon}
         </div>
       </div>
-      <div className="mt-4">
-        <p className="text-3xl font-bold text-foreground tabular-nums">
+      <div>
+        <p className="text-3xl font-bold text-slate-900 tracking-tight tabular-nums">
           {displayValue}
         </p>
-        <p className="mt-1 text-sm font-medium text-muted-foreground">{label}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mt-1">{label}</p>
       </div>
     </div>
   );
@@ -82,14 +81,10 @@ function StatCard({ icon, label, value, delay, color }: StatCardProps) {
 
 function SkeletonCard() {
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-muted p-6 shadow-sm border border-border animate-pulse">
-      <div className="flex items-start justify-between">
-        <div className="w-12 h-12 rounded-xl bg-muted-foreground/20" />
-      </div>
-      <div className="mt-4">
-        <div className="h-8 w-16 bg-muted-foreground/20 rounded" />
-        <div className="mt-2 h-4 w-24 bg-muted-foreground/20 rounded" />
-      </div>
+    <div className="bg-white rounded-lg shadow-sm p-6 animate-pulse">
+      <div className="w-10 h-10 rounded-lg bg-slate-200 mb-4" />
+      <div className="h-8 w-16 bg-slate-200 rounded mb-2" />
+      <div className="h-3 w-24 bg-slate-200 rounded" />
     </div>
   );
 }
@@ -167,17 +162,17 @@ export function StatsCards() {
     return (
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <StatCard key={i} icon="⚠️" label="Error" value={0} delay={i * 100} color="bg-muted-foreground" />
+          <StatCard key={i} icon="⚠️" label="Error" value={0} delay={i * 100} color="bg-slate-300" />
         ))}
       </div>
     );
   }
 
   const cards = [
-    { icon: '📋', label: 'Applications', value: stats.totalApplications, color: 'bg-blue-500' },
+    { icon: '📋', label: 'Applications', value: stats.totalApplications, color: 'bg-indigo-600' },
     { icon: '⏳', label: 'Pending Review', value: stats.pendingReview, color: 'bg-amber-500' },
     { icon: '📅', label: 'Interviews', value: stats.interviewsScheduled, color: 'bg-purple-500' },
-    { icon: '📬', label: 'Responses', value: stats.offersReceived, color: 'bg-emerald-500' },
+    { icon: '📬', label: 'Responses', value: stats.offersReceived, color: 'bg-green-500' },
   ];
 
   return (

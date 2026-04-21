@@ -124,15 +124,15 @@ export default function Step4Portals({ data, onUpdate, onNext, onBack }: StepPro
         <div className="flex items-center gap-3 mb-4">
           <button
             onClick={() => setActivePortal(null)}
-            className="p-2 rounded-lg bg-white/5 text-white/70 hover:bg-white/10 hover:text-white transition-all"
+            className="p-2 rounded-lg bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-all"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <span className="text-white/50">{portal?.name}</span>
+          <span className="text-slate-500">{portal?.name}</span>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-white/80 mb-2">
+          <label className="block text-sm font-medium text-slate-700 mb-2">
             Email
           </label>
           <input
@@ -140,12 +140,12 @@ export default function Step4Portals({ data, onUpdate, onNext, onBack }: StepPro
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             placeholder={`your-email@${activePortal}.com`}
-            className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-400/50 transition-all"
+            className="w-full px-4 py-3 rounded-lg bg-slate-50 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-white/80 mb-2">
+          <label className="block text-sm font-medium text-slate-700 mb-2">
             Password
           </label>
           <div className="relative">
@@ -154,12 +154,12 @@ export default function Step4Portals({ data, onUpdate, onNext, onBack }: StepPro
               value={formData.password}
               onChange={(e) => setFormData({ ...formData, password: e.target.value })}
               placeholder="Your password"
-              className="w-full px-4 py-3 pr-12 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-400/50 transition-all"
+              className="w-full px-4 py-3 pr-12 rounded-lg bg-slate-50 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-white/50 hover:text-white transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 transition-colors"
             >
               {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
             </button>
@@ -169,16 +169,16 @@ export default function Step4Portals({ data, onUpdate, onNext, onBack }: StepPro
         <button
           onClick={handleSaveCredentials}
           disabled={!formData.email || !formData.password || isSaving}
-          className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold hover:from-amber-400 hover:to-orange-400 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          className="w-full py-3 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {isSaving ? "Saving..." : "Save Credentials"}
         </button>
 
-        <div className="flex items-start gap-3 p-4 bg-blue-500/10 rounded-xl border border-blue-500/20">
-          <Shield className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
-          <div className="text-sm text-blue-200">
+        <div className="flex items-start gap-3 p-4 bg-blue-50 rounded-lg">
+          <Shield className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-blue-900">
             <p className="font-medium mb-1">Your credentials are encrypted</p>
-            <p className="text-white/60">
+            <p className="text-blue-700/80">
               We use bank-level encryption to secure your login details. Your
               passwords are never shared with anyone.
             </p>
@@ -191,7 +191,7 @@ export default function Step4Portals({ data, onUpdate, onNext, onBack }: StepPro
   return (
     <div className="space-y-6">
       <div className="text-center mb-6">
-        <p className="text-white/60">
+        <p className="text-slate-500">
           Connect your job portals to enable auto-apply
         </p>
       </div>
@@ -204,25 +204,27 @@ export default function Step4Portals({ data, onUpdate, onNext, onBack }: StepPro
             <button
               key={portal.id}
               onClick={() => handlePortalClick(portal.id)}
-              className={`p-4 rounded-xl border-2 text-left transition-all ${
+              className={`p-4 rounded-lg text-left transition-all ${
                 isConnected
-                  ? "border-green-500/50 bg-green-500/10"
-                  : "border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/20"
+                  ? "bg-indigo-50 text-indigo-900"
+                  : "bg-slate-50 hover:bg-slate-100"
               }`}
             >
               <div className="flex items-start gap-3">
                 <div className="text-2xl">{portal.icon}</div>
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-white font-medium">{portal.name}</span>
+                    <span className="font-medium">{portal.name}</span>
                     {isConnected && (
-                      <CheckCircle className="w-5 h-5 text-green-400" />
+                      <CheckCircle className="w-5 h-5 text-indigo-600" />
                     )}
                   </div>
-                  <p className="text-white/50 text-sm mt-1">{portal.description}</p>
+                  <p className={`text-sm mt-1 ${isConnected ? "text-indigo-600" : "text-slate-500"}`}>
+                    {portal.description}
+                  </p>
                   
                   {isConnected && (
-                    <p className="text-green-400 text-xs mt-2">
+                    <p className="text-indigo-700 font-medium text-xs mt-2">
                       {portals[portal.id].email}
                     </p>
                   )}
@@ -231,7 +233,7 @@ export default function Step4Portals({ data, onUpdate, onNext, onBack }: StepPro
                 {isConnected && (
                   <button
                     onClick={(e) => handleRemovePortal(portal.id, e)}
-                    className="p-1 text-white/30 hover:text-red-400 transition-colors"
+                    className="p-1 text-slate-400 hover:text-red-500 transition-colors"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -242,10 +244,10 @@ export default function Step4Portals({ data, onUpdate, onNext, onBack }: StepPro
         })}
       </div>
 
-      <div className="flex items-start gap-2 p-4 bg-amber-500/10 rounded-lg border border-amber-500/20">
-        <AlertTriangle className="w-5 h-5 text-amber-400 flex-shrink-0" />
-        <p className="text-sm text-amber-200">
-          <span className="font-medium">Optional step:</span> You can skip this and add
+      <div className="flex items-start gap-2 p-4 bg-amber-50 rounded-lg border border-amber-100">
+        <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0" />
+        <p className="text-sm text-amber-700">
+          <span className="font-medium text-amber-900">Optional step:</span> You can skip this and add
           portals later from your dashboard.
         </p>
       </div>
@@ -253,13 +255,13 @@ export default function Step4Portals({ data, onUpdate, onNext, onBack }: StepPro
       <div className="flex gap-3 pt-4">
         <button
           onClick={onBack}
-          className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-white font-medium hover:bg-white/10 transition-all"
+          className="flex-1 py-3 rounded-lg bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 transition-all"
         >
           Back
         </button>
         <button
           onClick={onNext}
-          className="flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold hover:from-amber-400 hover:to-orange-400 transition-all flex items-center justify-center gap-2"
+          className="flex-1 py-3 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition-all flex items-center justify-center gap-2"
         >
           {connectedCount > 0 ? `Continue (${connectedCount} connected)` : "Skip for now"}
           <ChevronRight className="w-4 h-4" />

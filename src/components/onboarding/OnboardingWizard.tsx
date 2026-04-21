@@ -117,14 +117,15 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-8 px-4">
-      <div className="max-w-3xl mx-auto">
+    <div className="min-h-screen bg-slate-50 py-8 px-4">
+      <div className="max-w-2xl mx-auto">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-white mb-2">Welcome to Unnati</h1>
-          <p className="text-white/60">Let&apos;s set up your job hunt in a few simple steps</p>
+          <h1 className="text-3xl font-bold text-slate-900 mb-2">Welcome to Unnati</h1>
+          <p className="text-slate-500">Let's set up your job hunt in a few simple steps</p>
         </div>
 
-        <div className="bg-white/10 backdrop-blur-xl rounded-2xl border border-white/10 p-4 mb-6">
+        {/* Step Indicator */}
+        <div className="bg-white shadow-sm rounded-lg p-4 mb-6">
           <div className="flex items-center justify-between">
             {STEPS.map((step, index) => (
               <div key={step.id} className="flex items-center">
@@ -132,10 +133,10 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                   <div
                     className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-all ${
                       currentStep > step.id
-                        ? "bg-green-500 text-white"
+                        ? "bg-indigo-600 text-white"
                         : currentStep === step.id
-                        ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white ring-4 ring-amber-500/30"
-                        : "bg-white/10 text-white/50 border border-white/20"
+                        ? "bg-indigo-100 text-indigo-600"
+                        : "bg-slate-100 text-slate-400"
                     }`}
                   >
                     {currentStep > step.id ? (
@@ -144,12 +145,12 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                       step.id
                     )}
                   </div>
-                  <span className="text-xs text-white/60 mt-1 hidden sm:block">{step.title}</span>
+                  <span className="text-xs text-slate-500 mt-1 hidden sm:block">{step.title}</span>
                 </div>
                 {index < STEPS.length - 1 && (
                   <div
                     className={`w-8 sm:w-16 h-0.5 mx-1 sm:mx-2 ${
-                      currentStep > step.id ? "bg-green-500" : "bg-white/20"
+                      currentStep > step.id ? "bg-indigo-600" : "bg-slate-200"
                     }`}
                   />
                 )}
@@ -158,23 +159,25 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
           </div>
         </div>
 
-        <div className="bg-white/10 backdrop-blur-xl rounded-2xl border border-white/10 p-8">
+        {/* Step Content */}
+        <div className="bg-white shadow-sm rounded-lg p-8">
           <div className="text-center mb-6">
-            <span className="text-amber-400 text-sm font-medium uppercase tracking-wider">
+            <span className="text-indigo-600 text-sm font-medium tracking-wider uppercase">
               Step {currentStep} of {STEPS.length}
             </span>
-            <h2 className="text-2xl font-bold text-white mt-2">
+            <h2 className="text-2xl font-bold text-slate-900 mt-2">
               {STEP_TITLES[currentStep - 1]}
             </h2>
           </div>
           {renderStep()}
         </div>
 
-        <div className="flex items-center justify-between mt-6 text-white/60 text-sm">
+        {/* Navigation */}
+        <div className="flex items-center justify-between mt-6 text-slate-500 text-sm">
           <button
             onClick={handleBack}
             disabled={currentStep === 1}
-            className="flex items-center gap-1 hover:text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-1 hover:text-slate-900 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <ChevronLeft className="w-4 h-4" />
             Back

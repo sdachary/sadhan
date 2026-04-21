@@ -68,23 +68,18 @@ export default function Step2Location({ data, onUpdate, onNext, onBack }: StepPr
 
   return (
     <div className="space-y-8">
-      <div className="text-center">
-        <h2 className="text-2xl font-bold text-white mb-2">Where are you located?</h2>
-        <p className="text-white/60">Select your preferred work locations</p>
-      </div>
-
-      <div className="flex items-center gap-3 p-4 rounded-xl bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20">
-        <div className="p-2 rounded-lg bg-amber-500/20">
-          <Building2 className="w-5 h-5 text-amber-400" />
+      <div className="flex items-center gap-3 p-4 rounded-lg bg-slate-50">
+        <div className="p-2 rounded-lg bg-indigo-100">
+          <Building2 className="w-5 h-5 text-indigo-600" />
         </div>
         <div className="flex-1">
-          <p className="text-white font-medium">Remote Only</p>
-          <p className="text-white/60 text-sm">Work from anywhere</p>
+          <p className="text-slate-900 font-medium">Remote Only</p>
+          <p className="text-slate-500 text-sm">Work from anywhere</p>
         </div>
         <button
           onClick={toggleRemoteOnly}
           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
-            remoteOnly ? "bg-amber-500" : "bg-white/20"
+            remoteOnly ? "bg-indigo-600" : "bg-slate-300"
           }`}
         >
           <span
@@ -98,17 +93,17 @@ export default function Step2Location({ data, onUpdate, onNext, onBack }: StepPr
       {!remoteOnly && (
         <>
           {locations.length > 0 && (
-            <div className="flex flex-wrap gap-2 p-4 bg-white/5 rounded-xl border border-white/10">
+            <div className="flex flex-wrap gap-2 p-4 bg-slate-50 rounded-lg">
               {locations.map((location) => (
                 <span
                   key={location}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-white border border-amber-500/30"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700"
                 >
                   <MapPin className="w-3.5 h-3.5" />
                   <span className="text-sm font-medium">{location}</span>
                   <button
                     onClick={() => removeLocation(location)}
-                    className="p-0.5 rounded-full hover:bg-white/20 transition-colors"
+                    className="p-0.5 rounded-full hover:bg-indigo-100 transition-colors"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -118,7 +113,7 @@ export default function Step2Location({ data, onUpdate, onNext, onBack }: StepPr
           )}
 
           <div>
-            <label className="block text-sm font-medium text-white/80 mb-3">
+            <label className="block text-sm font-medium text-slate-700 mb-3">
               Popular Cities
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -126,21 +121,21 @@ export default function Step2Location({ data, onUpdate, onNext, onBack }: StepPr
                 <button
                   key={city.id}
                   onClick={() => toggleCity(city)}
-                  className={`px-4 py-3 rounded-xl border transition-all text-left ${
+                  className={`px-4 py-3 rounded-lg transition-all text-left ${
                     isSelected(city)
-                      ? "bg-gradient-to-r from-amber-500/20 to-orange-500/20 border-amber-500/40 text-white"
-                      : "bg-white/5 border-white/10 text-white/70 hover:bg-white/10 hover:border-white/20"
+                      ? "bg-indigo-600 text-white"
+                      : "bg-slate-50 text-slate-700 hover:bg-slate-100"
                   }`}
                 >
                   <p className="font-medium">{city.name}</p>
-                  <p className="text-xs text-white/50">{city.region}</p>
+                  <p className="text-xs opacity-80">{city.region}</p>
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-white/80 mb-2">
+            <label className="block text-sm font-medium text-slate-700 mb-2">
               Add Custom Location
             </label>
             <input
@@ -155,7 +150,7 @@ export default function Step2Location({ data, onUpdate, onNext, onBack }: StepPr
                 }
               }}
               placeholder="e.g., Kolkata, West Bengal"
-              className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-400/50 transition-all"
+              className="w-full px-4 py-3 rounded-lg bg-slate-50 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
             />
           </div>
         </>
@@ -164,14 +159,14 @@ export default function Step2Location({ data, onUpdate, onNext, onBack }: StepPr
       <div className="flex gap-3 pt-4">
         <button
           onClick={onBack}
-          className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-white font-medium hover:bg-white/10 transition-all"
+          className="flex-1 py-3 rounded-lg bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 transition-all"
         >
           Back
         </button>
         <button
           onClick={onNext}
           disabled={locations.length === 0}
-          className="flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold hover:from-amber-400 hover:to-orange-400 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex-1 py-3 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Continue
         </button>

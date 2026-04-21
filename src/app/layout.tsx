@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { Header } from "@/components/Header";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+const inter = Inter({
   variable: "--font-display",
   subsets: ["latin"],
   display: "swap",
@@ -16,14 +16,14 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Unnati | Sovereign Career Platform",
-  description: "High-performance job application tracking and automated career acceleration.",
+  title: "Unnati | Modern Career Platform",
+  description: "Accelerate your career with AI-powered job search and application tracking.",
 };
 
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0a0a0a",
+  themeColor: "#fcf8ff",
 };
 
 export default function RootLayout({
@@ -34,29 +34,29 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${jetbrains.variable} h-full antialiased dark`}
+      className={`${inter.variable} ${jetbrains.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground texture-noise">
+      <body className="min-h-full flex flex-col bg-background text-foreground">
         <Header />
         <main className="flex-1 relative z-0">{children}</main>
         
-        <footer className="border-t border-border mt-20 py-12 bg-muted/30">
+        <footer className="border-t border-border mt-20 py-12 bg-muted/50">
           <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 border border-border flex items-center justify-center text-[10px] font-mono">
-                UN
+              <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center text-white font-bold shadow-sm">
+                U
               </div>
-              <span className="text-sm font-mono uppercase tracking-widest text-muted-foreground">
-                Sovereign Career Instrument v0.1.0
+              <span className="text-sm font-semibold tracking-tight text-foreground">
+                Unnati Platform
               </span>
             </div>
             
-            <div className="flex items-center gap-8 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+            <div className="flex items-center gap-8 text-xs font-medium text-muted-foreground">
               <span className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                System Nominal
+                <div className="w-2 h-2 rounded-full bg-emerald-500" />
+                Service Online
               </span>
-              <span>© 2026 Unnati Platform</span>
+              <span>© 2026 Unnati Career Accelerator</span>
             </div>
           </div>
         </footer>
