@@ -12,6 +12,8 @@ SUPABASE_URL = "https://facurlopyzmmrjnllsnd.supabase.co"
 SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZhY3VybG9weXptbXJqbmxsc25kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0MDYyNjksImV4cCI6MjA5MDk4MjI2OX0.qA6BSbd-06rIVTx6QaWoLR2Vxofo2k8xBQ9o6rJdrLE"
 NEXT_PUBLIC_APP_URL = "https://unnati-70z.pages.dev"
 
+NEXT_PUBLIC_SUPABASE_URL = "https://facurlopyzmmrjnllsnd.supabase.co"
+
 # Add your API keys below or set them in Cloudflare Pages dashboard
 # Required for build: 
 # Required for AI: GROQ_API_KEY, OPENROUTER_API_KEY
