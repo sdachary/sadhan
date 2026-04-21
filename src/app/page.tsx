@@ -148,7 +148,7 @@ export default function Home() {
               </h2>
             </div>
             <p className="text-indigo-100 mb-8 max-w-xl text-lg leading-relaxed">
-              Ready for a change? Let Unnati's intelligence discover positions that match your expertise and ambition.
+              Ready for a change? Let Unnati&apos;s intelligence discover positions that match your expertise and ambition.
             </p>
             <Link
               href="/jobs"

@@ -151,7 +151,7 @@ export default function Step3Experience({ data, onUpdate, onNext, onBack }: Step
     <div className="space-y-8">
       <div>
         <label className="block text-sm font-medium text-slate-700 mb-3">
-          What's your experience level?
+          What&apos;s your experience level?
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {experienceOptions.map((option) => (

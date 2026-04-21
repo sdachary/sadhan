@@ -123,7 +123,7 @@ export default function Step8Launch({ data, onBack, onComplete }: StepProps) {
         </div>
         <h2 className="text-3xl font-bold text-slate-900 mb-3">Hunt Activated!</h2>
         <p className="text-slate-600 text-lg mb-6">
-          Your job hunt is now live. We'll keep an eye out for perfect opportunities for you.
+          Your job hunt is now live. We&apos;ll keep an eye out for perfect opportunities for you.
         </p>
         <div className="flex items-center justify-center gap-2 text-green-600">
           <CheckCircle className="w-5 h-5 animate-pulse" />
