@@ -1,16 +1,49 @@
 import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase";
 
 export const runtime = "edge";
 
-// GET current profile based on resumeUrl
+interface AuthUser {
+  id: string;
+  email?: string;
+}
+
+async function getAuthUser(request: Request): Promise<AuthUser | null> {
+  const authHeader = request.headers.get("authorization");
+  const supabase = getSupabase();
+  if (!supabase) return null;
+  
+  let token = null;
+  
+  if (authHeader?.startsWith("Bearer ")) {
+    token = authHeader.substring(7);
+  } else {
+    const cookieHeader = request.headers.get("cookie");
+    const match = cookieHeader?.match(/sb-access-token=([^;]+)/);
+    if (match) token = match[1];
+  }
+  
+  if (token) {
+    const { data: { user }, error } = await supabase.auth.getUser(token);
+    if (!error && user) return { id: user.id, email: user.email };
+  }
+  return null;
+}
+
+// GET current profile for authenticated user
 export async function GET(request: Request) {
   try {
+    const user = await getAuthUser(request);
+    if (!user) {
+      return NextResponse.json({ success: true, profile: null });
+    }
+
     const { searchParams } = new URL(request.url);
     const resumeUrl = searchParams.get("resumeUrl");
 
     const supabase = getSupabase();
-  if (!supabase) {
+    if (!supabase) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
 
@@ -19,17 +52,16 @@ export async function GET(request: Request) {
     if (resumeUrl) {
       query = query.eq('resume_url', resumeUrl);
     } else {
-      // Fallback: Get the most recent profile if no URL is provided
-      query = query.order('updated_at', { ascending: false }).limit(1);
+      // Get profile by user_id for authenticated user
+      query = query.eq('user_id', user.id);
     }
 
     const { data, error } = await query.single();
 
-    if (error && error.code !== 'PGRST116') { // PGRST116 is "No rows found"
+    if (error && error.code !== 'PGRST116') {
       throw error;
     }
 
-    // Return null profile if none exists - indicates not authenticated
     return NextResponse.json({ success: true, profile: data });
 
   } catch (error: any) {

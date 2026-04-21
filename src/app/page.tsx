@@ -7,6 +7,7 @@ import { PendingApprovals } from "@/components/dashboard/PendingApprovals";
 import { QuickActions } from "@/components/dashboard/QuickActions";
 import Link from "next/link";
 import { Briefcase, ArrowRight, Sparkles, LogIn, UserPlus } from "lucide-react";
+import { getAuthHeader } from "@/lib/supabase";
 
 export default function Home() {
   const [isActive, setIsActive] = useState(false);
@@ -15,9 +16,9 @@ export default function Home() {
   useEffect(() => {
     const initProfile = async () => {
       try {
-        const res = await fetch("/api/profile");
+        const headers = await getAuthHeader();
+        const res = await fetch("/api/profile", { headers });
         const data = await res.json();
-        // Only set logged in if profile actually exists with user_id
         if (data.profile && data.profile.user_id) {
           setIsActive(data.profile.is_active || false);
           setIsLoggedIn(true);

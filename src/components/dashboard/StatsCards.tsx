@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { ApplicationRow, ApplicationStatus } from '@/lib/types';
+import { getAuthHeader } from '@/lib/supabase';
 
 interface StatsData {
   totalApplications: number;
@@ -101,9 +102,10 @@ export function StatsCards() {
   useEffect(() => {
     const fetchStats = async () => {
       try {
+        const headers = await getAuthHeader();
         const [appsRes, profileRes] = await Promise.all([
           fetch('/api/applications?limit=1000'),
-          fetch('/api/profile'),
+          fetch('/api/profile', { headers }),
         ]);
 
         if (!appsRes.ok || !profileRes.ok) {

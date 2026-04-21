@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Sparkles, Terminal, Activity, Bell, User, Settings, LogOut, ChevronDown } from "lucide-react";
+import { getAuthHeader } from "@/lib/supabase";
 
 interface ProfileData {
   id?: string;
@@ -24,7 +25,8 @@ export const Header = () => {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const res = await fetch("/api/profile");
+        const headers = await getAuthHeader();
+        const res = await fetch("/api/profile", { headers });
         const data = await res.json();
         if (data.profile?.user_id) {
           setProfile(data.profile);

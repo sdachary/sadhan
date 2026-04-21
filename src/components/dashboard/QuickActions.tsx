@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { getAuthHeader } from '@/lib/supabase';
 
 export function QuickActions() {
   const router = useRouter();
@@ -14,9 +15,10 @@ export function QuickActions() {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const res = await fetch('/api/profile');
+        const headers = await getAuthHeader();
+        const res = await fetch('/api/profile', { headers });
         const json = await res.json();
-        if (json.profile) {
+        if (json.profile?.user_id) {
           setProfile(json.profile);
           setIsHuntActive(json.profile.is_active ?? false);
         }
