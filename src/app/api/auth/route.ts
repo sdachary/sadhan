@@ -33,7 +33,9 @@ export async function POST(request: Request) {
 
     if (action === "signOut") {
       await supabase.auth.signOut();
-      return NextResponse.json({ success: true });
+      const response = NextResponse.json({ success: true });
+      response.cookies.set('sb-access-token', '', { path: '/', expires: new Date(0) });
+      return response;
     }
 
     return NextResponse.json({ error: "Invalid action" }, { status: 400 });

@@ -78,6 +78,12 @@ export default function Login() {
       setError(err.message);
       setLoading(false);
     } else {
+      // Set session cookie for middleware
+      const { data: { session } } = await client.auth.getSession();
+      if (session) {
+        document.cookie = `sb-access-token=${session.access_token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
+      }
+      
       const params = new URLSearchParams(window.location.search);
       const redirect = params.get('redirect') || '/dashboard';
       window.location.href = redirect;

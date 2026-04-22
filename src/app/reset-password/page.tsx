@@ -40,10 +40,29 @@ export default function ResetPassword() {
       const code = query.get('code');
       
       if (code) {
-        const { error } = await client.auth.exchangeCodeForSession(code);
-        if (error) {
-          setError("Invalid or expired reset link. Please request a new one.");
+        // Check if we already have a session to avoid double-exchange error
+        const { data: { session: existingSession } } = await client.auth.getSession();
+        
+        if (!existingSession) {
+          const { data, error } = await client.auth.exchangeCodeForSession(code);
+          if (error) {
+            // Re-check session, maybe it was exchanged in a parallel effect run
+            const { data: { session: retrySession } } = await client.auth.getSession();
+            if (!retrySession) {
+              setError("Invalid or expired reset link. Please request a new one.");
+            } else {
+              // We have a session now, set the cookie
+              document.cookie = `sb-access-token=${retrySession.access_token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
+            }
+          } else if (data.session) {
+            // Success, set the cookie
+            document.cookie = `sb-access-token=${data.session.access_token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
+          }
+        } else {
+          // Already have a session, ensure cookie is set
+          document.cookie = `sb-access-token=${existingSession.access_token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
         }
+        
         // Remove code from URL
         router.replace('/reset-password');
       }
