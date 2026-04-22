@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 const PUBLIC_PATH = '/';
-const PUBLIC_AUTH_PAGES = ['/login', '/register'];
+const PUBLIC_AUTH_PAGES = ['/login', '/register', '/reset-password'];
 const PUBLIC_API = ['/api/auth', '/api/health'];
 
 function isPublicApi(pathname: string) {

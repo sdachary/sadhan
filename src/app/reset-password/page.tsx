@@ -13,7 +13,9 @@ function getSupabaseClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!supabaseUrl || !supabaseKey) return null;
-  supabase = createClient(supabaseUrl, supabaseKey);
+  supabase = createClient(supabaseUrl, supabaseKey, {
+    auth: { flowType: "pkce" }
+  });
   return supabase;
 }
 
@@ -24,6 +26,32 @@ export default function ResetPassword() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [initialCheck, setInitialCheck] = useState(true);
+
+  useEffect(() => {
+    const handleAuth = async () => {
+      const client = getSupabaseClient();
+      if (!client) {
+        setInitialCheck(false);
+        return;
+      }
+
+      const query = new URLSearchParams(window.location.search);
+      const code = query.get('code');
+      
+      if (code) {
+        const { error } = await client.auth.exchangeCodeForSession(code);
+        if (error) {
+          setError("Invalid or expired reset link. Please request a new one.");
+        }
+        // Remove code from URL
+        router.replace('/reset-password');
+      }
+      
+      setInitialCheck(false);
+    };
+    handleAuth();
+  }, [router]);
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,6 +83,14 @@ export default function ResetPassword() {
       }, 3000);
     }
   };
+
+  if (initialCheck) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-foreground font-mono uppercase tracking-widest text-sm">Verifying...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-6">
