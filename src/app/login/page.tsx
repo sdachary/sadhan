@@ -30,6 +30,8 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [mode, setMode] = useState<"login" | "forgot">("login");
+  const [successMsg, setSuccessMsg] = useState("");
   const [loading, setLoading] = useState(false);
   const [configError, setConfigError] = useState("");
   const [clientReady, setClientReady] = useState(false);
@@ -82,6 +84,31 @@ export default function Login() {
     }
   };
 
+  const handleResetRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    const client = getSupabaseClient();
+    if (!client) {
+      setError("Supabase not configured.");
+      return;
+    }
+
+    setError("");
+    setSuccessMsg("");
+    setLoading(true);
+
+    const { error: err } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+
+    setLoading(false);
+    if (err) {
+      setError(err.message);
+    } else {
+      setSuccessMsg("Reset link sent! Please check your inbox.");
+    }
+  };
+
   if (configError) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-6">
@@ -117,7 +144,9 @@ export default function Login() {
             <Terminal size={24} className="text-accent" />
             <span className="text-2xl text-display font-bold text-foreground">Unnati</span>
           </div>
-          <p className="text-muted-foreground">Sign in to your account</p>
+          <p className="text-muted-foreground">
+            {mode === "login" ? "Sign in to your account" : "Reset your password"}
+          </p>
         </div>
 
         <div className="bg-muted border border-border rounded-xl p-8">
@@ -126,8 +155,14 @@ export default function Login() {
               {error}
             </div>
           )}
+          
+          {successMsg && (
+            <div className="bg-green-500/10 border border-green-500/30 text-green-400 p-3 rounded-lg mb-4 text-sm font-mono">
+              {successMsg}
+            </div>
+          )}
 
-          <form onSubmit={handleLogin}>
+          <form onSubmit={mode === "login" ? handleLogin : handleResetRequest}>
             <div className="mb-4">
               <label htmlFor="email" className="block text-sm font-mono uppercase tracking-widest text-muted-foreground mb-2">Email</label>
               <input
@@ -143,20 +178,31 @@ export default function Login() {
               <span id="email-hint" className="sr-only">Enter your email address</span>
             </div>
 
-            <div className="mb-6">
-              <label htmlFor="password" className="block text-sm font-mono uppercase tracking-widest text-muted-foreground mb-2">Password</label>
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent text-foreground placeholder:text-muted-foreground"
-                placeholder="••••••••"
-                required
-                aria-describedby="password-hint"
-              />
-              <span id="password-hint" className="sr-only">Enter your password</span>
-            </div>
+            {mode === "login" && (
+              <div className="mb-6">
+                <div className="flex items-center justify-between mb-2">
+                  <label htmlFor="password" className="block text-sm font-mono uppercase tracking-widest text-muted-foreground">Password</label>
+                  <button 
+                    type="button" 
+                    onClick={() => setMode("forgot")}
+                    className="text-[10px] font-mono uppercase tracking-wider text-accent hover:underline"
+                  >
+                    Forgot?
+                  </button>
+                </div>
+                <input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent text-foreground placeholder:text-muted-foreground"
+                  placeholder="••••••••"
+                  required
+                  aria-describedby="password-hint"
+                />
+                <span id="password-hint" className="sr-only">Enter your password</span>
+              </div>
+            )}
 
             <button
               type="submit"
@@ -164,8 +210,21 @@ export default function Login() {
               aria-busy={loading}
               className="w-full bg-accent text-accent-foreground py-3 rounded-lg font-medium hover:bg-accent/90 disabled:opacity-50 transition-colors"
             >
-              {loading ? "Signing in..." : "Sign In"}
+              {loading 
+                ? (mode === "login" ? "Signing in..." : "Sending...") 
+                : (mode === "login" ? "Sign In" : "Send Reset Link")
+              }
             </button>
+            
+            {mode === "forgot" && (
+              <button 
+                type="button"
+                onClick={() => setMode("login")}
+                className="w-full mt-4 text-sm font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Back to login
+              </button>
+            )}
           </form>
 
           <p className="text-center mt-6 text-sm text-muted-foreground">

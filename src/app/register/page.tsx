@@ -71,7 +71,7 @@ export default function Register() {
       password,
       options: { 
         data: { name },
-        emailRedirectTo: 'https://unnati-70z.pages.dev/'
+        emailRedirectTo: window.location.origin
       }
     });
 

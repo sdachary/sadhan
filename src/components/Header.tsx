@@ -20,9 +20,11 @@ export const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const menuRef = useRef<HTMLDivElement>(null);
-  const isAuthPage = pathname === "/login" || pathname === "/register";
+  const isAuthPage = pathname === "/login" || pathname === "/register" || pathname === "/reset-password";
 
   useEffect(() => {
+    if (isAuthPage) return;
+    
     const fetchProfile = async () => {
       try {
         const headers = await getAuthHeader();
