@@ -41,3 +41,10 @@ export async function getAuthHeader(): Promise<HeadersInit> {
   }
   return {};
 }
+
+export async function getSession() {
+  const client = getSupabaseClient();
+  if (!client) return null;
+  const { data: { session } } = await client.auth.getSession();
+  return session;
+}

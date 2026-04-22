@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Sparkles, Terminal, Activity, Bell, User, Settings, LogOut, ChevronDown } from "lucide-react";
-import { getAuthHeader } from "@/lib/supabase";
+import { useAuth } from "@/components/providers/AuthProvider";
 
 interface ProfileData {
   id?: string;
@@ -16,31 +16,16 @@ interface ProfileData {
 export const Header = () => {
   const pathname = usePathname();
   const router = useRouter();
-  const [profile, setProfile] = useState<ProfileData | null>(null);
+  const { user, profile, loading, signOut: handleSignOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
   const menuRef = useRef<HTMLDivElement>(null);
   const isAuthPage = pathname === "/login" || pathname === "/register" || pathname === "/reset-password";
 
-  useEffect(() => {
-    if (isAuthPage) return;
-    
-    const fetchProfile = async () => {
-      try {
-        const headers = await getAuthHeader();
-        const res = await fetch("/api/profile", { headers });
-        const data = await res.json();
-        if (data.profile?.user_id) {
-          setProfile(data.profile);
-        }
-      } catch (err) {
-        console.error("Header profile fetch error:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProfile();
-  }, []);
+  const isLoggedIn = !!user;
+  const displayProfile = profile || (user ? { 
+    name: user.email?.split('@')[0], 
+    email: user.email 
+  } : null);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -52,22 +37,9 @@ export const Header = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleSignOut = async () => {
-    try {
-      await fetch("/api/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "signOut" })
-      });
-      router.push("/login");
-    } catch (err) {
-      console.error("Sign out error:", err);
-    }
-  };
-
   const getInitials = () => {
-    if (profile?.name) return profile.name.charAt(0).toUpperCase();
-    if (profile?.email) return profile.email.charAt(0).toUpperCase();
+    if (displayProfile?.name) return displayProfile.name.charAt(0).toUpperCase();
+    if (displayProfile?.email) return displayProfile.email.charAt(0).toUpperCase();
     return "U";
   };
 
@@ -111,7 +83,7 @@ export const Header = () => {
           
           {loading ? (
             <div className="w-8 h-8 rounded-full bg-muted animate-pulse" />
-          ) : profile ? (
+          ) : isLoggedIn ? (
             <div className="relative" ref={menuRef}>
               <button
                 onClick={() => setMenuOpen(!menuOpen)}
@@ -128,8 +100,8 @@ export const Header = () => {
               {menuOpen && (
                 <div className="absolute right-0 mt-2 w-56 bg-white border border-border rounded-2xl shadow-2xl overflow-hidden py-2">
                   <div className="px-4 py-3 border-b border-border mb-1">
-                    <div className="text-sm font-semibold text-foreground">{profile.name || 'User'}</div>
-                    <div className="text-xs text-muted-foreground truncate">{profile.email}</div>
+                    <div className="text-sm font-semibold text-foreground">{displayProfile?.name || 'User'}</div>
+                    <div className="text-xs text-muted-foreground truncate">{displayProfile?.email}</div>
                   </div>
                   <Link
                     href="/onboarding"

@@ -1,30 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { Terminal, ArrowLeft } from "lucide-react";
-
-let supabase: SupabaseClient | null = null;
-
-function getSupabaseClient() {
-  if (supabase) return supabase;
-  
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  
-  if (!supabaseUrl || !supabaseKey) {
-    return null;
-  }
-  
-  supabase = createClient(supabaseUrl, supabaseKey, {
-    auth: { flowType: "pkce" }
-  });
-  
-  return supabase;
-}
+import { getSupabaseClient } from "@/lib/supabase";
+import { useAuth } from "@/components/providers/AuthProvider";
 
 export default function Register() {
+  const router = useRouter();
+  const { user } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -32,17 +17,12 @@ export default function Register() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [configError, setConfigError] = useState("");
-  const [clientReady, setClientReady] = useState(false);
 
   useEffect(() => {
-    const client = getSupabaseClient();
-    if (!client) {
-      setConfigError("Supabase not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local");
-      return;
+    if (user) {
+      router.push('/dashboard');
     }
-    setClientReady(true);
-  }, []);
+  }, [user, router]);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,7 +30,7 @@ export default function Register() {
 
     const client = getSupabaseClient();
     if (!client) {
-      setError("Supabase not configured. Please set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.");
+      setError("Supabase not configured. Please contact support.");
       return;
     }
 
@@ -82,29 +62,10 @@ export default function Register() {
     } else {
       setSuccess(true);
       setTimeout(() => {
-        window.location.href = "/login";
+        router.push("/login");
       }, 2000);
     }
   };
-
-  if (configError) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background px-6">
-        <div className="bg-red-500/10 border border-red-500/30 text-red-400 p-6 rounded-xl max-w-md">
-          <h2 className="font-bold mb-2">Configuration Error</h2>
-          <p className="text-sm">{configError}</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!clientReady) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-foreground">Loading...</div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-6">
@@ -119,7 +80,9 @@ export default function Register() {
 
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
-            <Terminal size={24} className="text-accent" />
+            <div className="w-9 h-9 rounded-xl bg-accent flex items-center justify-center text-white font-bold shadow-sm">
+              U
+            </div>
             <span className="text-2xl text-display font-bold text-foreground">Unnati</span>
           </div>
           <p className="text-muted-foreground">Create your account</p>
@@ -175,9 +138,7 @@ export default function Register() {
                 placeholder="Min 6 characters"
                 minLength={6}
                 required
-                aria-describedby="password-hint"
               />
-              <span id="password-hint" className="sr-only">Must be at least 6 characters</span>
             </div>
 
             <div className="mb-6">
@@ -196,7 +157,6 @@ export default function Register() {
             <button
               type="submit"
               disabled={loading}
-              aria-busy={loading}
               className="w-full bg-accent text-accent-foreground py-3 rounded-lg font-medium hover:bg-accent/90 disabled:opacity-50 transition-colors"
             >
               {loading ? "Creating..." : "Create Account"}
