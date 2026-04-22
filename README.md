@@ -8,7 +8,7 @@
 
 - **Users**: Supabase Auth (email/password)
 - **Routes**: `/login`, `/register`, `/dashboard`
-- **Supabase**: `https://facurlopyzmmrjnllsnd.supabase.co`
+- **Supabase**: Single project `facurlopyzmmrjnllsnd.supabase.co` (shared with all services)
 
 ---
 
