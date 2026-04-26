@@ -1,6 +1,21 @@
 # Unnati
 
-**AI-powered job search assistant** that automates the tedious parts of hunting while keeping you in control.
+**AI-powered job search assistant** that automates tedious parts of job hunting while keeping you in control.
+
+---
+
+## MCP Integration
+
+Connected to **MCP Hub** (`localhost:3000`):
+
+```bash
+curl -H "X-API-Key: $MCP_API_KEY" localhost:3000/api/health
+```
+
+**Task flow:**
+- Job search automation → Indra workflow
+- AI resume tailoring → Claude Code via `/api/ai/execute`
+- Job matching → Gemini for fast analysis
 
 ---
 
