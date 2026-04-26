@@ -1,3 +1,11 @@
+---
+project: unnati
+type: 
+status: active
+priority: medium
+tags: [project/unnati]
+---
+
 # Modus: bewerben — Live-Assistent fürs Bewerbungsformular
 
 Interaktiver Modus für den Moment, in dem der Kandidat in Chrome ein Bewerbungsformular ausfüllt. Liest, was auf dem Bildschirm steht, lädt den Kontext der vorherigen Bewertung der Stellenanzeige und erzeugt passgenaue Antworten für jede Frage des Formulars.

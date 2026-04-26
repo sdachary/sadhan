@@ -1,3 +1,11 @@
+---
+project: unnati
+type: 
+status: active
+priority: medium
+tags: [project/unnati]
+---
+
 # Modo: training — Evaluación de Formación
 
 Para cada curso/cert que el candidato pregunte, evaluar 6 dimensiones:

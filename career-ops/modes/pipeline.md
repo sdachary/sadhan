@@ -1,3 +1,11 @@
+---
+project: unnati
+type: 
+status: active
+priority: medium
+tags: [project/unnati]
+---
+
 # Modo: pipeline — Inbox de URLs (Second Brain)
 
 Procesa URLs de ofertas acumuladas en `data/pipeline.md`. El usuario agrega URLs cuando quiera y luego ejecuta `/career-ops pipeline` para procesarlas todas.

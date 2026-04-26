@@ -1,3 +1,11 @@
+---
+project: unnati
+type: 
+status: active
+priority: medium
+tags: [project/unnati]
+---
+
 # Modo: project — Evaluación de Proyecto Portfolio
 
 Scoring 6 dimensiones (1-5):

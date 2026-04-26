@@ -1,3 +1,11 @@
+---
+project: unnati
+type: 
+status: active
+priority: medium
+tags: [project/unnati]
+---
+
 # Modo: tracker — Tracker de Aplicaciones
 
 Lee y muestra `data/applications.md`.

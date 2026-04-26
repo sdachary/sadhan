@@ -1,3 +1,11 @@
+---
+project: unnati
+type: 
+status: active
+priority: medium
+tags: [project/unnati]
+---
+
 # Modo: ofertas — Comparación Multi-Oferta
 
 Scoring matrix de 10 dimensiones ponderadas:

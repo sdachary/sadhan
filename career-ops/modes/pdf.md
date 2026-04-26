@@ -1,3 +1,11 @@
+---
+project: unnati
+type: 
+status: active
+priority: medium
+tags: [project/unnati]
+---
+
 # Modo: pdf — Generación de PDF ATS-Optimizado
 
 ## Pipeline completo

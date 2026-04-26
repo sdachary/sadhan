@@ -1,3 +1,11 @@
+---
+project: unnati
+type: 
+status: active
+priority: medium
+tags: [project/unnati]
+---
+
 # Deployment Guide
 
 Deploying **Unnati** to Cloudflare Pages is the recommended way to host the platform.

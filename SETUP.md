@@ -1,3 +1,11 @@
+---
+project: unnati
+type: 
+status: active
+priority: medium
+tags: [project/unnati]
+---
+
 # Local Setup Guide
 
 Follow these steps to set up **Unnati** on your local machine.

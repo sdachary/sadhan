@@ -1,3 +1,11 @@
+---
+project: unnati
+type: 
+status: active
+priority: medium
+tags: [project/unnati]
+---
+
 # Modo: contacto — LinkedIn Power Move
 
 1. **Identificar targets** via WebSearch:

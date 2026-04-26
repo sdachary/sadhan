@@ -1,3 +1,11 @@
+---
+project: unnati
+type: 
+status: active
+priority: medium
+tags: [project/unnati]
+---
+
 # Modo: deep — Deep Research Prompt
 
 Genera un prompt estructurado para Perplexity/Claude/ChatGPT con 6 ejes:

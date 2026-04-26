@@ -1,3 +1,11 @@
+---
+project: unnati
+type: 
+status: active
+priority: medium
+tags: [project/unnati]
+---
+
 # Unnati
 
 **AI-powered job search assistant** that automates tedious parts of job hunting while keeping you in control.

@@ -1,3 +1,11 @@
+---
+project: unnati
+type: 
+status: active
+priority: medium
+tags: [project/unnati]
+---
+
 # Career-Ops -- AI Job Search Pipeline
 
 ## Origin

@@ -1,3 +1,11 @@
+---
+project: unnati
+type: 
+status: active
+priority: medium
+tags: [project/unnati]
+---
+
 # Modo: oferta — Evaluación Completa A-F
 
 Cuando el candidato pega una oferta (texto o URL), entregar SIEMPRE los 6 bloques:
