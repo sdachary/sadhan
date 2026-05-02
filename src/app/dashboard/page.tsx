@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { Briefcase, FileText, Search, Sparkles } from "lucide-react";
+import type { EvaluationResult } from "@/lib/career-ops/types";
 
 export default function DashboardPage() {
   const [evaluating, setEvaluating] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [generatingCv, setGeneratingCv] = useState(false);
   const [jobUrl, setJobUrl] = useState("");
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<EvaluationResult | null>(null);
 
   const handleEvaluate = async () => {
     if (!jobUrl) return;

@@ -29,6 +29,47 @@ export interface AIResponse {
   cached?: boolean;
 }
 
+export interface ResumeParseResult {
+  name: string;
+  email: string | null;
+  phone: string | null;
+  location: string | null;
+  summary: string;
+  skills: string[];
+  experience: Array<{
+    company: string;
+    title: string;
+    duration: string;
+    description: string;
+  }>;
+  education: Array<{
+    institution: string;
+    degree: string;
+    year: string;
+  }>;
+  certifications: string[];
+  languages: string[];
+}
+
+export interface JobMatchResult {
+  matchScore: number;
+  matchPercentage: string;
+  matchedSkills: string[];
+  missingSkills: string[];
+  insights: string[];
+  recommendation: 'strong match' | 'good match' | 'partial match' | 'weak match';
+}
+
+export interface CompanyResearchResult {
+  companyOverview: string;
+  industry: string;
+  keyProducts: string[];
+  companyCulture: string;
+  recentNews: string[];
+  values: string[];
+  tipsForApplicants: string[];
+}
+
 const TIMEOUT_MS = 30000;
 
 const TASK_PROVIDER_CHAIN: Record<TaskType, string[]> = {
@@ -307,7 +348,7 @@ export async function runAI(request: AIRequest, userId?: string): Promise<AIResp
   };
 }
 
-export async function parseResume(resumeText: string): Promise<any> {
+export async function parseResume(resumeText: string): Promise<ResumeParseResult> {
   const prompt = RESUME_PARSE_PROMPT.replace('{resumeText}', resumeText);
 
   const response = await runAI({
@@ -325,16 +366,16 @@ export async function parseResume(resumeText: string): Promise<any> {
   try {
     const jsonMatch = response.content.match(/\{[\s\S]*\}/);
     if (jsonMatch) {
-      return JSON.parse(jsonMatch[0]);
+      return JSON.parse(jsonMatch[0]) as ResumeParseResult;
     }
-    return JSON.parse(response.content);
+    return JSON.parse(response.content) as ResumeParseResult;
   } catch (parseError) {
     console.error('[AI] Resume parse JSON error:', parseError);
     throw new Error('Failed to parse resume JSON response');
   }
 }
 
-export async function matchJob(resume: any, jobDescription: string): Promise<any> {
+export async function matchJob(resume: ResumeParseResult, jobDescription: string): Promise<JobMatchResult> {
   const resumeJson = JSON.stringify(resume, null, 2);
   const prompt = JOB_MATCH_PROMPT
     .replace('{resumeJson}', resumeJson)
@@ -355,9 +396,9 @@ export async function matchJob(resume: any, jobDescription: string): Promise<any
   try {
     const jsonMatch = response.content.match(/\{[\s\S]*\}/);
     if (jsonMatch) {
-      return JSON.parse(jsonMatch[0]);
+      return JSON.parse(jsonMatch[0]) as JobMatchResult;
     }
-    return JSON.parse(response.content);
+    return JSON.parse(response.content) as JobMatchResult;
   } catch (parseError) {
     console.error('[AI] Job match JSON error:', parseError);
     throw new Error('Failed to parse job match JSON response');
@@ -365,7 +406,7 @@ export async function matchJob(resume: any, jobDescription: string): Promise<any
 }
 
 export async function generateCoverLetter(
-  resume: any,
+  resume: ResumeParseResult,
   job: { title: string; company: string; description: string },
   company: { name: string; description?: string }
 ): Promise<string> {
@@ -396,7 +437,7 @@ export async function generateCoverLetter(
 export async function researchCompany(
   companyName: string,
   companyInfo: string
-): Promise<any> {
+): Promise<CompanyResearchResult> {
   const prompt = COMPANY_RESEARCH_PROMPT
     .replace('{companyName}', companyName)
     .replace('{companyInfo}', companyInfo);
@@ -416,9 +457,9 @@ export async function researchCompany(
   try {
     const jsonMatch = response.content.match(/\{[\s\S]*\}/);
     if (jsonMatch) {
-      return JSON.parse(jsonMatch[0]);
+      return JSON.parse(jsonMatch[0]) as CompanyResearchResult;
     }
-    return JSON.parse(response.content);
+    return JSON.parse(response.content) as CompanyResearchResult;
   } catch (parseError) {
     console.error('[AI] Company research JSON error:', parseError);
     throw new Error('Failed to parse company research JSON response');

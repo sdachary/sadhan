@@ -1,4 +1,4 @@
-import type { CareerOpsConfig, EvaluationResult, Gap, Story } from './types';
+import type { CareerOpsConfig, EvaluationResult, Gap, Story, TargetRole } from './types';
 
 export async function evaluateJob(
   jobUrl: string,
@@ -39,9 +39,9 @@ export async function evaluateJob(
   };
 }
 
-function detectArchetype(jobDescription: string, archetypes: any[]): any {
+function detectArchetype(jobDescription: string, archetypes: TargetRole[]): TargetRole {
   const lower = jobDescription.toLowerCase();
-  
+
   const scores = archetypes.map(archetype => {
     let score = 0;
     const keywords = archetype.keywords || [];
@@ -50,7 +50,7 @@ function detectArchetype(jobDescription: string, archetypes: any[]): any {
     }
     return { archetype, score };
   });
-  
+
   scores.sort((a, b) => b.score - a.score);
   return scores[0]?.archetype || archetypes[0];
 }
@@ -58,14 +58,14 @@ function detectArchetype(jobDescription: string, archetypes: any[]): any {
 function calculateMatchScore(jobDescription: string, config: CareerOpsConfig): number {
   const lower = jobDescription.toLowerCase();
   const skills = config.narrative?.superpowers || [];
-  
+
   if (skills.length === 0) return 50;
-  
+
   let matches = 0;
   for (const skill of skills) {
     if (lower.includes(skill.toLowerCase())) matches++;
   }
-  
+
   const baseScore = (matches / skills.length) * 100;
   return Math.min(Math.round(baseScore + 20), 100);
 }
@@ -73,12 +73,12 @@ function calculateMatchScore(jobDescription: string, config: CareerOpsConfig): n
 function identifyGaps(jobDescription: string, config: CareerOpsConfig): Gap[] {
   const gaps: Gap[] = [];
   const required = extractRequirements(jobDescription);
-  
+
   for (const req of required) {
     const hasMatch = config.narrative.superpowers.some(s => 
       req.toLowerCase().includes(s.toLowerCase())
     );
-    
+
     if (!hasMatch) {
       gaps.push({
         requirement: req,
@@ -87,20 +87,20 @@ function identifyGaps(jobDescription: string, config: CareerOpsConfig): Gap[] {
       });
     }
   }
-  
+
   return gaps.slice(0, 5);
 }
 
 function extractRequirements(text: string): string[] {
   const requirements: string[] = [];
   const lines = text.split('\n');
-  
+
   for (const line of lines) {
     if (line.toLowerCase().includes('require') || line.toLowerCase().includes('must have')) {
       requirements.push(line.trim());
     }
   }
-  
+
   return requirements.slice(0, 10);
 }
 
@@ -111,17 +111,17 @@ function generateMitigation(requirement: string): string {
 function findMatchedRequirements(jobDescription: string, config: CareerOpsConfig): string[] {
   const lower = jobDescription.toLowerCase();
   const matched: string[] = [];
-  
+
   for (const superpower of config.narrative?.superpowers || []) {
     if (lower.includes(superpower.toLowerCase())) {
       matched.push(superpower);
     }
   }
-  
+
   return matched;
 }
 
-function generateStories(archetype: any, jobDescription: string): Story[] {
+function generateStories(archetype: TargetRole, jobDescription: string): Story[] {
   return [
     {
       id: '1',
@@ -166,11 +166,11 @@ function detectRemote(text: string): string {
   return 'onsite';
 }
 
-function generateTLDR(archetype: any, score: number): string {
+function generateTLDR(archetype: TargetRole, score: number): string {
   return `${archetype?.name || 'AI/ML Engineer'} role with ${score}% match - ${score >= 70 ? 'Strong fit' : score >= 50 ? 'Moderate fit' : 'Weak fit'}`;
 }
 
-function generateLevelStrategy(archetype: any, config: CareerOpsConfig): string {
+function generateLevelStrategy(archetype: TargetRole, config: CareerOpsConfig): string {
   return `Position as ${archetype?.level || 'Senior'} based on experience. Highlight ${config.narrative?.superpowers?.[0] || 'technical skills'}.`;
 }
 
@@ -178,7 +178,7 @@ function generateCVChanges(gaps: Gap[]): string[] {
   return gaps.slice(0, 5).map(gap => `Add "${gap.requirement}" to skills section`);
 }
 
-function generateLinkedInChanges(archetype: any): string[] {
+function generateLinkedInChanges(archetype: TargetRole): string[] {
   return [
     `Update headline to include "${archetype?.name || 'AI Engineer'}"`,
     'Add relevant keywords to About section',

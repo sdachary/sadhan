@@ -12,6 +12,7 @@ export interface TargetRole {
   name: string;
   level: string;
   fit: 'primary' | 'secondary' | 'adjacent';
+  keywords?: string[];
 }
 
 export interface Narrative {
