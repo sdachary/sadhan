@@ -4,12 +4,39 @@ const PUBLIC_PATH = '/';
 const PUBLIC_AUTH_PAGES = ['/login', '/register', '/reset-password'];
 const PUBLIC_API = ['/api/auth', '/api/health'];
 
+const RATE_LIMIT = 60;
+const RATE_WINDOW = 60_000;
+const rateStore = new Map<string, { count: number; resetAt: number }>();
+
 function isPublicApi(pathname: string) {
   return PUBLIC_API.some(route => pathname.startsWith(route));
 }
 
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = rateStore.get(ip);
+  if (!entry || now > entry.resetAt) {
+    rateStore.set(ip, { count: 1, resetAt: now + RATE_WINDOW });
+    return true;
+  }
+  entry.count++;
+  return entry.count <= RATE_LIMIT;
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  const ip =
+    request.headers.get('cf-connecting-ip') ||
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    '127.0.0.1';
+
+  if (!checkRateLimit(ip)) {
+    return new NextResponse(
+      JSON.stringify({ error: { code: 'RATE_LIMIT_EXCEEDED', message: 'Too many requests. Try again later.' } }),
+      { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '60' } }
+    );
+  }
 
   if (
     pathname === PUBLIC_PATH ||

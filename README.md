@@ -6,6 +6,8 @@ priority: medium
 tags: [project/unnati]
 ---
 
+![CI](https://github.com/sdachary/unnati/actions/workflows/ci.yml/badge.svg)
+
 # Unnati
 
 **AI-powered job search assistant** that automates tedious parts of job hunting while keeping you in control.
