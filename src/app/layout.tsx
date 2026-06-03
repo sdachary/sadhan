@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
+import Link from "next/link";
 import { Header } from "@/components/Header";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 import "./globals.css";
@@ -61,6 +62,13 @@ export default function RootLayout({
               </span>
               <span>© 2026 Unnati Career Accelerator</span>
             </div>
+
+            <nav className="flex items-center gap-6 text-xs font-medium text-muted-foreground">
+              <Link href="/terms" className="hover:text-foreground transition-colors">Terms</Link>
+              <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
+              <Link href="/guide" className="hover:text-foreground transition-colors">Guide</Link>
+              <Link href="/security" className="hover:text-foreground transition-colors">Security</Link>
+            </nav>
           </div>
         </footer>
       </body>
