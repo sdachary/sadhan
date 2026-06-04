@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { AuthProvider } from "@/components/providers/AuthProvider";
+import OnboardingWizard from "@/components/onboarding-wizard";
 import "./globals.css";
 
 const inter = Inter({
@@ -42,6 +43,7 @@ export default function RootLayout({
         <AuthProvider>
           <Header />
           <main className="flex-1 relative z-0">{children}</main>
+          <OnboardingWizard />
         </AuthProvider>
         
         <footer className="border-t border-border mt-20 py-12 bg-muted/50">
