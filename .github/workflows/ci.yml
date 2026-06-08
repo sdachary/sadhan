@@ -17,4 +17,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npx knip
+        continue-on-error: true
+      - run: npm audit --audit-level=high
+        continue-on-error: true
       - run: npm run build
