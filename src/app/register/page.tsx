@@ -58,6 +58,10 @@ export default function Register() {
     setLoading(false);
 
     if (err) {
+      if (err.message?.toLowerCase().includes('already registered') || err.message?.toLowerCase().includes('already exists')) {
+        router.push(`/login?email=${encodeURIComponent(email)}&linking=true`);
+        return;
+      }
       setError(err.message);
     } else {
       setSuccess(true);

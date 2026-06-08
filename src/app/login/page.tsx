@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Terminal, ArrowLeft } from "lucide-react";
+import { Terminal, ArrowLeft, Link2 } from "lucide-react";
 import { getSupabaseClient } from "@/lib/supabase";
 import { useAuth } from "@/components/providers/AuthProvider";
 
@@ -16,6 +16,20 @@ export default function Login() {
   const [mode, setMode] = useState<"login" | "forgot">("login");
   const [successMsg, setSuccessMsg] = useState("");
   const [loading, setLoading] = useState(false);
+  const [linking, setLinking] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const emailParam = params.get('email');
+      const linking = params.get('linking') === 'true';
+      if (emailParam) setEmail(emailParam);
+      if (linking) {
+        setMode('login');
+        setLinking(true);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -24,6 +38,26 @@ export default function Login() {
       router.push(redirect);
     }
   }, [user, router]);
+
+  async function linkProfile() {
+    const client = getSupabaseClient();
+    if (!client) return;
+    const { data: { session } } = await client.auth.getSession();
+    if (!session) return;
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+    try {
+      await fetch(`${supabaseUrl}/functions/v1/link-app-profile`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ app: 'unnati', profile_data: {} }),
+      });
+    } catch (e) {
+      console.warn('Profile linking failed:', e);
+    }
+  }
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,7 +71,7 @@ export default function Login() {
     setError("");
     setLoading(true);
 
-    const { error: err } = await client.auth.signInWithPassword({
+    const { error: err, data } = await client.auth.signInWithPassword({
       email,
       password
     });
@@ -45,9 +79,11 @@ export default function Login() {
     if (err) {
       setError(err.message);
       setLoading(false);
-    } else {
-      // AuthProvider's onAuthStateChange handles cookie and redirect
+    } else if (data?.user) {
       const params = new URLSearchParams(window.location.search);
+      if (params.get('linking') === 'true') {
+        await linkProfile();
+      }
       const redirect = params.get('redirect') || '/dashboard';
       window.location.href = redirect;
     }
@@ -97,7 +133,9 @@ export default function Login() {
             <span className="text-2xl text-display font-bold text-foreground">Unnati</span>
           </div>
           <p className="text-muted-foreground">
-            {mode === "login" ? "Sign in to your account" : "Reset your password"}
+            {linking
+              ? 'You already have an account — sign in to link it with Unnati'
+              : mode === "login" ? "Sign in to your account" : "Reset your password"}
           </p>
         </div>
 
