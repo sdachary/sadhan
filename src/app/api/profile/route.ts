@@ -1,35 +1,9 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase";
+import { getAuthUser } from "@/lib/auth";
 
 export const runtime = "edge";
-
-interface AuthUser {
-  id: string;
-  email?: string;
-}
-
-async function getAuthUser(request: Request): Promise<AuthUser | null> {
-  const authHeader = request.headers.get("authorization");
-  const supabase = getSupabase();
-  if (!supabase) return null;
-  
-  let token = null;
-  
-  if (authHeader?.startsWith("Bearer ")) {
-    token = authHeader.substring(7);
-  } else {
-    const cookieHeader = request.headers.get("cookie");
-    const match = cookieHeader?.match(/sb-access-token=([^;]+)/);
-    if (match) token = match[1];
-  }
-  
-  if (token) {
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (!error && user) return { id: user.id, email: user.email };
-  }
-  return null;
-}
 
 // GET current profile for authenticated user
 export async function GET(request: Request) {

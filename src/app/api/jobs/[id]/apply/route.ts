@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from "@/lib/supabase";
+import { getAuthUser } from "@/lib/auth";
 
 export const runtime = "edge";
 
@@ -14,11 +15,14 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const user = await getAuthUser(request);
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
+
     const { id } = await params;
     const body = await request.json();
-    // Note: Auth is simplified - user_id comes from request body
-    // TODO: Replace with proper auth (e.g., session/JWT) when auth is implemented
-    const { user_id, cover_letter, notes } = body;
+    const { cover_letter, notes } = body;
 
     const supabase = getSupabase();
     if (!supabase) {
@@ -41,6 +45,7 @@ export async function POST(
       .from('applications')
       .select('id')
       .eq('job_hash', job_hash)
+      .eq('user_id', user.id)
       .limit(1);
 
     if (existing && existing.length > 0) {
@@ -50,13 +55,11 @@ export async function POST(
       }, { status: 409 });
     }
 
-    const effectiveUserId = user_id || job.user_id;
-
     const now = new Date().toISOString();
     const { data: application, error } = await supabase
       .from('applications')
       .insert({
-        user_id: effectiveUserId,
+        user_id: user.id,
         company_name: job.company_name,
         job_title: job.job_title,
         job_url: job.job_url,
