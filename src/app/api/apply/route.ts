@@ -6,12 +6,22 @@ import { getCareerOpsConfig } from "@/lib/career-ops/config";
 import { tailorResume } from "@/lib/ai/tailor-resume";
 import { generatePersonalizedCover } from "@/lib/ai/generate-cover";
 import { analyzeSkillGap, generateWeeklyPlan } from "@/lib/career-ops/learning-plan";
+import { requireConsent } from "@/lib/dpdp/consent-check";
 
 export async function POST(request: Request) {
   try {
     const user = await getAuthUser(request);
     if (!user) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const consent = await requireConsent(user.id, 'ai_processing', 'profile_enrichment');
+    if (!consent.ok) {
+      return NextResponse.json({
+        success: false,
+        error: 'This feature requires AI processing and profile enrichment consent. Go to Settings → Privacy & Consent.',
+        missing: consent.missing,
+      }, { status: 403 });
     }
 
     const body = await request.json();

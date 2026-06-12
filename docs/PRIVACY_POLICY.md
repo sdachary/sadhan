@@ -1,70 +1,97 @@
 # Privacy Policy — Unnati
 
-**Last updated:** June 3, 2026
+**Last updated:** June 12, 2026
 
-## 1. Information We Collect
+## 1. Introduction
 
-### 1.1 Information You Provide
-Account details (name, email), resume data, job preferences, and AI-generated content (cover letters, tailored resumes).
+Unnati ("we", "our", "us") respects your privacy and is committed to protecting your personal data in compliance with the **Digital Personal Data Protection Act, 2023 (DPDP Act)** of India.
 
-### 1.2 Information Collected Automatically
-- Usage data (pages visited, features used, session duration)
-- Device and browser information
-- IP address and approximate location
+**DPO Contact:** dpo@kubera.app  
+**Response SLA:** 72 hours acknowledgment, 90 days resolution
 
-### 1.3 Payment Information
-We do not process payments directly. Payment processing is handled by N/A (no payments integrated) and we do not store full payment card details.
+## 2. Personal Data We Collect
 
-## 2. How We Use Your Information
-- To provide and maintain the Service
-- To process transactions and send related communications
-- To improve and personalize the Service
-- To communicate with you about updates, security, and support
-- To detect and prevent fraud or abuse
+| Category | Data Points | Purpose | Legal Basis |
+|----------|-------------|---------|-------------|
+| Identity | Name, email, phone, profile photo | Account creation, communication | Consent, Contract |
+| Professional | Resume, skills, experience, career preferences | Job matching, skill analysis | Consent |
+| Technical | IP address, browser type, device info | Security, analytics | Legitimate interest |
+| AI Content | Cover letters, tailored resumes, job matches | Service delivery | Consent |
+| Enrichment | GitHub profile data | Profile enrichment | Consent |
+| Settings | AI provider preferences, encrypted API keys | Service configuration | Consent |
 
-## 3. Third-Party Services
+## 3. Consent Management
 
-We use the following third-party services:
+We obtain your explicit, informed consent before processing your personal data for each feature. You can manage your preferences in Settings → Privacy & Consent.
 
-| Service | Purpose | Data Shared |
-|---------|---------|-------------|
-| Supabase Inc. | Database, authentication, storage | Account data, usage data |
-| Cloudflare Inc. | CDN, DNS, DDoS protection | IP address, request metadata |
-| N/A (no payments integrated) | Payment processing | Payment details (PCI-DSS compliant) |
-| OpenRouter AI | AI model inference | Resume text, job descriptions |
-| Groq Inc. | AI model inference | Resume text, job descriptions |
+### Features Requiring Consent
 
-Each third-party service has its own privacy policy governing the use of your data.
+| Feature | Purpose | Default |
+|---------|---------|---------|
+| AI Processing | Analyze your profile, resume, and job preferences for matching and document generation | Optional |
+| Profile Enrichment | Fetch data from GitHub to enrich your profile | Optional |
+| Email Updates | Job alerts, application updates, product announcements | Optional |
+| Usage Analytics | Anonymous usage data for improvement | Optional |
 
-## 4. Data Storage & Security
-- Data is stored on Supabase servers (Google Cloud, multi-region)
-- We implement encryption in transit (TLS 1.3) and at rest
-- Access controls and RLS policies restrict data access
-- Backups are performed daily with 7-day retention
+You may grant or withdraw consent at any time. Withdrawal does not affect the lawfulness of processing before withdrawal. Processing stops within 24 hours of withdrawal.
+
+## 4. Data Localization
+
+Your personal data is stored in **India** (Supabase Mumbai region, ap-south-1). No personal data leaves Indian jurisdiction.
 
 ## 5. Data Retention
-We retain your data for as long as your account is active. After account deletion, data is purged within 30 days unless required for legal or compliance purposes.
 
-## 6. Your Rights (GDPR)
-If you are in the EEA, you have the right to:
-- Access your personal data
-- Correct inaccurate data
-- Delete your data ("right to be forgotten")
-- Restrict or object to processing
-- Data portability
-- Withdraw consent at any time
+| Data | Retention | Rationale |
+|------|-----------|-----------|
+| Account data | Until account deletion + 90 days | Legal obligation |
+| Consent records | 3 years after revocation | Regulatory audit |
+| AI-generated content | 30 days | Service optimization |
+| IP logs | 90 days, then anonymized | Security |
 
-To exercise these rights: sdachary@gmail.com
+## 6. Your Rights (DPDP Act 2023)
 
-## 7. Cookies
-We use essential cookies for authentication and session management. We do not use tracking cookies or third-party analytics cookies.
+### Right to Access
+Request a copy of all personal data we hold. We respond within 30 days.
 
-## 8. Children's Privacy
-The Service is not intended for users under 18. We do not knowingly collect data from children.
+### Right to Correction
+Request correction of inaccurate or incomplete data. We respond within 15 days.
 
-## 9. Changes to This Policy
-We may update this policy. Material changes will be communicated via email or in-app notification.
+### Right to Erasure
+Request deletion of your data. Process: initiate in Settings → 48h cooling period → permanent deletion. Optional data export before deletion.
+
+### Right to Grievance
+File a complaint with our DPO at dpo@kubera.app. Escalate to Data Protection Board of India if unsatisfied.
+
+### Right to Withdraw Consent
+Withdraw consent for any feature in Settings. Processing stops within 24 hours.
+
+## 7. Data Sharing
+
+| Third Party | Data | Purpose | Location |
+|-------------|------|---------|----------|
+| Supabase | All data | Database hosting | Mumbai, India |
+| Cloudflare | IP, request metadata | CDN, security | Global |
+| Groq/OpenRouter | Resume text, job descriptions (with consent) | AI processing | US (opt-in) |
+| GitHub API | Public profile data (with consent) | Profile enrichment | US (opt-in) |
+
+We do not sell your personal data.
+
+## 8. Data Security
+
+- AES-256-GCM encryption for API keys at rest
+- TLS 1.3 for all data in transit
+- Row-Level Security per user in database
+- PKCE-based OAuth authentication
+- Audit logging of all PII access
+
+## 9. Breach Notification
+
+If a data breach affects your personal data, we will notify you and the Data Protection Board of India within 72 hours.
 
 ## 10. Contact
-Unnati<br>
-sdachary@gmail.com
+
+**Grievance Officer / DPO:** dpo@kubera.app  
+**Breach reporting:** security@kubera.app  
+**Response SLA:** 72 hours
+
+**Data Protection Board of India:** https://www.dpbi.gov.in

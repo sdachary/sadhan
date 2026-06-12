@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { runAI, TaskType } from "@/lib/ai/orchestrator";
 import { getCache, setCache } from "@/lib/ai-cache";
+import { requireConsent } from "@/lib/dpdp/consent-check";
 
 
 const TIMEOUT_MS = 25000;
@@ -36,6 +37,18 @@ export async function POST(request: Request) {
     }
 
     const userId = request.headers.get("x-user-id") || "anonymous";
+
+    if (userId !== "anonymous") {
+      const consent = await requireConsent(userId, 'ai_processing');
+      if (!consent.ok) {
+        return NextResponse.json({
+          success: false,
+          error: 'AI processing requires your consent. Go to Settings → Privacy & Consent to enable it.',
+          provider: 'consent-gate',
+        }, { status: 403 });
+      }
+    }
+
     const cacheKey = useCache ? `${task}:${Buffer.from(prompt).toString('base64').slice(0, 50)}` : null;
 
     if (cacheKey && userId !== "anonymous") {

@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { Eye, EyeOff, CheckCircle2, XCircle, Loader2, Save, FlaskConical } from "lucide-react";
+import { Eye, EyeOff, CheckCircle2, XCircle, Loader2, Save, FlaskConical, Shield } from "lucide-react";
+import { CONSENT_FEATURES, fetchConsents, setConsent, getConsentStatus, type ConsentRecord } from "@/lib/consent";
 
 const PROVIDERS = [
   { id: 'groq', name: 'Groq', models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'mixtral-8x7b-32768', 'gemma2-9b-it'] },
@@ -24,6 +25,9 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
   const [saveResult, setSaveResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [consents, setConsents] = useState<ConsentRecord[]>([]);
+  const [consentLoading, setConsentLoading] = useState(false);
+  const [consentSaving, setConsentSaving] = useState<string | null>(null);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -43,11 +47,18 @@ export default function SettingsPage() {
         }
       } catch (err) {
         console.error('Failed to fetch settings:', err);
-      } finally {
-        setLoading(false);
       }
     };
+
+    const loadConsents = async () => {
+      setConsentLoading(true);
+      const data = await fetchConsents();
+      setConsents(data);
+      setConsentLoading(false);
+    };
+
     fetchSettings();
+    loadConsents();
   }, [user, authLoading]);
 
   const handleTest = async () => {
@@ -89,6 +100,16 @@ export default function SettingsPage() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleConsentToggle = async (feature: string, granted: boolean) => {
+    setConsentSaving(feature);
+    const ok = await setConsent(feature as any, granted);
+    if (ok) {
+      const data = await fetchConsents();
+      setConsents(data);
+    }
+    setConsentSaving(null);
   };
 
   const currentProvider = PROVIDERS.find(p => p.id === provider);
@@ -246,6 +267,69 @@ export default function SettingsPage() {
               log or share your API key.
             </p>
           </div>
+        </div>
+
+        {/* Privacy & Consent Section */}
+        <div>
+          <div className="flex items-center gap-2 mb-4">
+            <Shield className="w-5 h-5 text-indigo-500" />
+            <h2 className="text-xl font-semibold text-foreground">Privacy & Consent</h2>
+          </div>
+          <p className="text-sm text-muted-foreground mb-6">
+            Manage your data privacy preferences. You can grant or withdraw consent for each feature at any time.
+            Withdrawal does not affect the lawfulness of processing based on consent before its withdrawal.
+          </p>
+
+          {consentLoading ? (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Loading preferences...
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {CONSENT_FEATURES.map(feature => {
+                const status = getConsentStatus(consents, feature.id);
+                const saving = consentSaving === feature.id;
+
+                return (
+                  <div
+                    key={feature.id}
+                    className="flex items-start justify-between p-4 rounded-xl bg-muted/50 border border-border"
+                  >
+                    <div className="flex-1 mr-4">
+                      <p className="text-sm font-medium text-foreground">{feature.label}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{feature.description}</p>
+                    </div>
+                    <button
+                      onClick={() => handleConsentToggle(feature.id, status !== true)}
+                      disabled={saving}
+                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/50 ${
+                        saving ? 'opacity-50' : ''
+                      } ${
+                        status === true
+                          ? 'bg-indigo-600'
+                          : 'bg-gray-300 dark:bg-gray-600'
+                      }`}
+                    >
+                      <span
+                        className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow transform ring-0 transition-transform ${
+                          status === true ? 'translate-x-5' : 'translate-x-0'
+                        } ${saving ? 'animate-pulse' : ''}`}
+                      />
+                    </button>
+                  </div>
+                );
+              })}
+              <p className="text-xs text-muted-foreground mt-2">
+                Read our{' '}
+                <a href="/privacy" className="text-indigo-500 hover:underline" target="_blank">
+                  Privacy Policy
+                </a>{' '}
+                for details. Contact our DPO at{' '}
+                <a href="mailto:dpo@kubera.app" className="text-indigo-500 hover:underline">dpo@kubera.app</a>.
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </DashboardLayout>
