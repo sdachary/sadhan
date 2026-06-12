@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { Search, Filter } from "lucide-react";
 import { JobCardSimple } from "@/components/jobs/JobCardSimple";
+import { AISettingsBanner } from "@/components/settings/AISettingsBanner";
 
 export default function JobsPage() {
   const [jobs, setJobs] = useState<any[]>([]);
@@ -52,6 +53,10 @@ export default function JobsPage() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-slate-900 mb-2">Find Jobs</h1>
         <p className="text-slate-500">Browse and apply for open positions that match your skills.</p>
+      </div>
+
+      <div className="mb-8">
+        <AISettingsBanner />
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4 mb-8">

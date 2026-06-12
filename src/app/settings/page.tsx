@@ -1,0 +1,253 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useAuth } from "@/components/providers/AuthProvider";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { Eye, EyeOff, CheckCircle2, XCircle, Loader2, Save, FlaskConical } from "lucide-react";
+
+const PROVIDERS = [
+  { id: 'groq', name: 'Groq', models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'mixtral-8x7b-32768', 'gemma2-9b-it'] },
+  { id: 'openrouter', name: 'OpenRouter', models: ['google/gemini-2.0-flash-lite:free', 'meta-llama/llama-3.3-70b-instruct', 'openai/gpt-4o-mini', 'anthropic/claude-3-haiku'] },
+  { id: 'gemini', name: 'Gemini', models: ['gemini-2.0-flash-lite', 'gemini-2.0-flash', 'gemini-1.5-pro'] },
+  { id: 'openai', name: 'OpenAI', models: ['gpt-4o-mini', 'gpt-4o', 'gpt-3.5-turbo'] },
+  { id: 'claude', name: 'Claude', models: ['claude-3-haiku-20240307', 'claude-3-5-sonnet-20241022'] },
+];
+
+export default function SettingsPage() {
+  const { user, loading: authLoading } = useAuth();
+  const [provider, setProvider] = useState('groq');
+  const [apiKey, setApiKey] = useState('');
+  const [model, setModel] = useState('llama-3.3-70b-versatile');
+  const [showKey, setShowKey] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [saveResult, setSaveResult] = useState<{ success: boolean; message: string } | null>(null);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      setLoading(false);
+      return;
+    }
+    if (!user) return;
+
+    const fetchSettings = async () => {
+      try {
+        const res = await fetch('/api/settings/ai');
+        const json = await res.json();
+        if (json.success && json.settings) {
+          setProvider(json.settings.provider);
+          setApiKey(json.settings.apiKey);
+          setModel(json.settings.model);
+        }
+      } catch (err) {
+        console.error('Failed to fetch settings:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchSettings();
+  }, [user, authLoading]);
+
+  const handleTest = async () => {
+    if (!apiKey.trim()) return;
+    setTesting(true);
+    setTestResult(null);
+    try {
+      const res = await fetch('/api/settings/ai/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider, apiKey }),
+      });
+      const json = await res.json();
+      setTestResult({ success: json.success, message: json.message });
+    } catch (err) {
+      setTestResult({ success: false, message: 'Network error' });
+    } finally {
+      setTesting(false);
+    }
+  };
+
+  const handleSave = async () => {
+    if (!apiKey.trim()) return;
+    setSaving(true);
+    setSaveResult(null);
+    try {
+      const res = await fetch('/api/settings/ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider, apiKey: apiKey.trim(), model }),
+      });
+      const json = await res.json();
+      setSaveResult({ success: json.success, message: json.message });
+      if (json.success) {
+        setTimeout(() => setSaveResult(null), 3000);
+      }
+    } catch (err) {
+      setSaveResult({ success: false, message: 'Network error' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const currentProvider = PROVIDERS.find(p => p.id === provider);
+
+  const handleProviderChange = (newProvider: string) => {
+    setProvider(newProvider);
+    const p = PROVIDERS.find(x => x.id === newProvider);
+    if (p) setModel(p.models[0]);
+    setTestResult(null);
+  };
+
+  if (authLoading || loading) {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (!user) {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <p className="text-muted-foreground">Please sign in to access settings.</p>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  return (
+    <DashboardLayout>
+      <div className="max-w-2xl mx-auto space-y-8">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">AI Settings</h1>
+          <p className="text-muted-foreground mt-1">
+            Configure your own AI provider. Your API key is encrypted at rest and used directly from your browser.
+          </p>
+        </div>
+
+        <div className="space-y-6">
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-2">Provider</label>
+            <div className="grid grid-cols-5 gap-2">
+              {PROVIDERS.map(p => (
+                <button
+                  key={p.id}
+                  onClick={() => handleProviderChange(p.id)}
+                  className={`px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                    provider === p.id
+                      ? 'bg-indigo-600 text-white shadow-md'
+                      : 'bg-muted text-muted-foreground hover:bg-muted-foreground/10 border border-border'
+                  }`}
+                >
+                  {p.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-2">API Key</label>
+            <div className="relative">
+              <input
+                type={showKey ? "text" : "password"}
+                value={apiKey}
+                onChange={e => { setApiKey(e.target.value); setTestResult(null); }}
+                placeholder="sk-..."
+                className="w-full px-4 py-2.5 pr-10 rounded-xl bg-muted border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+              />
+              <button
+                onClick={() => setShowKey(!showKey)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              >
+                {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-2">Model</label>
+            <select
+              value={model}
+              onChange={e => setModel(e.target.value)}
+              className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+            >
+              {currentProvider?.models.map(m => (
+                <option key={m} value={m}>{m}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              onClick={handleTest}
+              disabled={!apiKey.trim() || testing}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-muted border border-border text-foreground font-medium hover:bg-muted-foreground/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {testing ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <FlaskConical className="w-4 h-4" />
+              )}
+              Test Connection
+            </button>
+
+            <button
+              onClick={handleSave}
+              disabled={!apiKey.trim() || saving}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-medium hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {saving ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Save className="w-4 h-4" />
+              )}
+              {saving ? 'Saving...' : 'Save Settings'}
+            </button>
+          </div>
+
+          {testResult && (
+            <div className={`flex items-center gap-2 px-4 py-3 rounded-xl text-sm ${
+              testResult.success
+                ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20'
+                : 'bg-red-500/10 text-red-600 border border-red-500/20'
+            }`}>
+              {testResult.success
+                ? <CheckCircle2 className="w-4 h-4 shrink-0" />
+                : <XCircle className="w-4 h-4 shrink-0" />
+              }
+              {testResult.message}
+            </div>
+          )}
+
+          {saveResult && (
+            <div className={`flex items-center gap-2 px-4 py-3 rounded-xl text-sm ${
+              saveResult.success
+                ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20'
+                : 'bg-red-500/10 text-red-600 border border-red-500/20'
+            }`}>
+              {saveResult.success
+                ? <CheckCircle2 className="w-4 h-4 shrink-0" />
+                : <XCircle className="w-4 h-4 shrink-0" />
+              }
+              {saveResult.message}
+            </div>
+          )}
+
+          <div className="bg-amber-500/5 border border-amber-500/20 rounded-xl p-4">
+            <p className="text-sm text-amber-600 font-medium mb-1">How keys are used</p>
+            <p className="text-sm text-muted-foreground">
+              Your API key is encrypted at rest using AES-256-GCM and stored in our database. When you use AI features,
+              the key is fetched from the server and used to call the provider API directly from your browser. We never
+              log or share your API key.
+            </p>
+          </div>
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+}

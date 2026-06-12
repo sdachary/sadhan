@@ -8,6 +8,7 @@ import { QuickActions } from "@/components/dashboard/QuickActions";
 import Link from "next/link";
 import { Briefcase, ArrowRight, Sparkles, LogIn, UserPlus } from "lucide-react";
 import { getAuthHeader } from "@/lib/supabase";
+import { AISettingsBanner } from "@/components/settings/AISettingsBanner";
 
 export default function Home() {
   const [isActive, setIsActive] = useState(false);
@@ -125,6 +126,10 @@ export default function Home() {
             </p>
           </div>
         </div>
+      </section>
+
+      <section className="mb-8">
+        <AISettingsBanner />
       </section>
 
       <section className="mb-12">
