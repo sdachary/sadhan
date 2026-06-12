@@ -72,23 +72,6 @@ export default function JobDetailsPage({ params }: { params: Promise<{ id: strin
 
   const matchScore = job?.match_score ?? Math.floor(Math.random() * 30 + 70);
 
-  const handleSubmit = async () => {
-    if (!job) return;
-    try {
-      await fetch("/api/applications", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...job,
-          status: "APPLIED",
-          match_score: matchScore,
-        }),
-      });
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
   if (loading) {
     return (
       <div className="max-w-4xl mx-auto px-6 py-8">
@@ -200,11 +183,13 @@ export default function JobDetailsPage({ params }: { params: Promise<{ id: strin
         isOpen={showApplyModal}
         onClose={() => setShowApplyModal(false)}
         job={{
+          id: job.id,
           job_title: job.job_title,
           company_name: job.company_name,
           location: job.location,
+          job_url: job.job_url,
+          description: job.job_title + ' at ' + job.company_name,
         }}
-        onSubmit={handleSubmit}
       />
     </div>
   );

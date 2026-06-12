@@ -6,6 +6,9 @@ import Step1Roles from "./Step1Roles";
 import Step2Location from "./Step2Location";
 import Step3Experience from "./Step3Experience";
 import Step4Portals from "./Step4Portals";
+import Step5Superpowers from "./Step5Superpowers";
+import Step6Compensation from "./Step6Compensation";
+import Step7GitHub from "./Step7GitHub";
 import Step8Launch from "./Step8Launch";
 
 interface OnboardingData {
@@ -21,6 +24,15 @@ interface OnboardingData {
     glassdoor?: { email: string; password: string };
     foundit?: { email: string; password: string };
   };
+  archetype: string;
+  headline: string;
+  superpowers: string[];
+  targetRange: string;
+  currency: string;
+  minimum: string;
+  flexibility: string;
+  enrichedSkills: string[];
+  enrichedRoles: string[];
   [key: string]: any;
 }
 
@@ -33,7 +45,10 @@ const STEPS = [
   { id: 2, title: "Location", required: true },
   { id: 3, title: "Experience", required: true },
   { id: 4, title: "Portals", required: false },
-  { id: 5, title: "Launch", required: true },
+  { id: 5, title: "Superpowers", required: false },
+  { id: 6, title: "Compensation", required: false },
+  { id: 7, title: "GitHub", required: false },
+  { id: 8, title: "Launch", required: true },
 ];
 
 const STEP_TITLES = [
@@ -41,6 +56,9 @@ const STEP_TITLES = [
   "Where are you located?",
   "Tell us about your experience",
   "Connect your job portals",
+  "What are your superpowers?",
+  "What compensation are you targeting?",
+  "Import from GitHub (optional)",
   "Review and launch",
 ];
 
@@ -53,6 +71,15 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
     experience: "",
     resume: null,
     portals: {},
+    archetype: "",
+    headline: "",
+    superpowers: [],
+    targetRange: "",
+    currency: "USD",
+    minimum: "",
+    flexibility: "",
+    enrichedSkills: [],
+    enrichedRoles: [],
   });
 
   const updateData = useCallback((update: Partial<OnboardingData>) => {
@@ -70,6 +97,12 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
       case 4:
         return true;
       case 5:
+        return data.superpowers.length >= 2;
+      case 6:
+        return true;
+      case 7:
+        return true;
+      case 8:
         return true;
       default:
         return false;
@@ -110,6 +143,12 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
       case 4:
         return <Step4Portals {...commonProps} />;
       case 5:
+        return <Step5Superpowers {...commonProps} />;
+      case 6:
+        return <Step6Compensation {...commonProps} />;
+      case 7:
+        return <Step7GitHub {...commonProps} />;
+      case 8:
         return <Step8Launch {...commonProps} onComplete={handleComplete} />;
       default:
         return null;
@@ -121,17 +160,16 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
       <div className="max-w-2xl mx-auto">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-slate-900 mb-2">Welcome to Unnati</h1>
-          <p className="text-slate-500">Let&apos;s set up your job hunt in a few simple steps</p>
+          <p className="text-slate-500">Let&apos;s set up your career profile in a few steps</p>
         </div>
 
-        {/* Step Indicator */}
         <div className="bg-white shadow-sm rounded-lg p-4 mb-6">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between overflow-x-auto">
             {STEPS.map((step, index) => (
-              <div key={step.id} className="flex items-center">
+              <div key={step.id} className="flex items-center shrink-0">
                 <div className="flex flex-col items-center">
                   <div
-                    className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-all ${
+                    className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-all text-sm ${
                       currentStep > step.id
                         ? "bg-indigo-600 text-white"
                         : currentStep === step.id
@@ -149,7 +187,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                 </div>
                 {index < STEPS.length - 1 && (
                   <div
-                    className={`w-8 sm:w-16 h-0.5 mx-1 sm:mx-2 ${
+                    className={`w-6 sm:w-12 h-0.5 mx-1 sm:mx-2 ${
                       currentStep > step.id ? "bg-indigo-600" : "bg-slate-200"
                     }`}
                   />
@@ -159,7 +197,6 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
           </div>
         </div>
 
-        {/* Step Content */}
         <div className="bg-white shadow-sm rounded-lg p-8">
           <div className="text-center mb-6">
             <span className="text-indigo-600 text-sm font-medium tracking-wider uppercase">
@@ -172,7 +209,6 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
           {renderStep()}
         </div>
 
-        {/* Navigation */}
         <div className="flex items-center justify-between mt-6 text-slate-500 text-sm">
           <button
             onClick={handleBack}
