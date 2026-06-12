@@ -51,18 +51,62 @@ curl -H "X-API-Key: $MCP_API_KEY" localhost:3000/api/health
 - **Frontend**: Next.js 15 (App Router, Edge Runtime)
 - **Styling**: Tailwind CSS v4
 - **Backend**: Cloudflare Pages (Serverless)
-- **Database**: Supabase (PostgreSQL with RLS)
+- **Database**: Supabase (PostgreSQL with RLS, India `ap-south-1`)
+- **Auth**: Supabase Auth (PKCE)
+- **AI**: BYOK (Bring Your Own Key) — Groq, OpenRouter, Gemini, OpenAI, Claude
+
+---
+
+## Deploy Status
+
+**Live at:** Cloudflare Pages (auto-deployed from `main` branch)
+
+| Environment | URL | Auto-deploy |
+|-------------|-----|-------------|
+| Production | Cloudflare Pages | On push to `main` |
+
+### Required env vars (Cloudflare dashboard)
+
+| Variable | Required | Notes |
+|----------|----------|-------|
+| `SUPABASE_URL` | ✅ | Shared Supabase instance |
+| `SUPABASE_ANON_KEY` | ✅ | Anon key for client auth |
+| `NEXT_PUBLIC_SUPABASE_URL` | ✅ | Same as SUPABASE_URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ | Same as SUPABASE_ANON_KEY |
+| `CREDENTIAL_VAULT_KEY` | ✅ | AES-256-GCM master key |
+
+### Optional env vars
+
+| Variable | Purpose |
+|----------|---------|
+| `SUPABASE_SERVICE_ROLE_KEY` | Admin operations (future use) |
+
+### Free tier usage
+
+- **No API key required** — base app works with keyword matching
+- **Premium AI features** — configure your own AI provider key in Settings
+- **Encryption** — API keys encrypted at rest (AES-256-GCM), never logged
 
 ---
 
 ## Quick Start
 
-1.  **Database**: Create a project on [Supabase](https://supabase.com). Run the contents of `schema.sql` in the SQL Editor.
-2.  **Deploy**: Connect your GitHub repo to **Cloudflare Pages**.
-3.  **Config**: Set environment variables in the Cloudflare dashboard:
-    - `SUPABASE_URL`: Your Supabase project URL.
-    - `SUPABASE_ANON_KEY`: Your Supabase anonymous key.
-    - `OPENROUTER_API_KEY`: Required for AI features.
+```bash
+# Install
+npm install
+
+# Copy env template
+cp .env.example .env.local
+
+# Run dev
+npm run dev
+
+# Build for Cloudflare Pages
+npm run pages:build
+```
+
+1.  **Database**: Schema lives in `docs/schema.sql`. Run migrations in order from `docs/` directory.
+2.  **Deploy**: Push to `main` — Cloudflare Pages auto-deploys.
 
 ---
 
@@ -70,23 +114,33 @@ curl -H "X-API-Key: $MCP_API_KEY" localhost:3000/api/health
 
 | Route | Description |
 |-------|-------------|
-| `/` | **Dashboard**: Overview and submit new applications. |
-| `/jobs` | **Jobs**: Review jobs found by the automated scan. |
-| `/applications` | **Applications**: Track all your ongoing and past applications. |
+| `/` | **Dashboard**: Overview and recent activity |
+| `/jobs` | **Jobs**: Browse and search job listings |
+| `/applications` | **Applications**: Track applications |
+| `/settings` | **Settings**: AI provider config + Privacy & Consent |
+| `/analytics` | **Analytics**: Job search metrics |
+
+---
+
+## DPDP Compliance
+
+Unnati complies with the **Digital Personal Data Protection Act, 2023 (India)**:
+
+- **DPO:** Deepak Achary — dpo@kubera.app
+- **Consent:** Granular per-feature opt-in (Settings → Privacy & Consent)
+- **Data localization:** All data stored in India (Supabase Mumbai)
+- **Right to deletion:** 48h cooling period with cancel option
+- **Encryption:** AES-256-GCM for API keys at rest, TLS 1.3 in transit
+- **Audit:** All PII access logged
 
 ---
 
 ## Development
 
 ```bash
-# Install dependencies
-npm install
-
-# Run development server
-npm run dev
-
-# Build for production
-npm run pages:build
+npm run dev       # Dev server
+npm run build     # Next.js build
+npm run pages:build  # Cloudflare Pages build
 ```
 
 ---
