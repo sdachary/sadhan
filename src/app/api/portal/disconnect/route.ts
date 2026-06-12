@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from "@/lib/supabase";
 
-export const runtime = "edge";
 
 interface DisconnectRequest {
   userId: string;

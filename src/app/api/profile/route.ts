@@ -3,7 +3,6 @@ import { createClient } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase";
 import { getAuthUser } from "@/lib/auth";
 
-export const runtime = "edge";
 
 // GET current profile for authenticated user
 export async function GET(request: Request) {

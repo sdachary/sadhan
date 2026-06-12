@@ -3,7 +3,6 @@ import { getSupabase } from "@/lib/supabase";
 import { searchJobs } from "@/lib/jobs";
 import { processAndMatchJobs } from "@/lib/jobs/processor";
 
-export const runtime = "edge";
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 20;

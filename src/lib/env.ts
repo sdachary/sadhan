@@ -14,14 +14,14 @@ interface SupabaseConfig {
 }
 
 interface R2Config {
-  accountId: string;
-  accessKeyId: string;
-  secretAccessKey: string;
-  bucketName: string;
+  accountId?: string;
+  accessKeyId?: string;
+  secretAccessKey?: string;
+  bucketName?: string;
 }
 
 interface AIConfig {
-  workersAi: {
+  workersAi?: {
     accountId: string;
     apiToken: string;
   };
@@ -65,8 +65,8 @@ interface EphemeralComputeConfig {
 }
 
 interface CloudflareConfig {
-  accountId: string;
-  apiToken: string;
+  accountId?: string;
+  apiToken?: string;
 }
 
 export interface EnvConfig {
@@ -109,16 +109,17 @@ export function getEnvConfig(): EnvConfig {
       serviceRoleKey: getRequiredVar('SUPABASE_SERVICE_ROLE_KEY'),
     },
     r2: {
-      accountId: getRequiredVar('R2_ACCOUNT_ID'),
-      accessKeyId: getRequiredVar('R2_ACCESS_KEY_ID'),
-      secretAccessKey: getRequiredVar('R2_SECRET_ACCESS_KEY'),
-      bucketName: getRequiredVar('R2_BUCKET_NAME'),
+      accountId: getOptionalVar('R2_ACCOUNT_ID', ''),
+      accessKeyId: getOptionalVar('R2_ACCESS_KEY_ID', ''),
+      secretAccessKey: getOptionalVar('R2_SECRET_ACCESS_KEY', ''),
+      bucketName: getOptionalVar('R2_BUCKET_NAME', ''),
     },
     ai: {
-      workersAi: {
-        accountId: getRequiredVar('WORKERS_AI_ACCOUNT_ID'),
-        apiToken: getRequiredVar('WORKERS_AI_API_TOKEN'),
-      },
+      workersAi: (() => {
+        const accountId = process.env.WORKERS_AI_ACCOUNT_ID;
+        const apiToken = process.env.WORKERS_AI_API_TOKEN;
+        return accountId && apiToken ? { accountId, apiToken } : undefined;
+      })(),
       groq: {
         apiKey: getRequiredVar('GROQ_API_KEY'),
       },
@@ -156,8 +157,8 @@ export function getEnvConfig(): EnvConfig {
       },
     },
     cloudflare: {
-      accountId: getRequiredVar('CLOUDFLARE_ACCOUNT_ID'),
-      apiToken: getRequiredVar('CLOUDFLARE_API_TOKEN'),
+      accountId: getOptionalVar('CLOUDFLARE_ACCOUNT_ID', ''),
+      apiToken: getOptionalVar('CLOUDFLARE_API_TOKEN', ''),
     },
   };
 }

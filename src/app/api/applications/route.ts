@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from "@/lib/supabase";
 
-export const runtime = "edge";
 
 async function generateJobHash(jobUrl: string | null, companyName: string, jobTitle: string): Promise<string> {
   const str = `${jobUrl || ''}|${companyName}|${jobTitle}`.toLowerCase();

@@ -1,4 +1,4 @@
-import { runOpenRouter } from './openrouter';
+import { runAI } from './orchestrator';
 
 interface KeywordExtractionResult {
   success: boolean;
@@ -60,7 +60,9 @@ export async function extractKeywordsFromJobDescription(
       jobDescription
     );
 
-    const response = await runOpenRouter(prompt, 'google/gemini-2.0-flash-lite:free', {
+    const response = await runAI({
+      task: 'tailor_resume',
+      prompt,
       systemPrompt: 'You are a JSON-only output assistant. Return ONLY a JSON array of strings.',
       temperature: 0.3,
       maxTokens: 512,
@@ -126,7 +128,9 @@ export async function tailorResume(
       .replace('{jobDescription}', jobDescription)
       .replace('{keywords}', extractedKeywords.join(', '));
 
-    const response = await runOpenRouter(prompt, 'google/gemini-2.0-flash-001', {
+    const response = await runAI({
+      task: 'tailor_resume',
+      prompt,
       systemPrompt: 'You are a professional resume writer. Return only the tailored resume content in markdown format.',
       temperature: 0.7,
       maxTokens: 4096,

@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { runAI, TaskType } from "@/lib/ai/orchestrator";
 import { getCache, setCache } from "@/lib/ai-cache";
 
-export const runtime = "edge";
 
 const TIMEOUT_MS = 25000;
 

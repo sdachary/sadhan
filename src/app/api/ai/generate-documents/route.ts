@@ -3,7 +3,6 @@ import { getSupabase } from "@/lib/supabase";
 import { tailorResume } from "@/lib/ai/tailor-resume";
 import { generatePersonalizedCover } from "@/lib/ai/generate-cover";
 
-export const runtime = "edge";
 
 interface GenerateDocumentsRequest {
   userId: string;

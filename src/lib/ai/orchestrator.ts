@@ -6,7 +6,7 @@ import {
   COMPANY_RESEARCH_PROMPT,
 } from './prompts';
 
-export type TaskType = 'resume_parse' | 'job_match' | 'cover_letter' | 'company_research';
+export type TaskType = 'resume_parse' | 'job_match' | 'cover_letter' | 'company_research' | 'tailor_resume' | 'cover_letter_generate';
 
 export interface AIRequest {
   task: TaskType;
@@ -73,10 +73,12 @@ export interface CompanyResearchResult {
 const TIMEOUT_MS = 30000;
 
 const TASK_PROVIDER_CHAIN: Record<TaskType, string[]> = {
-  resume_parse: ['workers-ai', 'groq', 'openrouter'],
-  job_match: ['groq', 'openrouter', 'workers-ai'],
-  cover_letter: ['groq', 'openrouter', 'workers-ai'],
-  company_research: ['openrouter', 'groq', 'workers-ai'],
+  resume_parse: ['groq', 'openrouter'],
+  job_match: ['groq', 'openrouter'],
+  cover_letter: ['groq', 'openrouter'],
+  company_research: ['openrouter', 'groq'],
+  tailor_resume: ['openrouter', 'groq'],
+  cover_letter_generate: ['openrouter', 'groq'],
 };
 
 const DEFAULT_MODEL_PARAMS = {
@@ -116,6 +118,9 @@ export async function runWorkersAI(
 ): Promise<AIResponse> {
   try {
     const env = getEnv();
+    if (!env.ai.workersAi) {
+      return { success: false, error: 'Workers AI not configured', provider: 'workers-ai' };
+    }
     const { apiToken, accountId } = env.ai.workersAi;
 
     const messages: Array<{ role: string; content: string }> = [];
@@ -322,7 +327,7 @@ async function runProvider(
 
 export async function runAI(request: AIRequest, userId?: string): Promise<AIResponse> {
   const { task, prompt, systemPrompt, temperature, maxTokens } = request;
-  const providers = TASK_PROVIDER_CHAIN[task] || ['workers-ai', 'groq', 'openrouter'];
+  const providers = TASK_PROVIDER_CHAIN[task] || ['groq', 'openrouter'];
 
   console.log(`[AI] Running task: ${task} with providers: ${providers.join(', ')}`);
 

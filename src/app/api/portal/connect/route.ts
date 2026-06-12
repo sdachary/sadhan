@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { getSupabase } from "@/lib/supabase";
 import { encryptPassword, EncryptedData } from "@/lib/security/credential-vault";
 
-export const runtime = "edge";
 
 const VALID_PORTALS = ['linkedin', 'indeed', 'naukri', 'glassdoor', 'foundit'] as const;
 type PortalType = typeof VALID_PORTALS[number];

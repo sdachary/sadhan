@@ -1,4 +1,4 @@
-import { runOpenRouter } from './openrouter';
+import { runAI } from './orchestrator';
 
 interface CoverLetterOptions {
   tone?: 'professional' | 'casual' | 'enthusiastic';
@@ -87,16 +87,13 @@ export async function generateCoverLetter(
     
     const maxTokens = options.length === 'short' ? 1024 : options.length === 'long' ? 2048 : 1536;
 
-    const response = await Promise.race([
-      runOpenRouter(prompt, 'google/gemini-2.0-flash-001', {
-        systemPrompt: 'You are a professional cover letter writer. Generate only the cover letter content without any preamble or explanation.',
-        temperature: 0.8,
-        maxTokens,
-      }),
-      new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error('Cover letter generation timed out')), timeoutMs)
-      )
-    ]);
+    const response = await runAI({
+      task: 'cover_letter_generate',
+      prompt,
+      systemPrompt: 'You are a professional cover letter writer. Generate only the cover letter content without any preamble or explanation.',
+      temperature: 0.8,
+      maxTokens,
+    });
 
     if (!response.success || !response.content) {
       return {
@@ -151,7 +148,9 @@ ${jobDetails.description ? `JOB DESCRIPTION:\n${jobDetails.description}` : ''}
 Write a ${options.tone || 'professional'} cover letter (max ${maxLength} characters). Focus on matching their experience to the role.`;
 
   try {
-    const response = await runOpenRouter(prompt, 'google/gemini-2.0-flash-001', {
+    const response = await runAI({
+      task: 'cover_letter_generate',
+      prompt,
       systemPrompt: 'You are a professional cover letter writer. Return only the cover letter content.',
       temperature: 0.8,
       maxTokens: Math.ceil(maxLength / 2),

@@ -21,12 +21,11 @@ const DEFAULT_MODEL = '@cf/meta/llama-3.1-8b-instruct';
 const FALLBACK_MODEL = '@cf/meta/llama-3-8b-instruct';
 const TIMEOUT_MS = 30000;
 
-function getWorkersAICredentials(env?: EnvConfig): { accountId: string; apiToken: string } | null {
+function getWorkersAICredentials(env?: EnvConfig): { accountId: string; apiToken: string } | null | undefined {
   if (!env?.ai?.workersAi) {
     try {
-      const { getEnv } = require('../env');
-      const config = getEnv();
-      return config.ai.workersAi;
+      const config = (globalThis as any).__envConfig;
+      return config?.ai?.workersAi;
     } catch {
       return null;
     }

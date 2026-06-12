@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { generateResumePDF, ResumeData } from '@/lib/pdf/generator';
 
-export const runtime = 'edge';
 
 export async function POST(request: Request) {
   try {
