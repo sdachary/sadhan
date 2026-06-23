@@ -33,7 +33,7 @@ curl -H "X-API-Key: $MCP_API_KEY" localhost:3000/api/health
 
 - **Users**: Supabase Auth (email/password)
 - **Routes**: `/login`, `/register`, `/dashboard`
-- **Supabase**: Single project `facurlopyzmmrjnllsnd.supabase.co` (shared with all services)
+- **Supabase**: Self-hosted on India VM (`140.245.227.176`) — PostgreSQL 16 + GoTrue (port 9999) + PostgREST behind Nginx
 
 ---
 

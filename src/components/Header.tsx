@@ -68,6 +68,12 @@ export const Header = () => {
             <Link href="/cv" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname === '/cv' ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
               Career Assets
             </Link>
+            <Link href="/apply" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname === '/apply' ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
+              Apply
+            </Link>
+            <Link href="/learning-plans" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname?.startsWith('/learning-plans') ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
+              Learn
+            </Link>
           </nav>
         </div>
 

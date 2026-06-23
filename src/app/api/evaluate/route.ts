@@ -1,10 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireConsent } from '@/lib/dpdp/consent-check';
 
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { jobUrl, jobDescription, userId } = body;
+
+    if (userId) {
+      const consent = await requireConsent(userId, 'ai_processing');
+      if (!consent.ok) {
+        return NextResponse.json({
+          success: false, error: 'AI processing consent required',
+          missing: consent.missing,
+        }, { status: 403 });
+      }
+    }
 
     if (!jobDescription) {
       return NextResponse.json(

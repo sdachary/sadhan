@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from "@/lib/supabase";
+import { requireConsent } from "@/lib/dpdp/consent-check";
 import { tailorResume } from "@/lib/ai/tailor-resume";
 import { generatePersonalizedCover } from "@/lib/ai/generate-cover";
 
@@ -30,6 +31,15 @@ export async function POST(request: Request) {
         { success: false, error: 'userId is required' },
         { status: 400 }
       );
+    }
+
+    const consent = await requireConsent(userId, 'ai_processing');
+    if (!consent.ok) {
+      return NextResponse.json({
+        success: false, error: 'AI processing consent required',
+        missing: consent.missing,
+        provider: 'OpenRouter',
+      }, { status: 403 });
     }
 
     if (!jobId && !jobDetails) {

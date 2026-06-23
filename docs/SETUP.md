@@ -14,7 +14,7 @@ Follow these steps to set up **Unnati** on your local machine.
 
 - **Node.js**: v20 or newer.
 - **npm**: v10 or newer.
-- **Supabase**: A free project created on [supabase.com](https://supabase.com).
+- **Supabase**: Self-hosted on India VM (`140.245.227.176`) — PostgreSQL 16 + GoTrue (port 9999) + PostgREST behind Nginx.
 
 ## 2. Environment Setup
 
@@ -22,7 +22,7 @@ Create a `.env.local` file in the root:
 
 ```env
 # Supabase (Required)
-SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_URL=https://140.245.227.176/rest/v1
 SUPABASE_ANON_KEY=your-anon-key
 
 # API Keys (Optional but recommended)

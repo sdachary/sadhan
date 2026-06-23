@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { Eye, EyeOff, CheckCircle2, XCircle, Loader2, Save, FlaskConical, Shield } from "lucide-react";
+import { Eye, EyeOff, CheckCircle2, XCircle, Loader2, Save, FlaskConical, Shield, Trash2, AlertTriangle } from "lucide-react";
 import { CONSENT_FEATURES, fetchConsents, setConsent, getConsentStatus, type ConsentRecord } from "@/lib/consent";
 
 const PROVIDERS = [
@@ -28,6 +28,10 @@ export default function SettingsPage() {
   const [consents, setConsents] = useState<ConsentRecord[]>([]);
   const [consentLoading, setConsentLoading] = useState(false);
   const [consentSaving, setConsentSaving] = useState<string | null>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [deleteResult, setDeleteResult] = useState<{ success: boolean; message: string } | null>(null);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -110,6 +114,28 @@ export default function SettingsPage() {
       setConsents(data);
     }
     setConsentSaving(null);
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deleteConfirmText !== 'DELETE') return;
+    setDeleting(true);
+    setDeleteResult(null);
+    try {
+      const res = await fetch('/api/account/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirmed: true }),
+      });
+      const json = await res.json();
+      setDeleteResult({ success: json.success, message: json.message || 'Account deleted' });
+      if (json.success) {
+        setTimeout(() => window.location.href = '/', 2000);
+      }
+    } catch (err) {
+      setDeleteResult({ success: false, message: 'Network error' });
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const currentProvider = PROVIDERS.find(p => p.id === provider);
@@ -330,6 +356,87 @@ export default function SettingsPage() {
               </p>
             </div>
           )}
+        </div>
+
+        {/* Account Deletion Section */}
+        <div className="pt-4 border-t border-border">
+          <div className="flex items-center gap-2 mb-4">
+            <Trash2 className="w-5 h-5 text-red-500" />
+            <h2 className="text-xl font-semibold text-foreground">Delete Account</h2>
+          </div>
+          <p className="text-sm text-muted-foreground mb-4">
+            Permanently delete your account and all associated data. This action cannot be undone.
+            Data will be purged within 48 hours per DPDP Act 2023 requirements.
+          </p>
+
+          {!showDeleteConfirm ? (
+            <button
+              onClick={() => setShowDeleteConfirm(true)}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-red-500/10 text-red-600 border border-red-500/20 font-medium hover:bg-red-500/20 transition-colors"
+            >
+              <Trash2 className="w-4 h-4" />
+              Delete My Account
+            </button>
+          ) : (
+            <div className="p-4 rounded-xl bg-red-500/5 border border-red-500/20">
+              <div className="flex items-start gap-3 mb-3">
+                <AlertTriangle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-sm font-medium text-red-600">Are you absolutely sure?</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    This will permanently delete your profile, applications, documents, and all associated data.
+                    Type <strong>DELETE</strong> to confirm.
+                  </p>
+                </div>
+              </div>
+              <input
+                type="text"
+                value={deleteConfirmText}
+                onChange={e => setDeleteConfirmText(e.target.value)}
+                placeholder='Type "DELETE" to confirm'
+                className="w-full px-4 py-2 rounded-xl bg-muted border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-red-500/50 mb-3"
+              />
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={handleDeleteAccount}
+                  disabled={deleteConfirmText !== 'DELETE' || deleting}
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-red-600 text-white font-medium hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                >
+                  {deleting ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="w-4 h-4" />
+                  )}
+                  {deleting ? 'Deleting...' : 'Permanently Delete'}
+                </button>
+                <button
+                  onClick={() => { setShowDeleteConfirm(false); setDeleteConfirmText(''); }}
+                  className="px-4 py-2 rounded-xl bg-muted text-foreground font-medium hover:bg-muted-foreground/10 transition-colors text-sm"
+                >
+                  Cancel
+                </button>
+              </div>
+
+              {deleteResult && (
+                <div className={`flex items-center gap-2 mt-3 px-4 py-3 rounded-xl text-sm ${
+                  deleteResult.success
+                    ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20'
+                    : 'bg-red-500/10 text-red-600 border border-red-500/20'
+                }`}>
+                  {deleteResult.success
+                    ? <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    : <XCircle className="w-4 h-4 shrink-0" />
+                  }
+                  {deleteResult.message}
+                </div>
+              )}
+            </div>
+          )}
+
+          <p className="text-xs text-muted-foreground mt-3">
+            For grievances, contact our DPO at{' '}
+            <a href="mailto:dpo@kubera.app" className="text-indigo-500 hover:underline">dpo@kubera.app</a>.
+          </p>
         </div>
       </div>
     </DashboardLayout>

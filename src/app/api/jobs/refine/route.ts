@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from "@/lib/supabase";
+import { getAuthUser } from "@/lib/auth";
+import { requireConsent } from "@/lib/dpdp/consent-check";
 
 
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
@@ -7,6 +9,19 @@ const MODEL = "google/gemini-2.0-flash-lite:free";
 
 export async function POST(request: Request) {
   try {
+    const user = await getAuthUser(request);
+    if (!user) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
+
+    const consent = await requireConsent(user.id, 'ai_processing');
+    if (!consent.ok) {
+      return NextResponse.json({
+        success: false, error: 'AI processing consent required',
+        missing: consent.missing, provider: 'OpenRouter (Gemini)',
+      }, { status: 403 });
+    }
+
     const { jobId, resumeUrl } = await request.json();
 
     const supabase = getSupabase();

@@ -67,6 +67,26 @@ export default function PrivacyPage() {
                     <td className="py-3 px-4">AI model inference</td>
                     <td className="py-3 px-4">Resume text, job descriptions</td>
                   </tr>
+                  <tr className="border-b border-border">
+                    <td className="py-3 px-4">Gemini (Google LLC)</td>
+                    <td className="py-3 px-4">AI model inference (OpenRouter fallback)</td>
+                    <td className="py-3 px-4">Resume text, job descriptions, career analysis prompts</td>
+                  </tr>
+                  <tr className="border-b border-border">
+                    <td className="py-3 px-4">Workers AI (Cloudflare Inc.)</td>
+                    <td className="py-3 px-4">AI model inference (fallback)</td>
+                    <td className="py-3 px-4">Resume text, job descriptions</td>
+                  </tr>
+                  <tr className="border-b border-border">
+                    <td className="py-3 px-4">OpenAI LLC</td>
+                    <td className="py-3 px-4">AI model inference (BYOK)</td>
+                    <td className="py-3 px-4">Resume text, job descriptions</td>
+                  </tr>
+                  <tr className="border-b border-border">
+                    <td className="py-3 px-4">Anthropic PBC (Claude)</td>
+                    <td className="py-3 px-4">AI model inference (BYOK)</td>
+                    <td className="py-3 px-4">Resume text, job descriptions</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
