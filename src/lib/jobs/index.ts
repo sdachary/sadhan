@@ -1,4 +1,5 @@
 import { searchRemotive } from './remotive';
+import { searchGovernment } from './government';
 
 interface UnifiedJob {
   id: string;
@@ -21,7 +22,7 @@ interface SearchParams {
   remote_only?: boolean;
 }
 
-const JOB_SOURCES = ['adzuna', 'remotive'] as const;
+const JOB_SOURCES = ['adzuna', 'remotive', 'government'] as const;
 const DEFAULT_TIMEOUT = 8000;
 
 async function searchAdzuna(
@@ -127,6 +128,29 @@ async function searchAdzunaJobs(params: SearchParams): Promise<UnifiedJob[]> {
   }
 }
 
+async function searchGovernmentJobs(): Promise<UnifiedJob[]> {
+  try {
+    const jobs = await withTimeout(searchGovernment(), DEFAULT_TIMEOUT);
+    if (!jobs) return [];
+
+    return jobs.map((job) => ({
+      id: `govt-${job.id}`,
+      source: 'government',
+      source_id: job.id,
+      title: job.title,
+      company: job.organization,
+      location: job.location,
+      description: job.description,
+      url: job.url,
+      posted_at: job.posted_at,
+      salary_range: job.salary_range,
+    }));
+  } catch (error) {
+    console.error('Government search error:', error);
+    return [];
+  }
+}
+
 export async function searchJobs(params: SearchParams): Promise<UnifiedJob[]> {
   const { keywords, location, sources = ['all'], remote_only } = params;
   
@@ -144,6 +168,10 @@ export async function searchJobs(params: SearchParams): Promise<UnifiedJob[]> {
   
   if (activeSources.includes('adzuna')) {
     searchPromises.push(searchAdzunaJobs({ keywords, location, sources, remote_only }));
+  }
+
+  if (activeSources.includes('government')) {
+    searchPromises.push(searchGovernmentJobs());
   }
   
   const results = await Promise.allSettled(searchPromises);
