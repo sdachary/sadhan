@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Github, Loader2, CheckCircle2, XCircle, MapPin, Building2, Star, GitFork, Activity } from "lucide-react";
-import type { GitHubProfile } from "@/lib/profile-enrichment";
+import type { GitHubProfile } from '@/lib/profile/enrichment';
 
 interface Props {
   onEnriched: (skills: string[], roles: string[]) => void;

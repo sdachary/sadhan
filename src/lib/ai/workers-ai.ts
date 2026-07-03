@@ -1,4 +1,4 @@
-import type { EnvConfig } from '../env';
+import type { EnvConfig } from '../config/env';
 
 interface WorkersAIResponse {
   success: boolean;

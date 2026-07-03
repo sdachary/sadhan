@@ -1,6 +1,6 @@
 'use client';
 
-import { ApplicationRow, ApplicationStatus } from '@/lib/types';
+import { ApplicationRow, ApplicationStatus } from '@/lib/types/types';
 
 interface JobDetailsProps {
   application: ApplicationRow;

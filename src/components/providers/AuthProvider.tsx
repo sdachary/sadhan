@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { getSupabaseClient } from "@/lib/supabase";
+import { getSupabaseClient } from '@/lib/db/supabase';
 import { Session, User } from "@supabase/supabase-js";
 
 interface Profile {

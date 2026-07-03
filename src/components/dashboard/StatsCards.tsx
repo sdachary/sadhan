@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ApplicationRow, ApplicationStatus } from '@/lib/types';
-import { getAuthHeader } from '@/lib/supabase';
+import { ApplicationRow, ApplicationStatus } from '@/lib/types/types';
+import { getAuthHeader } from '@/lib/db/supabase';
 
 interface StatsData {
   totalApplications: number;

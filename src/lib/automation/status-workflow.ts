@@ -1,4 +1,4 @@
-import { ApplicationStatus } from '../types';
+import { ApplicationStatus } from '../types/types';
 
 export { ApplicationStatus };
 

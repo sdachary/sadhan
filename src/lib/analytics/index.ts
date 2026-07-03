@@ -1,5 +1,5 @@
 import { SupabaseClient } from '@supabase/supabase-js';
-import { ApplicationStatus } from '../types';
+import { ApplicationStatus } from '../types/types';
 
 export interface DashboardStats {
   totalApplications: number;

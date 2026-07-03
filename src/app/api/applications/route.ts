@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase } from '@/lib/db/supabase';
 
 
 async function generateJobHash(jobUrl: string | null, companyName: string, jobTitle: string): Promise<string> {

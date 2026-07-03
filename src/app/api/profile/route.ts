@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { getSupabase } from "@/lib/supabase";
-import { getAuthUser } from "@/lib/auth";
+import { getSupabase } from '@/lib/db/supabase';
+import { getAuthUser } from '@/lib/auth/auth';
 
 
 // GET current profile for authenticated user

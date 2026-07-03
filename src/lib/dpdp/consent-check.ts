@@ -1,4 +1,4 @@
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase } from '@/lib/db/supabase';
 
 export async function requireConsent(userId: string, ...features: string[]): Promise<{ ok: boolean; missing: string[] }> {
   const supabase = getSupabase();

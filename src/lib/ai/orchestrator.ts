@@ -1,4 +1,4 @@
-import { getEnv } from '../env';
+import { getEnv } from '../config/env';
 import {
   RESUME_PARSE_PROMPT,
   JOB_MATCH_PROMPT,

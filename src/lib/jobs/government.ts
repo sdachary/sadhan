@@ -12,6 +12,40 @@ export interface GovernmentJob {
   qualification?: string;
 }
 
+export function parseNCSResponse(data: any): GovernmentJob[] {
+  return (data.JobDetails || []).map((j: any) => ({
+    id: `ncs-${j.JobTitle || j.PostName}`.toLowerCase().replace(/\s+/g, '-'),
+    title: j.JobTitle || j.PostName || '',
+    organization: j.OrganizationName || 'Government',
+    location: j.City || j.State || 'All India',
+    description: `${j.QualificationName || ''}${j.Vacancy ? ` - ${j.Vacancy} vacancies` : ''}`,
+    url: j.ApplicationLink || j.ApplyURL || '',
+    posted_at: j.PostedDate || '',
+    last_date: j.LastDate || undefined,
+    qualification: j.QualificationName || undefined,
+    vacancy: parseInt(j.Vacancy) || undefined,
+  }));
+}
+
+export function parseRSSItem(itemText: string, org: string): GovernmentJob | null {
+  const get = (tag: string) => {
+    const m = itemText.match(new RegExp(`<${tag}[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?<\\/${tag}>`, 'i'));
+    return m ? m[1].trim() : '';
+  };
+  const title = get('title');
+  if (!title) return null;
+  const pubDate = get('pubDate');
+  return {
+    id: `rss-${org}-${title}`.toLowerCase().replace(/\s+/g, '-').slice(0, 80),
+    title,
+    organization: org,
+    location: 'All India',
+    description: `${org} notification`,
+    url: get('link'),
+    posted_at: pubDate ? new Date(pubDate).toISOString() : '',
+  };
+}
+
 interface GovSource {
   id: string;
   name: string;
@@ -38,18 +72,7 @@ async function fetchNCS(): Promise<GovernmentJob[]> {
     });
     if (!res.ok) throw new Error(`NCS HTTP ${res.status}`);
     const data = await res.json();
-    return (data.JobDetails || []).map((j: any) => ({
-      id: `ncs-${j.JobTitle || j.PostName}`.toLowerCase().replace(/\s+/g, '-'),
-      title: j.JobTitle || j.PostName || '',
-      organization: j.OrganizationName || 'Government',
-      location: j.City || j.State || 'All India',
-      description: `${j.QualificationName || ''}${j.Vacancy ? ` - ${j.Vacancy} vacancies` : ''}`,
-      url: j.ApplicationLink || j.ApplyURL || '',
-      posted_at: j.PostedDate || '',
-      last_date: j.LastDate || undefined,
-      qualification: j.QualificationName || undefined,
-      vacancy: parseInt(j.Vacancy) || undefined,
-    }));
+    return parseNCSResponse(data);
   } catch (err) {
     console.warn('[NCS] Fetch failed:', err);
     return [];
@@ -65,23 +88,7 @@ async function fetchRSS(sourceUrl: string, org: string): Promise<GovernmentJob[]
     const text = await res.text();
     const items = [...text.matchAll(/<item>([\s\S]*?)<\/item>/gi)];
 
-    return items.map((match) => {
-      const item = match[1];
-      const get = (tag: string) => {
-        const m = item.match(new RegExp(`<${tag}[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?<\\/${tag}>`, 'i'));
-        return m ? m[1].trim() : '';
-      };
-      const pubDate = get('pubDate');
-      return {
-        id: `rss-${org}-${get('title')}`.toLowerCase().replace(/\s+/g, '-').slice(0, 80),
-        title: get('title'),
-        organization: org,
-        location: 'All India',
-        description: `${org} notification`,
-        url: get('link'),
-        posted_at: pubDate ? new Date(pubDate).toISOString() : '',
-      };
-    }).filter(j => j.title);
+    return items.map(match => parseRSSItem(match[1], org)).filter((j): j is GovernmentJob => j !== null);
   } catch (err) {
     console.warn(`[${org}] RSS fetch failed:`, err);
     return [];

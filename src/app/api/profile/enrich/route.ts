@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { enrichProfile } from '@/lib/profile-enrichment';
+import { enrichProfile } from '@/lib/profile/enrichment';
 
 export async function POST(request: Request) {
   try {

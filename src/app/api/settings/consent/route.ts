@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { getSupabase } from "@/lib/supabase";
-import { getAuthUser } from "@/lib/auth";
-import { CONSENT_FEATURES } from "@/lib/consent";
+import { getSupabase } from '@/lib/db/supabase';
+import { getAuthUser } from '@/lib/auth/auth';
+import { CONSENT_FEATURES } from '@/lib/dpdp/consent';
 
 export async function GET(request: Request) {
   try {

@@ -45,7 +45,7 @@ function normalize(str: string): string {
   return str.toLowerCase().trim().replace(/[^a-z0-9\s]/g, '');
 }
 
-function fuzzyMatch(a: string, b: string, threshold = 0.7): boolean {
+export function fuzzyMatch(a: string, b: string, threshold = 0.7): boolean {
   const na = normalize(a);
   const nb = normalize(b);
   if (na === nb) return true;
@@ -119,7 +119,7 @@ function calculateSkillsMatch(profileSkills: string[], requiredSkills: string[])
   return { score, matching, missing };
 }
 
-function calculateLocationMatch(preferred: string, jobLocation: string): number {
+export function calculateLocationMatch(preferred: string, jobLocation: string): number {
   if (!preferred || !jobLocation) return 50;
   
   const normalizedPreferred = normalize(preferred);
@@ -140,7 +140,7 @@ function calculateLocationMatch(preferred: string, jobLocation: string): number 
   return 30;
 }
 
-function calculateExperienceMatch(profileLevel: string, jobLevel?: string): number {
+export function calculateExperienceMatch(profileLevel: string, jobLevel?: string): number {
   if (!profileLevel) return 50;
   if (!jobLevel) return 50;
 

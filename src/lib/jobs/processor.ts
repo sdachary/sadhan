@@ -1,5 +1,5 @@
 import { SupabaseClient } from '@supabase/supabase-js';
-import { calculateMatch, UserProfile, MatchResult } from '@/lib/matcher';
+import { calculateMatch, UserProfile, MatchResult } from '@/lib/jobs/matcher';
 import { saveJob, UnifiedJob } from './dedupe';
 
 export interface MatchedJob extends UnifiedJob {

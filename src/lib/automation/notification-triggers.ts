@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ActivityType } from '../types';
-import { getSupabase } from '../supabase';
+import { ActivityType } from '../types/types';
+import { getSupabase } from '../db/supabase';
 
 async function createActivity(
   supabase: SupabaseClient<any, any, any> | null,

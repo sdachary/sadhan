@@ -1,4 +1,4 @@
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase } from '@/lib/db/supabase';
 
 interface RateLimitConfig {
   max: number;

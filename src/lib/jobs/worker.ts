@@ -1,9 +1,9 @@
-import { getSupabase } from '../supabase';
-import { createActivity } from '../activities';
+import { getSupabase } from '../db/supabase';
+import { createActivity } from '../automation/activities';
 import { searchJobs } from './index';
 import { processAndMatchJobs } from './processor';
-import { UserProfile } from '../matcher';
-import { ActivityType } from '../types';
+import { UserProfile } from './matcher';
+import { ActivityType } from '../types/types';
 
 interface UserPreferences {
   preferred_roles: string[];

@@ -7,7 +7,7 @@ import { PendingApprovals } from "@/components/dashboard/PendingApprovals";
 import { QuickActions } from "@/components/dashboard/QuickActions";
 import Link from "next/link";
 import { Briefcase, ArrowRight, Sparkles, LogIn, UserPlus } from "lucide-react";
-import { getAuthHeader } from "@/lib/supabase";
+import { getAuthHeader } from '@/lib/db/supabase';
 import { AISettingsBanner } from "@/components/settings/AISettingsBanner";
 
 export default function Home() {

@@ -1,4 +1,4 @@
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase } from '@/lib/db/supabase';
 
 export async function getAuthUser(request: Request): Promise<{ id: string; email?: string } | null> {
   const supabase = getSupabase();

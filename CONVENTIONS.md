@@ -27,6 +27,30 @@
 
 Groups separated by blank line. No default exports except Next.js pages.
 
+### Library directory structure
+
+All business logic lives in `src/lib/` organized into subdirectory groups:
+
+| Subdirectory | Purpose |
+|-------------|---------|
+| `ai/` | AI provider clients (OpenRouter, Groq, Workers AI), orchestrator, prompts |
+| `analytics/` | Dashboard statistics computation |
+| `auth/` | Server-side JWT extraction from request headers |
+| `automation/` | Background workflows: cleanup, timeline, status state machine, notifications |
+| `career-ops/` | Career operations: evaluation, scanning, CV gen, learning plans |
+| `config/` | Environment variable validation and typed config |
+| `db/` | Supabase client creation and database access |
+| `dpdp/` | DPDP compliance: consent checking (server + browser) |
+| `errors/` | Centralized API error handling |
+| `interview/` | STAR story bank, interview question generator |
+| `jobs/` | Job aggregation (Adzuna, Remotive, Government), dedup, matcher, processor |
+| `pdf/` | PDF generation via Beam.cloud and browser-print templates |
+| `profile/` | Profile enrichment (GitHub data) |
+| `security/` | Credential vault, rate limiting |
+| `types/` | Shared TypeScript types and enums |
+
+Import from subdirectories via the `@/lib/` alias: `@/lib/db/supabase`, `@/lib/jobs/matcher`, etc. No flat files at `src/lib/` root.
+
 ---
 
 ## TypeScript

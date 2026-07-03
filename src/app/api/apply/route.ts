@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getSupabase } from "@/lib/supabase";
-import { getAuthUser } from "@/lib/auth";
+import { getSupabase } from '@/lib/db/supabase';
+import { getAuthUser } from '@/lib/auth/auth';
 import { evaluateJob } from "@/lib/career-ops/evaluate";
 import { getCareerOpsConfig } from "@/lib/career-ops/config";
 import { tailorResume } from "@/lib/ai/tailor-resume";

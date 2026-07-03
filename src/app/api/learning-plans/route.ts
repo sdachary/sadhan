@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getSupabase } from "@/lib/supabase";
-import { getAuthUser } from "@/lib/auth";
+import { getSupabase } from '@/lib/db/supabase';
+import { getAuthUser } from '@/lib/auth/auth';
 import { createLearningPlan } from "@/lib/career-ops/learning-plan";
 
 export async function GET(request: Request) {

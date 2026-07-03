@@ -1,4 +1,4 @@
-import { getEnv } from '@/lib/env';
+import { getEnv } from '@/lib/config/env';
 
 export interface PDFOptions {
   format?: 'A4' | 'Letter';

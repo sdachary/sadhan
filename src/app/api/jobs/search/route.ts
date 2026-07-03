@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase } from '@/lib/db/supabase';
 import { searchJobs } from "@/lib/jobs";
 import { processAndMatchJobs } from "@/lib/jobs/processor";
 

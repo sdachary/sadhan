@@ -1,4 +1,4 @@
-import { getSupabase } from "./supabase";
+import { getSupabase } from "../db/supabase";
 
 function hashInputs(...inputs: string[]): string {
   const str = inputs.join("|");

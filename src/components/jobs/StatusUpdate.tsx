@@ -1,6 +1,6 @@
 'use client';
 
-import { ApplicationStatus } from '@/lib/types';
+import { ApplicationStatus } from '@/lib/types/types';
 
 interface StatusUpdateProps {
   status: ApplicationStatus;

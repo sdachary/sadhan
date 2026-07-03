@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { supabase } from "../db/supabase";
 
 export type ActivityType = 'job_found' | 'match_ready' | 'needs_review' | 'applied' | 'interview' | 'offer' | 'rejected';
 

@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { getAuthHeader } from '@/lib/supabase';
+import { getAuthHeader } from '@/lib/db/supabase';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;

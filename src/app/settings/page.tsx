@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Eye, EyeOff, CheckCircle2, XCircle, Loader2, Save, FlaskConical, Shield, Trash2, AlertTriangle } from "lucide-react";
-import { CONSENT_FEATURES, fetchConsents, setConsent, getConsentStatus, type ConsentRecord } from "@/lib/consent";
+import { CONSENT_FEATURES, fetchConsents, setConsent, getConsentStatus, type ConsentRecord } from '@/lib/dpdp/consent';
 
 const PROVIDERS = [
   { id: 'groq', name: 'Groq', models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'mixtral-8x7b-32768', 'gemma2-9b-it'] },

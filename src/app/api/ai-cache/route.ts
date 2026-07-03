@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCache, setCache, clearUserCache } from "@/lib/ai-cache";
-import { getSupabase } from "@/lib/supabase";
+import { getCache, setCache, clearUserCache } from '@/lib/ai/ai-cache';
+import { getSupabase } from '@/lib/db/supabase';
 
 
 export async function GET(request: NextRequest) {

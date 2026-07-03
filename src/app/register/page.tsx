@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Terminal, ArrowLeft } from "lucide-react";
-import { getSupabaseClient } from "@/lib/supabase";
+import { getSupabaseClient } from '@/lib/db/supabase';
 import { useAuth } from "@/components/providers/AuthProvider";
 
 export default function Register() {

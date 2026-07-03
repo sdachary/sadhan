@@ -1,5 +1,5 @@
 import { SupabaseClient } from '@supabase/supabase-js';
-import { ApplicationRow, ApplicationStatus } from '../types';
+import { ApplicationRow, ApplicationStatus } from '../types/types';
 
 export interface JobInput {
   url?: string;
@@ -21,7 +21,7 @@ export interface UnifiedJob {
   remote?: boolean;
 }
 
-function generateStringHash(str: string): string {
+export function generateStringHash(str: string): string {
   const normalized = str.toLowerCase().trim();
   let hash = 0;
   for (let i = 0; i < normalized.length; i++) {

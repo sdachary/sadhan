@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { getAuthHeader } from '@/lib/supabase';
+import { getAuthHeader } from '@/lib/db/supabase';
 
 export function QuickActions() {
   const router = useRouter();
