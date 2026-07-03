@@ -16,6 +16,9 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - name: gitleaks
+        run: npx gitleaks@latest detect -c .gitleaks.toml
+        continue-on-error: true
       - run: npm run lint
       - run: npm test
       - run: npx knip
