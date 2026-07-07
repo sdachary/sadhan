@@ -11,13 +11,11 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@hookform/resolvers": "^5.2.2",
     "@supabase/supabase-js": "^2.103.0",
     "lucide-react": "^0.460.0",
     "next": "^16.2.10",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-hook-form": "^7.52.1",
     "zod": "^4.4.3"
   },
   "devDependencies": {
@@ -27,7 +25,6 @@
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.2.10",
-    "knip": "^6.16.1",
     "tailwindcss": "^4",
     "typescript": "^5.7.0",
     "vitest": "^4.1.8"
