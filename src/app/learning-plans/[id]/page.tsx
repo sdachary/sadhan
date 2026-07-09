@@ -4,10 +4,10 @@ import { useState, useEffect, use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-export const runtime = "edge";
   ArrowLeft, BookOpen, Clock, Target, AlertTriangle,
   ExternalLink, Trash2, Loader2, Check
 } from "lucide-react";
+export const runtime = "edge";
 
 interface Resource {
   title: string;
