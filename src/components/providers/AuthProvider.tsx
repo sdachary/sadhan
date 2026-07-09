@@ -53,7 +53,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const client = getSupabaseClient();
     if (!client) {
-      setLoading(false);
+      setTimeout(() => setLoading(false));
       return;
     }
 

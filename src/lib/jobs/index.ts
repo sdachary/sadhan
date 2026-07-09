@@ -65,7 +65,7 @@ function scoreJob(job: UnifiedJob, keywords: string): number {
 }
 
 async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null> {
-  const timeoutId = setTimeout(() => {}, 0); // Initialize first
+  const timeoutId = setTimeout(() => {}, 0);
   let cleared = false;
   
   const timeoutPromise = new Promise<null>((resolve) => {

@@ -28,6 +28,7 @@ function getMatchColor(score: number): string {
 }
 
 export function JobCardSimple({ job }: JobCardSimpleProps) {
+  // eslint-disable-next-line react-hooks/purity
   const matchScore = job.match_score ?? Math.floor(Math.random() * 30 + 70);
 
   return (

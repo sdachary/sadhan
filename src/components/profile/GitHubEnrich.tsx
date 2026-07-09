@@ -79,6 +79,7 @@ export function GitHubEnrich({ onEnriched }: Props) {
       {profile && (
         <div className="bg-muted rounded-xl p-4 border border-border space-y-4">
           <div className="flex items-center gap-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={profile.avatarUrl}
               alt={profile.name}

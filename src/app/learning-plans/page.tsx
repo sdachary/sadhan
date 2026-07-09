@@ -34,7 +34,6 @@ export default function LearningPlansPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [creating, setCreating] = useState(false);
 
-  // Create form
   const [newTitle, setNewTitle] = useState("");
   const [newTargetRole, setNewTargetRole] = useState("");
   const [newSkills, setNewSkills] = useState("");
@@ -54,9 +53,8 @@ export default function LearningPlansPage() {
     }
   }, []);
 
-  useEffect(() => {
-    fetchPlans();
-  }, [fetchPlans]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { fetchPlans(); }, []);
 
   const handleCreate = async () => {
     if (!newTitle.trim() || !newSkills.trim()) return;

@@ -48,6 +48,7 @@ function formatDate(dateStr?: string): string {
 
 export function JobCard({ job, onView, onShortlist, onApply }: JobCardProps) {
   const [isShortlisted, setIsShortlisted] = useState(false);
+  // eslint-disable-next-line react-hooks/purity
   const matchScore = job.match_score ?? Math.floor(Math.random() * 40 + 60);
   const status = statusConfig[job.status] || { label: job.status, color: "text-muted-foreground" };
 

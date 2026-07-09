@@ -1,35 +1,29 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Terminal, ArrowLeft, Link2 } from "lucide-react";
-import { getSupabaseClient } from '@/lib/db/supabase';
+import { useRouter } from "next/navigation";
+import { Eye, EyeOff, LogIn, Mail, Lock, Loader2, CheckCircle2, AlertTriangle, ArrowLeft } from "lucide-react";
+import { getSupabaseClient } from "@/lib/db/supabase";
 import { useAuth } from "@/components/providers/AuthProvider";
 
-export default function Login() {
+function useUrlParams() {
+  if (typeof window === 'undefined') return { email: '', linking: false };
+  const p = new URLSearchParams(window.location.search);
+  return { email: p.get('email') || '', linking: p.get('linking') === 'true' };
+}
+
+export default function LoginPage() {
+  const { user, loading: authLoading } = useAuth();
   const router = useRouter();
-  const { user } = useAuth();
-  const [email, setEmail] = useState("");
+  const init = useUrlParams();
+  const [email, setEmail] = useState(init.email);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [mode, setMode] = useState<"login" | "forgot">("login");
+  const [mode, setMode] = useState<"login" | "forgot">(init.linking ? "login" : "login");
   const [successMsg, setSuccessMsg] = useState("");
   const [loading, setLoading] = useState(false);
-  const [linking, setLinking] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const emailParam = params.get('email');
-      const linking = params.get('linking') === 'true';
-      if (emailParam) setEmail(emailParam);
-      if (linking) {
-        setMode('login');
-        setLinking(true);
-      }
-    }
-  }, []);
+  const [linking, setLinking] = useState(init.linking);
 
   useEffect(() => {
     if (user) {

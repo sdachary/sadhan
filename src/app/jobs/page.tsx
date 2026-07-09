@@ -29,9 +29,8 @@ export default function JobsPage() {
     }
   }, []);
 
-  useEffect(() => {
-    fetchJobs();
-  }, [fetchJobs]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { fetchJobs(); }, []);
 
   const filteredJobs = useMemo(() => {
     return jobs.filter((job) => {

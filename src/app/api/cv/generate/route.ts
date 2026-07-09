@@ -7,7 +7,7 @@ export async function POST(request: NextRequest) {
     const { options, userId } = body;
 
     const { getCareerOpsConfig, setCareerOpsConfig } = await import('@/lib/career-ops/config');
-    let config = getCareerOpsConfig(userId || 'default');
+    const config = getCareerOpsConfig(userId || 'default');
 
     if (!config) {
       return NextResponse.json(

@@ -104,7 +104,7 @@ export async function POST(request: Request) {
       console.error('[PortalConnect] Profile fetch error:', profileError);
     }
 
-    let currentPortals: string[] = profileData?.connected_portals || [];
+    const currentPortals: string[] = profileData?.connected_portals || [];
     if (!currentPortals.includes(normalizedPortal)) {
       currentPortals.push(normalizedPortal);
     }

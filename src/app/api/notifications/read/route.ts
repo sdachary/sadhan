@@ -16,7 +16,7 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "user_id is required" }, { status: 400 });
     }
 
-    let updateQuery = supabase.from('activities').update({ read: true }).eq('user_id', user_id);
+    const updateQuery = supabase.from('activities').update({ read: true }).eq('user_id', user_id);
 
     if (all) {
       const { error } = await updateQuery;

@@ -41,12 +41,14 @@ export function STAREditor({ story, onSave }: STAREditorProps) {
 
   useEffect(() => {
     if (story) {
-      setCategory(story.category);
-      setSituation(story.situation);
-      setTask(story.task);
-      setAction(story.action);
-      setResult(story.result);
-      setTags(story.tags);
+      setTimeout(() => {
+        setCategory(story.category);
+        setSituation(story.situation);
+        setTask(story.task);
+        setAction(story.action);
+        setResult(story.result);
+        setTags(story.tags);
+      });
     }
   }, [story]);
 

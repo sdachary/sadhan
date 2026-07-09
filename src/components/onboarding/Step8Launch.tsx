@@ -133,16 +133,6 @@ export default function Step8Launch({ data, onBack, onComplete }: StepProps) {
     );
   }
 
-  const SummaryItem = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) => (
-    <div className="flex items-start gap-3 py-3 border-b border-slate-100 last:border-0">
-      <div className="text-slate-400 mt-0.5">{icon}</div>
-      <div className="flex-1">
-        <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">{label}</p>
-        <div className="text-sm font-medium text-slate-900">{value}</div>
-      </div>
-    </div>
-  );
-
   return (
     <div className="w-full max-w-2xl mx-auto">
       <div className="mb-8">
@@ -263,6 +253,18 @@ export default function Step8Launch({ data, onBack, onComplete }: StepProps) {
             </>
           )}
         </button>
+      </div>
+    </div>
+  );
+}
+
+function SummaryItem({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) {
+  return (
+    <div className="flex items-start gap-3 py-3 border-b border-slate-100 last:border-0">
+      <div className="text-slate-400 mt-0.5">{icon}</div>
+      <div className="flex-1">
+        <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">{label}</p>
+        <div className="text-sm font-medium text-slate-900">{value}</div>
       </div>
     </div>
   );

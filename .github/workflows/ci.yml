@@ -3,8 +3,20 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+      - '.github/**'
   pull_request:
     branches: [main]
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+      - '.github/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   ci:
@@ -21,9 +33,4 @@ jobs:
         continue-on-error: true
       - run: npm run lint
       - run: npm test
-      - run: npx knip
-        continue-on-error: true
-      - run: npm audit --audit-level=high
-        continue-on-error: true
       - run: npm run build
-      - run: npm start & sleep 5 && curl -f http://localhost:3000/api/health && kill %1

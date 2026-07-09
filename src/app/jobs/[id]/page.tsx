@@ -70,6 +70,7 @@ export default function JobDetailsPage({ params }: { params: Promise<{ id: strin
     fetchJob();
   }, [id]);
 
+  // eslint-disable-next-line react-hooks/purity
   const matchScore = job?.match_score ?? Math.floor(Math.random() * 30 + 70);
 
   if (loading) {

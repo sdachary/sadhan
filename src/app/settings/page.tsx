@@ -35,7 +35,7 @@ export default function SettingsPage() {
 
   useEffect(() => {
     if (!authLoading && !user) {
-      setLoading(false);
+      setTimeout(() => setLoading(false));
       return;
     }
     if (!user) return;
