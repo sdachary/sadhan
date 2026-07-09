@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+export const runtime = "edge";
 
 const PROVIDER_URLS: Record<string, string> = {
   groq: 'https://api.groq.com/openai/v1/chat/completions',

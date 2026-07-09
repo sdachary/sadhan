@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { runAI, TaskType } from "@/lib/ai/orchestrator";
 import { getCache, setCache } from '@/lib/ai/ai-cache';
 import { requireConsent } from "@/lib/dpdp/consent-check";
+export const runtime = "edge";
 
 
 const TIMEOUT_MS = 25000;

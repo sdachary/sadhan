@@ -7,6 +7,7 @@ import { tailorResume } from "@/lib/ai/tailor-resume";
 import { generatePersonalizedCover } from "@/lib/ai/generate-cover";
 import { analyzeSkillGap, generateWeeklyPlan } from "@/lib/career-ops/learning-plan";
 import { requireConsent } from "@/lib/dpdp/consent-check";
+export const runtime = "edge";
 
 export async function POST(request: Request) {
   try {

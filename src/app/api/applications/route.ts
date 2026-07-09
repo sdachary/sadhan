@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from '@/lib/db/supabase';
+export const runtime = "edge";
 
 
 async function generateJobHash(jobUrl: string | null, companyName: string, jobTitle: string): Promise<string> {

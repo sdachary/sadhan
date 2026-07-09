@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabase } from '@/lib/db/supabase';
 import { getAuthUser } from '@/lib/auth/auth';
 import { CONSENT_FEATURES } from '@/lib/dpdp/consent';
+export const runtime = "edge";
 
 export async function GET(request: Request) {
   try {

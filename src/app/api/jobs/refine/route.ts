@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabase } from '@/lib/db/supabase';
 import { getAuthUser } from '@/lib/auth/auth';
 import { requireConsent } from "@/lib/dpdp/consent-check";
+export const runtime = "edge";
 
 
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;

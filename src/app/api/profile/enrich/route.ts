@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { enrichProfile } from '@/lib/profile/enrichment';
+export const runtime = "edge";
 
 export async function POST(request: Request) {
   try {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireConsent } from '@/lib/dpdp/consent-check';
+export const runtime = "edge";
 
 
 export async function POST(request: NextRequest) {

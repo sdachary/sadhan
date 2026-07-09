@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createLearningPlan } from '@/lib/career-ops/learning-plan';
+export const runtime = "edge";
 
 export async function POST(request: Request) {
   try {

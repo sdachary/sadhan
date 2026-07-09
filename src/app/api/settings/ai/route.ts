@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabase } from '@/lib/db/supabase';
 import { getAuthUser } from '@/lib/auth/auth';
 import { encryptPassword, decryptPassword, validateEncryptedData } from "@/lib/security/credential-vault";
+export const runtime = "edge";
 
 const VALID_PROVIDERS = ['groq', 'openrouter', 'gemini', 'openai', 'claude'] as const;
 
