@@ -45,5 +45,11 @@ public/uploads/
 # cloudflare
 .wrangler/
 
+# Python cache
+__pycache__/
+
+# AI tool cache
+.superpowers/
+
 # worktrees
 .worktrees/
