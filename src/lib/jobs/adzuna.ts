@@ -61,7 +61,7 @@ export async function searchAdzuna(
   }
 
   const baseUrl = "https://api.adzuna.com/v1/api/jobs";
-  const country = "gb";
+  const country = "in";
   const page = params.page || 1;
 
   const urlParams = new URLSearchParams({

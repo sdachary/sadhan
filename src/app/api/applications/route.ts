@@ -113,6 +113,56 @@ export async function POST(request: Request) {
   }
 }
 
+export async function PATCH(request: Request) {
+  try {
+    const body = await request.json();
+    const { id, status, notes, cover_letter } = body;
+
+    const supabase = getSupabase();
+    if (!supabase) {
+      return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
+    }
+
+    if (!id) {
+      return NextResponse.json({ error: "Application ID is required" }, { status: 400 });
+    }
+
+    const updates: Record<string, string> = { updated_at: new Date().toISOString() };
+    if (status) updates.status = status;
+    if (notes !== undefined) updates.notes = notes;
+    if (cover_letter !== undefined) updates.cover_letter = cover_letter;
+
+    const { data, error } = await supabase
+      .from('applications')
+      .update(updates)
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    // Sync status change to Paca
+    if (status && data) {
+      const { syncApplication } = await import('@/lib/paca-sync');
+      syncApplication({
+        id: data.id,
+        company_name: data.company_name,
+        job_title: data.job_title,
+        status: data.status,
+        job_url: data.job_url,
+        location: data.location,
+        match_score: data.match_score,
+      }).catch(() => {});
+    }
+
+    return NextResponse.json({ success: true, data });
+
+  } catch (error: any) {
+    console.error("Applications PATCH error:", error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
+
 export async function DELETE(request: Request) {
   try {
     const { searchParams } = new URL(request.url);

@@ -1,5 +1,7 @@
 import { searchRemotive } from './remotive';
 import { searchGovernment } from './government';
+import { searchAdzuna } from './adzuna';
+import { searchGoogleJobs } from './serpapi';
 
 interface UnifiedJob {
   id: string;
@@ -22,14 +24,8 @@ interface SearchParams {
   remote_only?: boolean;
 }
 
-const JOB_SOURCES = ['adzuna', 'remotive', 'government'] as const;
+const JOB_SOURCES = ['adzuna', 'remotive', 'government', 'serpapi'] as const;
 const DEFAULT_TIMEOUT = 8000;
-
-async function searchAdzuna(
-  _params: { keywords: string; location?: string }
-): Promise<UnifiedJob[]> {
-  return [];
-}
 
 function generateJobHash(job: UnifiedJob): string {
   const str = `${job.title.toLowerCase()}|${job.company.toLowerCase()}|${job.location.toLowerCase()}`;
@@ -121,9 +117,45 @@ async function searchAdzunaJobs(params: SearchParams): Promise<UnifiedJob[]> {
     
     if (!jobs) return [];
     
-    return jobs;
+    return jobs.map((job) => ({
+      id: `adzuna-${job.id}`,
+      source: 'adzuna',
+      source_id: job.id,
+      title: job.title,
+      company: job.company,
+      location: job.location,
+      description: job.description,
+      url: job.url,
+      posted_at: job.posted_at,
+      salary_range: job.salary_min && job.salary_max
+        ? `₹${job.salary_min.toLocaleString('en-IN')} - ₹${job.salary_max.toLocaleString('en-IN')}`
+        : undefined,
+    }));
   } catch (error) {
     console.error('Adzuna search error:', error);
+    return [];
+  }
+}
+
+async function searchSerpapiJobs(params: SearchParams): Promise<UnifiedJob[]> {
+  try {
+    const query = [params.keywords, params.location].filter(Boolean).join(" ");
+    const jobs = await withTimeout(searchGoogleJobs(query), DEFAULT_TIMEOUT);
+    if (!jobs) return [];
+    return jobs.map((job) => ({
+      id: `serp-${job.id}`,
+      source: "serpapi",
+      source_id: job.id,
+      title: job.title,
+      company: job.company,
+      location: job.location,
+      description: job.description,
+      url: job.url,
+      posted_at: job.posted_at,
+      salary_range: job.salary_range,
+    }));
+  } catch (error) {
+    console.error("SerpAPI search error:", error);
     return [];
   }
 }
@@ -172,6 +204,10 @@ export async function searchJobs(params: SearchParams): Promise<UnifiedJob[]> {
 
   if (activeSources.includes('government')) {
     searchPromises.push(searchGovernmentJobs());
+  }
+
+  if (activeSources.includes('serpapi')) {
+    searchPromises.push(searchSerpapiJobs({ keywords, location, sources, remote_only }));
   }
   
   const results = await Promise.allSettled(searchPromises);
