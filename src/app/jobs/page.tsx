@@ -114,22 +114,28 @@ export default function JobsPage() {
     return new Set(apps.map(a => a.job_url).filter(Boolean));
   }, [apps]);
 
+  const activeTab = (t: Tab) => tab === t
+    ? 'border-accent text-accent'
+    : 'border-transparent text-muted-foreground hover:text-foreground'
+
+  const inputCls = "w-full px-4 py-3 rounded-lg bg-muted outline-none transition-all text-foreground placeholder:text-muted-foreground border-none"
+
   return (
     <div className="max-w-4xl mx-auto px-6 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-900 mb-2">Find Jobs</h1>
-        <p className="text-slate-500">Search and track job applications.</p>
+        <h1 className="text-3xl font-bold text-foreground mb-2">Find Jobs</h1>
+        <p className="text-muted-foreground">Search and track job applications.</p>
       </div>
 
       <div className="mb-8">
         <AISettingsBanner />
       </div>
 
-      <div className="flex gap-4 mb-6 border-b border-slate-200">
-        <button onClick={() => setTab("search")} className={`pb-3 px-1 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${tab === "search" ? "border-indigo-600 text-indigo-600" : "border-transparent text-slate-500 hover:text-slate-700"}`}>
+      <div className="flex gap-4 mb-6 border-b border-border">
+        <button onClick={() => setTab("search")} className={`pb-3 px-1 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${activeTab("search")}`}>
           <Briefcase size={16} /> Search
         </button>
-        <button onClick={() => setTab("saved")} className={`pb-3 px-1 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${tab === "saved" ? "border-indigo-600 text-indigo-600" : "border-transparent text-slate-500 hover:text-slate-700"}`}>
+        <button onClick={() => setTab("saved")} className={`pb-3 px-1 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${activeTab("saved")}`}>
           <BookmarkCheck size={16} /> Saved ({apps.length})
         </button>
       </div>
@@ -138,11 +144,11 @@ export default function JobsPage() {
         <>
           <div className="flex flex-col sm:flex-row gap-3 mb-6">
             <div className="flex-1 relative">
-              <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input type="text" value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => e.key === "Enter" && doSearch(query, location)} placeholder="Job title, skills, or keywords..." className="w-full pl-12 pr-4 py-3 rounded-lg bg-slate-50 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all text-slate-900 placeholder:text-slate-400 border-none" />
+              <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <input type="text" value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => e.key === "Enter" && doSearch(query, location)} placeholder="Job title, skills, or keywords..." className={`${inputCls} pl-12`} />
             </div>
-            <input type="text" value={location} onChange={e => setLocation(e.target.value)} onKeyDown={e => e.key === "Enter" && doSearch(query, location)} placeholder="Location (optional)" className="px-4 py-3 rounded-lg bg-slate-50 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all text-slate-900 placeholder:text-slate-400 border-none w-full sm:w-48" />
-            <button onClick={() => doSearch(query, location)} disabled={searching || !query.trim()} className="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition-colors shadow-sm flex items-center gap-2 justify-center">
+            <input type="text" value={location} onChange={e => setLocation(e.target.value)} onKeyDown={e => e.key === "Enter" && doSearch(query, location)} placeholder="Location (optional)" className={`${inputCls} w-full sm:w-48`} />
+            <button onClick={() => doSearch(query, location)} disabled={searching || !query.trim()} className="px-6 py-3 bg-accent text-accent-foreground rounded-lg hover:opacity-90 disabled:opacity-50 transition-opacity shadow-sm flex items-center gap-2 justify-center">
               {searching ? <Loader2 size={18} className="animate-spin" /> : <Search size={18} />}
               Search
             </button>
@@ -153,10 +159,10 @@ export default function JobsPage() {
               {[...Array(3)].map((_, i) => (
                 <div key={i} className="bg-white rounded-lg shadow-sm p-5 animate-pulse">
                   <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 bg-slate-100 rounded-lg" />
+                    <div className="w-12 h-12 bg-muted rounded-lg" />
                     <div className="flex-1">
-                      <div className="h-5 bg-slate-100 w-1/3 mb-3 rounded" />
-                      <div className="h-4 bg-slate-50 w-1/4 rounded" />
+                      <div className="h-5 bg-muted w-1/3 mb-3 rounded" />
+                      <div className="h-4 bg-muted/50 w-1/4 rounded" />
                     </div>
                   </div>
                 </div>
@@ -165,42 +171,42 @@ export default function JobsPage() {
           )}
 
           {!searching && searched && results.length === 0 && (
-            <div className="bg-white rounded-lg shadow-sm p-12 text-center">
-              <p className="text-slate-900 mb-2 font-medium">No jobs found</p>
-              <p className="text-sm text-slate-500">Try different keywords or location.</p>
+            <div className="bg-white rounded-lg shadow-sm p-12 text-center border border-border">
+              <p className="text-foreground mb-2 font-medium">No jobs found</p>
+              <p className="text-sm text-muted-foreground">Try different keywords or location.</p>
             </div>
           )}
 
           {!searching && results.length > 0 && (
             <div className="space-y-4">
-              <p className="text-sm text-slate-500">{results.length} job{results.length !== 1 ? "s" : ""} found</p>
+              <p className="text-sm text-muted-foreground">{results.length} job{results.length !== 1 ? "s" : ""} found</p>
               {results.map((job) => {
                 const alreadySaved = existingUrls.has(job.url);
                 return (
-                  <div key={job.id} className="bg-white rounded-lg p-5 shadow-sm hover:shadow-md transition-all">
+                  <div key={job.id} className="bg-white rounded-lg p-5 shadow-sm hover:shadow-md transition-all border border-border">
                     <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 rounded-lg bg-slate-50 flex items-center justify-center text-lg font-semibold text-slate-500">
+                      <div className="w-12 h-12 rounded-lg bg-muted flex items-center justify-center text-lg font-semibold text-muted-foreground shrink-0">
                         {job.company?.charAt(0).toUpperCase() || "C"}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <h3 className="text-base font-semibold text-slate-900 truncate">{job.title}</h3>
-                            <p className="text-sm text-slate-500 mt-0.5">{job.company}</p>
+                            <h3 className="text-base font-semibold text-foreground truncate">{job.title}</h3>
+                            <p className="text-sm text-muted-foreground mt-0.5">{job.company}</p>
                           </div>
-                          <span className="text-xs text-slate-400 uppercase tracking-wider whitespace-nowrap">{job.source}</span>
+                          <span className="text-xs text-muted-foreground uppercase tracking-wider whitespace-nowrap">{job.source}</span>
                         </div>
-                        <div className="flex items-center gap-4 mt-2 text-sm text-slate-500">
+                        <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
                           <span>{job.location || "Remote"}</span>
                           {job.salary_range && <span>{job.salary_range}</span>}
-                          {job.remote && <span className="text-emerald-600">Remote</span>}
+                          {job.remote && <span className="text-success">Remote</span>}
                         </div>
-                        <div className="flex gap-2 mt-3">
-                          <a href={job.url} target="_blank" rel="noopener noreferrer" className="text-xs text-indigo-600 hover:underline">View →</a>
+                        <div className="flex gap-3 mt-3">
+                          <a href={job.url} target="_blank" rel="noopener noreferrer" className="text-xs text-accent hover:underline">View →</a>
                           {alreadySaved ? (
-                            <span className="text-xs text-emerald-600">✓ Saved</span>
+                            <span className="text-xs text-success">✓ Saved</span>
                           ) : (
-                            <button onClick={() => saveJob(job)} disabled={saving.has(job.id)} className="text-xs text-slate-500 hover:text-indigo-600 disabled:opacity-50">
+                            <button onClick={() => saveJob(job)} disabled={saving.has(job.id)} className="text-xs text-muted-foreground hover:text-accent disabled:opacity-50">
                               {saving.has(job.id) ? "Saving..." : "Save"}
                             </button>
                           )}
@@ -214,9 +220,9 @@ export default function JobsPage() {
           )}
 
           {!searching && !searched && (
-            <div className="bg-white rounded-lg shadow-sm p-12 text-center">
-              <p className="text-slate-900 mb-2 font-medium">Search for jobs</p>
-              <p className="text-sm text-slate-500">Enter keywords above and hit Search to find jobs from Adzuna, Google Jobs, Remotive, and more.</p>
+            <div className="bg-white rounded-lg shadow-sm p-12 text-center border border-border">
+              <p className="text-foreground mb-2 font-medium">Search for jobs</p>
+              <p className="text-sm text-muted-foreground">Enter keywords above and hit Search to find jobs from Adzuna, Google Jobs, Remotive, and more.</p>
             </div>
           )}
         </>
@@ -225,7 +231,7 @@ export default function JobsPage() {
       {tab === "saved" && (
         <>
           <div className="flex gap-3 mb-6">
-            <select value={filter} onChange={e => setFilter(e.target.value)} className="px-4 py-2 rounded-lg bg-slate-50 text-sm border-none outline-none focus:ring-2 focus:ring-indigo-500/20">
+            <select value={filter} onChange={e => setFilter(e.target.value)} className="px-4 py-2 rounded-lg bg-muted text-sm border-none outline-none text-foreground">
               <option value="all">All Status</option>
               {Object.entries(STATUS_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
@@ -234,30 +240,30 @@ export default function JobsPage() {
           {loading ? (
             <div className="space-y-4">
               {[...Array(4)].map((_, i) => (
-                <div key={i} className="bg-white rounded-lg shadow-sm p-5 animate-pulse">
+                <div key={i} className="bg-white rounded-lg shadow-sm p-5 animate-pulse border border-border">
                   <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 bg-slate-100 rounded-lg" />
+                    <div className="w-12 h-12 bg-muted rounded-lg" />
                     <div className="flex-1">
-                      <div className="h-5 bg-slate-100 w-1/3 mb-3 rounded" />
-                      <div className="h-4 bg-slate-50 w-1/4 rounded" />
+                      <div className="h-5 bg-muted w-1/3 mb-3 rounded" />
+                      <div className="h-4 bg-muted/50 w-1/4 rounded" />
                     </div>
                   </div>
                 </div>
               ))}
             </div>
           ) : error ? (
-            <div className="bg-red-50 rounded-lg p-6 text-center">
-              <p className="text-red-600 mb-4">{error}</p>
-              <button onClick={fetchSaved} className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors shadow-sm">Try Again</button>
+            <div className="bg-danger/10 rounded-lg p-6 text-center border border-danger/20">
+              <p className="text-danger mb-4">{error}</p>
+              <button onClick={fetchSaved} className="px-4 py-2 bg-danger text-white rounded-lg hover:opacity-90 transition-opacity shadow-sm">Try Again</button>
             </div>
           ) : filteredApps.length === 0 ? (
-            <div className="bg-white rounded-lg shadow-sm p-12 text-center">
-              <p className="text-slate-900 mb-2 font-medium">No saved jobs</p>
-              <p className="text-sm text-slate-500">{filter !== "all" ? "Try a different status filter." : "Search and save jobs to track them here."}</p>
+            <div className="bg-white rounded-lg shadow-sm p-12 text-center border border-border">
+              <p className="text-foreground mb-2 font-medium">No saved jobs</p>
+              <p className="text-sm text-muted-foreground">{filter !== "all" ? "Try a different status filter." : "Search and save jobs to track them here."}</p>
             </div>
           ) : (
             <div className="space-y-4">
-              <p className="text-sm text-slate-500">{filteredApps.length} job{filteredApps.length !== 1 ? "s" : ""} found</p>
+              <p className="text-sm text-muted-foreground">{filteredApps.length} job{filteredApps.length !== 1 ? "s" : ""} found</p>
               {filteredApps.map(job => (
                 <JobCardSimple key={job.id} job={{
                   id: job.id,
