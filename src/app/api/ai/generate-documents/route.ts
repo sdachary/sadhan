@@ -116,7 +116,7 @@ export async function POST(request: Request) {
 
           const tailoredResult = await tailorResume(
             resumeContent,
-            resolvedJobDetails!.description
+            resolvedJobDetails?.description ?? ''
           );
 
           if (tailoredResult.success && tailoredResult.tailoredContent) {
@@ -142,7 +142,7 @@ export async function POST(request: Request) {
 
       const coverResult = await generatePersonalizedCover(
         userProfile,
-        resolvedJobDetails!,
+        resolvedJobDetails as { title: string; company: string; description?: string },
         existingResume || resumeSummary,
         {
           tone: options.coverLetterTone || 'professional',

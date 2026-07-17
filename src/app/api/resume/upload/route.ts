@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     }
 
     // 2. Perform the Upload
-    const fileName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-0.]/g, '_')}`;
+    const fileName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
     const fileBuffer = await file.arrayBuffer();
 
     const { data: uploadData, error: uploadError } = await supabase.storage

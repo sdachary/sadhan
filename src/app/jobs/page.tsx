@@ -65,7 +65,7 @@ export default function JobsPage() {
     }
   }, []);
 
-  useEffect(() => { fetchSaved(); }, []);
+  useEffect(() => { fetchSaved(); }, []); // eslint-disable-line react-hooks/set-state-in-effect
 
   const doSearch = useCallback(async (q: string, loc: string) => {
     if (!q.trim()) return;
@@ -100,7 +100,7 @@ export default function JobsPage() {
           source: job.source,
         }),
       });
-    } catch {} finally {
+    } catch (e) { console.error('Failed to save job application:', e); } finally {
       setSaving(prev => { const n = new Set(prev); n.delete(job.id); return n; });
       fetchSaved();
     }

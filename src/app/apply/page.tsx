@@ -116,7 +116,7 @@ export default function ApplyPage() {
           gapRequirements: gapAnalysis?.gaps.map(g => g.skill) || [],
         }),
       });
-    } catch {}
+    } catch (e) { console.error('Failed to save learning plan:', e); }
   };
 
   const getScoreColor = (score: number) => {

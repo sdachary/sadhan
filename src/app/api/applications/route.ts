@@ -152,7 +152,7 @@ export async function PATCH(request: Request) {
         job_url: data.job_url,
         location: data.location,
         match_score: data.match_score,
-      }).catch(() => {});
+      }).catch((e) => { console.error('Paca sync failed:', e); });
     }
 
     return NextResponse.json({ success: true, data });
