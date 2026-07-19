@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /applications
+Disallow: /cv
+Disallow: /settings
+Disallow: /onboarding
+Disallow: /learning-plans
+Disallow: /api/
+Disallow: /reset-password
+
+Sitemap: https://unnati.so/sitemap.xml

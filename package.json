@@ -11,6 +11,8 @@
     "lint": "eslint src/"
   },
   "dependencies": {
+    "@cloudflare/next-on-pages": "^1.13.16",
+    "@sentry/nextjs": "^10.66.0",
     "@supabase/supabase-js": "^2.103.0",
     "lucide-react": "^0.460.0",
     "next": "^16.2.10",

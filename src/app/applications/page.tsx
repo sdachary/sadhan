@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { Search, Plus, X, Briefcase, MapPin, Filter, Eye, CheckCircle, XCircle, Clock } from "lucide-react";
+import { Search, Plus, X, Briefcase, MapPin, Filter, Eye, CheckCircle, XCircle, Clock, Columns3, List } from "lucide-react";
 import Link from "next/link";
 import { JobFilters, FilterState, JobStatus } from "@/components/jobs/JobFilters";
 import { JobCard, JobCardSkeleton, Job } from "@/components/jobs/JobCard";
+import KanbanBoard from "@/components/applications/KanbanBoard";
 
 const STATUS_COLORS: Record<string, string> = {
   FOUND: "bg-amber-500/20 text-amber-400",
@@ -40,6 +41,25 @@ export default function ApplicationsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [viewMode, setViewMode] = useState<"list" | "board">("list");
+
+  const handleStatusChange = async (id: string, newStatus: string) => {
+    const prevApp = applications.find(a => a.id === id);
+    const prevStatus = prevApp?.status;
+    setApplications(apps => apps.map(a => a.id === id ? { ...a, status: newStatus } : a));
+    try {
+      const res = await fetch("/api/applications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, status: newStatus }),
+      });
+      if (!res.ok) throw new Error((await res.json()).error || "Failed to update status");
+      const result = await res.json();
+      setApplications(apps => apps.map(a => a.id === id ? { ...a, ...result.data } : a));
+    } catch {
+      if (prevStatus) setApplications(apps => apps.map(a => a.id === id ? { ...a, status: prevStatus } : a));
+    }
+  };
 
   const fetchApplications = useCallback(async () => {
     setLoading(true);
@@ -122,19 +142,37 @@ export default function ApplicationsPage() {
           </div>
         </div>
 
-        <div className="mb-6">
-          <form className="flex items-center gap-3">
-            <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-              <input
-                type="text"
-                placeholder="Search applications by title, company, or location..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 text-foreground bg-muted border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent placeholder:text-muted-foreground"
-              />
-            </div>
-          </form>
+        <div className="mb-6 flex items-center gap-3">
+          <div className="relative flex-1">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Search applications by title, company, or location..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-12 pr-4 py-3 text-foreground bg-muted border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-transparent placeholder:text-muted-foreground"
+            />
+          </div>
+          <div className="flex bg-muted border border-border rounded-lg p-0.5">
+            <button
+              onClick={() => setViewMode("list")}
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                viewMode === "list" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <List className="w-4 h-4" />
+              List
+            </button>
+            <button
+              onClick={() => setViewMode("board")}
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                viewMode === "board" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Columns3 className="w-4 h-4" />
+              Board
+            </button>
+          </div>
         </div>
 
         {loading ? (
@@ -171,6 +209,8 @@ export default function ApplicationsPage() {
               Browse Jobs
             </Link>
           </div>
+        ) : viewMode === "board" ? (
+          <KanbanBoard applications={filteredApplications} onStatusChange={handleStatusChange} />
         ) : (
           <div className="space-y-3">
             {filteredApplications.map((app) => (
