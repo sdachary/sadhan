@@ -18,16 +18,14 @@ export async function GET(request: Request) {
 
     let query = supabase.from('job_listings').select('*', { count: 'exact' });
 
-    // Note: User filtering disabled until full auth is implemented
-    // Re-enable: const { data: profile } = await supabase.from('user_profiles').select('id').limit(1).single();
-    // if (profile?.id) { query = query.eq('user_id', profile.id); }
-
     if (minScore > 0) {
-      query = query.gte('match_score', minScore);
+      query = query.or(`match_score.gte.${minScore},eval_score.gte.${minScore}`);
     }
 
     if (sort === 'match_score') {
       query = query.order('match_score', { ascending: false });
+    } else if (sort === 'eval_score') {
+      query = query.order('eval_score', { ascending: false });
     } else if (sort === 'fetched_at' || sort === 'posted_at') {
       query = query.order('fetched_at', { ascending: false });
     } else {

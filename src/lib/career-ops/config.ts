@@ -39,32 +39,43 @@ export function getCareerOpsConfig(userId: string): CareerOpsConfig | null {
 function getDefaultConfig(): CareerOpsConfig {
   return {
     candidate: {
-      fullName: '',
-      email: '',
-      phone: '',
-      location: '',
+      fullName: 'S Deepak Achary',
+      email: 'deepakachary246@gmail.com',
+      phone: '+91-7039773570',
+      location: 'Hyderabad, Telangana, India',
+      linkedin: 'linkedin.com/in/sdeepakachary',
     },
     targetRoles: {
-      primary: [],
-      archetypes: [],
+      primary: ['Data Analyst', 'Data Engineer', 'Analytics Engineer', 'BI Engineer'],
+      archetypes: [
+        { name: 'Data Analyst', level: 'Mid-Senior', fit: 'primary' as const },
+        { name: 'Data Engineer', level: 'Mid', fit: 'secondary' as const },
+        { name: 'Analytics Engineer', level: 'Mid', fit: 'secondary' as const },
+      ],
     },
     narrative: {
-      headline: '',
-      exitStory: '',
-      superpowers: [],
-      proofPoints: [],
+      headline: 'Data Analyst with 6 years across fintech, enterprise, and SaaS',
+      exitStory: 'Built data pipelines and dashboards for Lloyds Banking Group and multiple Indian enterprises. Strong Python/SQL/Power BI stack with GCP exposure. Looking for product companies where data drives decisions.',
+      superpowers: [
+        'Python', 'SQL', 'Power BI', 'ETL pipelines', 'data visualization',
+        'dashboard design', 'GCP', 'cross-functional communication',
+      ],
+      proofPoints: [
+        { name: 'Sales Insight Analysis', heroMetric: 'Replaced manual reporting with automated dashboards for Lifco Supermarket' },
+        { name: 'SIPS Investment Prediction', heroMetric: 'Built portfolio analysis algorithm for Griha Financial Services' },
+      ],
     },
     compensation: {
-      targetRange: '',
-      currency: 'USD',
-      minimum: '',
-      locationFlexibility: '',
+      targetRange: '₹12L-20L',
+      currency: 'INR',
+      minimum: '₹10L',
+      locationFlexibility: 'Remote from Odisha preferred, Hyderabad hybrid acceptable',
     },
     location: {
-      country: '',
-      city: '',
-      timezone: '',
-      visaStatus: '',
+      country: 'India',
+      city: 'Hyderabad (prefer remote from Odisha)',
+      timezone: 'IST',
+      visaStatus: 'No sponsorship needed',
     },
   };
 }

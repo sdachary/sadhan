@@ -24,7 +24,7 @@ export interface Narrative {
 
 export interface ProofPoint {
   name: string;
-  url: string;
+  url?: string;
   heroMetric: string;
 }
 

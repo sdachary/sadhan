@@ -35,10 +35,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Try AI evaluation first, fall back to keyword
+    const { evaluateJobAI } = await import('@/lib/career-ops/evaluate-ai');
+    const companyName = body.companyName || '';
+    const jobTitle = body.jobTitle || '';
+
+    if (jobUrl && companyName && jobTitle && userId) {
+      const aiResult = await evaluateJobAI(jobUrl, jobDescription, companyName, jobTitle, config);
+      return NextResponse.json({ ...aiResult, ai: true });
+    }
+
     const { evaluateJob } = await import('@/lib/career-ops/evaluate');
     const result = await evaluateJob(jobUrl || '', jobDescription, config);
 
-    return NextResponse.json(result);
+    return NextResponse.json({ ...result, ai: false });
   } catch (error) {
     console.error('Evaluate API error:', error);
     return NextResponse.json(

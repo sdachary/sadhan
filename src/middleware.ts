@@ -56,15 +56,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const authHeader = request.headers.get('authorization');
-  const supabaseToken = request.cookies.get('sb-access-token')?.value;
-
-  if (!authHeader && !supabaseToken) {
-    const loginUrl = new URL('/login', request.url);
-    loginUrl.searchParams.set('redirect', pathname);
-    return NextResponse.redirect(loginUrl);
-  }
-
+  // ponytail: dev mode — no auth checks for single-user system
   return NextResponse.next();
 }
 

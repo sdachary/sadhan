@@ -3,12 +3,6 @@ import { getSupabase } from '@/lib/db/supabase';
 export const runtime = "edge";
 
 
-async function generateJobHash(jobUrl: string | null, companyName: string, jobTitle: string): Promise<string> {
-  const str = `${jobUrl || ''}|${companyName}|${jobTitle}`.toLowerCase();
-  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str))
-    .then(buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join(''));
-}
-
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -49,61 +43,45 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { 
-      user_id,
-      company_name, 
-      job_title, 
-      job_url, 
-      location, 
-      salary_range,
-      source,
-      cover_letter,
-      notes
-    } = body;
+    const { job_id, company_name, job_title, job_url, documents } = body;
 
     const supabase = getSupabase();
-  if (!supabase) {
+    if (!supabase) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
 
-    if (!user_id || !company_name || !job_title) {
-      return NextResponse.json({ error: "user_id, company_name, and job_title are required" }, { status: 400 });
-    }
-
-    const job_hash = await generateJobHash(job_url, company_name, job_title);
-
-    const { data: existing } = await supabase
-      .from('applications')
-      .select('id')
-      .eq('job_hash', job_hash)
-      .limit(1);
-
-    if (existing && existing.length > 0) {
-      return NextResponse.json({ error: "Duplicate application exists", duplicate_id: existing[0].id }, { status: 409 });
+    if (!company_name || !job_title) {
+      return NextResponse.json({ error: "company_name and job_title are required" }, { status: 400 });
     }
 
     const now = new Date().toISOString();
     const { data, error } = await supabase
       .from('applications')
       .insert({
-        user_id,
         company_name,
         job_title,
         job_url: job_url || null,
-        location: location || null,
-        salary_range: salary_range || null,
-        source: source || null,
-        cover_letter: cover_letter || null,
-        notes: notes || null,
+        job_id: job_id || null,
+        documents: documents || null,
         status: 'FOUND',
-        job_hash,
         applied_at: now,
-        updated_at: now
+        updated_at: now,
       })
       .select()
       .single();
 
     if (error) throw error;
+
+    const { syncApplication } = await import('@/lib/paca-sync');
+    syncApplication({
+      id: data.id,
+      company_name: data.company_name,
+      job_title: data.job_title,
+      status: 'FOUND',
+      job_url: data.job_url,
+      location: data.location,
+      match_score: data.match_score,
+    }).catch((e: any) => { console.error('Paca sync failed:', e); });
 
     return NextResponse.json({ success: true, data }, { status: 201 });
 

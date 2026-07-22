@@ -54,3 +54,27 @@ Every push to your main branch will now automatically trigger a new deployment. 
 npm run pages:build
 ```
 This will generate the Cloudflare-compatible output in `.vercel/output/static`.
+
+## Self-hosted Node Server (oradb)
+
+For API route functionality, run on the data VM (port 4002, systemd):
+
+1. `npm run build` locally
+2. rsync source + .next to oradb:/opt/unnati
+3. `npm install --legacy-peer-deps --omit=dev` on oradb
+4. Create `.env.local` with SUPABASE_URL=http://127.0.0.1 (port 80 via Nginx, NOT direct PostgREST :3000 — supabase-js appends /rest/v1/ which only Nginx can rewrite), anon JWT, and PACA_API_KEY
+5. Enable systemd service: `sudo systemctl enable --now unnati`
+6. Access at `http://140.245.227.176:4002` (full-featured, all routes)
+
+### Auto-evaluate Pipeline
+
+Career-ops daily scan (oradb systemd timer, 00:30 UTC) runs 3 steps:
+1. `node scan.mjs` — scrape tracked portals
+2. `node scripts/sync-to-unnati.mjs` — upsert new jobs to PG
+3. `node scripts/evaluate-jobs.mjs` — keyword-score new jobs (eval_score)
+
+Jobs appear on the dashboard sorted by `eval_score`. Click "Apply" to save to applications table (creates a Paca Kanban task automatically) and open the job URL.
+
+### Schema Additions (2026-07-20)
+- `unnati.job_listings` added columns: `eval_score (int)`, `eval_data (jsonb)`, `eval_at (timestamptz)`
+- `unnati.applications.user_id` made nullable (single-user system)
