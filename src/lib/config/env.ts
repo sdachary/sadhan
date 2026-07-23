@@ -1,23 +1,6 @@
-/**
- * Environment Variables Validation & Configuration
- * 
- * This module validates all required environment variables at startup
- * and provides a typed config object for the application.
- * 
- * @module env
- */
-
 interface SupabaseConfig {
   url: string;
   anonKey: string;
-  serviceRoleKey: string;
-}
-
-interface R2Config {
-  accountId?: string;
-  accessKeyId?: string;
-  secretAccessKey?: string;
-  bucketName?: string;
 }
 
 interface AIConfig {
@@ -55,15 +38,6 @@ interface JobApisConfig {
   };
 }
 
-interface EphemeralComputeConfig {
-  beam: {
-    apiKey: string;
-  };
-  instavm: {
-    apiKey: string;
-  };
-}
-
 interface CloudflareConfig {
   accountId?: string;
   apiToken?: string;
@@ -71,10 +45,9 @@ interface CloudflareConfig {
 
 export interface EnvConfig {
   supabase: SupabaseConfig;
-  r2: R2Config;
+  betterAuthUrl: string;
   ai: AIConfig;
   jobApis: JobApisConfig;
-  ephemeralCompute: EphemeralComputeConfig;
   cloudflare: CloudflareConfig;
 }
 
@@ -97,23 +70,13 @@ function getOptionalVar(name: string, fallback: string): string {
   return process.env[name] || fallback;
 }
 
-/**
- * Validates and returns the environment configuration.
- * Throws if required variables are missing.
- */
 export function getEnvConfig(): EnvConfig {
   return {
     supabase: {
       url: getRequiredVar('SUPABASE_URL'),
       anonKey: getRequiredVar('SUPABASE_ANON_KEY'),
-      serviceRoleKey: getRequiredVar('SUPABASE_SERVICE_ROLE_KEY'),
     },
-    r2: {
-      accountId: getOptionalVar('R2_ACCOUNT_ID', ''),
-      accessKeyId: getOptionalVar('R2_ACCESS_KEY_ID', ''),
-      secretAccessKey: getOptionalVar('R2_SECRET_ACCESS_KEY', ''),
-      bucketName: getOptionalVar('R2_BUCKET_NAME', ''),
-    },
+    betterAuthUrl: getOptionalVar('BETTER_AUTH_URL', 'http://140.245.227.176:4000/api/auth'),
     ai: {
       workersAi: (() => {
         const accountId = process.env.WORKERS_AI_ACCOUNT_ID;
@@ -148,14 +111,6 @@ export function getEnvConfig(): EnvConfig {
         apiUrl: getOptionalVar('JOOBLE_API_URL', 'https://jooble.org/api/'),
       },
     },
-    ephemeralCompute: {
-      beam: {
-        apiKey: getRequiredVar('BEAM_API_KEY'),
-      },
-      instavm: {
-        apiKey: getRequiredVar('INSTAVM_API_KEY'),
-      },
-    },
     cloudflare: {
       accountId: getOptionalVar('CLOUDFLARE_ACCOUNT_ID', ''),
       apiToken: getOptionalVar('CLOUDFLARE_API_TOKEN', ''),
@@ -163,10 +118,6 @@ export function getEnvConfig(): EnvConfig {
   };
 }
 
-/**
- * Singleton instance of validated environment config.
- * Lazily initialized on first access.
- */
 let cachedConfig: EnvConfig | null = null;
 
 export function getEnv(): EnvConfig {
@@ -176,10 +127,6 @@ export function getEnv(): EnvConfig {
   return cachedConfig;
 }
 
-/**
- * Validate environment at module load time (optional).
- * Call this early in your application entry point.
- */
 export function validateEnvironment(): void {
   try {
     getEnv();

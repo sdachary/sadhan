@@ -3,14 +3,16 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, LogIn, Mail, Lock, Loader2, CheckCircle2, AlertTriangle, ArrowLeft } from "lucide-react";
-import { getSupabaseClient } from "@/lib/db/supabase";
+import { Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 
+const TOKEN_KEY = 'unnati_token';
+const USER_KEY = 'unnati_user';
+
 function useUrlParams() {
-  if (typeof window === 'undefined') return { email: '', linking: false };
+  if (typeof window === 'undefined') return { email: '' };
   const p = new URLSearchParams(window.location.search);
-  return { email: p.get('email') || '', linking: p.get('linking') === 'true' };
+  return { email: p.get('email') || '' };
 }
 
 export default function LoginPage() {
@@ -20,10 +22,9 @@ export default function LoginPage() {
   const [email, setEmail] = useState(init.email);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [mode, setMode] = useState<"login" | "forgot">(init.linking ? "login" : "login");
+  const [mode, setMode] = useState<"login" | "forgot">("login");
   const [successMsg, setSuccessMsg] = useState("");
   const [loading, setLoading] = useState(false);
-  const [linking, setLinking] = useState(init.linking);
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
@@ -34,78 +35,61 @@ export default function LoginPage() {
     }
   }, [user, router]);
 
-  async function linkProfile() {
-    const client = getSupabaseClient();
-    if (!client) return;
-    const { data: { session } } = await client.auth.getSession();
-    if (!session) return;
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-    try {
-      await fetch(`${supabaseUrl}/functions/v1/link-app-profile`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({ app: 'unnati', profile_data: {} }),
-      });
-    } catch (e) {
-      console.warn('Profile linking failed:', e);
-    }
-  }
-
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    const client = getSupabaseClient();
-    if (!client) {
-      setError("Supabase not configured. Please contact support.");
-      return;
-    }
-
     setError("");
     setLoading(true);
 
-    const { error: err, data } = await client.auth.signInWithPassword({
-      email,
-      password
-    });
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
 
-    if (err) {
-      setError(err.message);
-      setLoading(false);
-    } else if (data?.user) {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('linking') === 'true') {
-        await linkProfile();
+      if (!res.ok) {
+        setError(data.message || data.error?.message || "Invalid email or password");
+        setLoading(false);
+        return;
       }
+
+      localStorage.setItem(TOKEN_KEY, data.token);
+      localStorage.setItem(USER_KEY, JSON.stringify({ id: data.user.id, email: data.user.email, name: data.user.name }));
+      document.cookie = `unnati_token=${data.token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
+
+      const params = new URLSearchParams(window.location.search);
       const redirect = params.get('redirect') || '/dashboard';
       window.location.href = redirect;
+    } catch (err: any) {
+      setError(err.message || "Login failed");
+      setLoading(false);
     }
   };
 
   const handleResetRequest = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    const client = getSupabaseClient();
-    if (!client) {
-      setError("Supabase not configured.");
-      return;
-    }
-
     setError("");
     setSuccessMsg("");
     setLoading(true);
 
-    const { error: err } = await client.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
+    try {
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
 
-    setLoading(false);
-    if (err) {
-      setError(err.message);
-    } else {
-      setSuccessMsg("Reset link sent! Please check your inbox.");
+      setLoading(false);
+      if (!res.ok) {
+        setError(data.message || data.error?.message || "Failed to send reset email");
+      } else {
+        setSuccessMsg("Reset link sent! Please check your inbox.");
+      }
+    } catch (err: any) {
+      setError(err.message || "Failed to send reset email");
+      setLoading(false);
     }
   };
 
@@ -128,9 +112,7 @@ export default function LoginPage() {
             <span className="text-2xl text-display font-bold text-foreground">Unnati</span>
           </div>
           <p className="text-muted-foreground">
-            {linking
-              ? 'You already have an account — sign in to link it with Unnati'
-              : mode === "login" ? "Sign in to your account" : "Reset your password"}
+            {mode === "login" ? "Sign in to your account" : "Reset your password"}
           </p>
         </div>
 

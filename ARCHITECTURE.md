@@ -8,12 +8,18 @@
 - Feature-level DPDP consent gates before AI/processing features
 
 ## Data Flow
-User → Next.js edge → GoTrue auth → Supabase (India VM) → AI provider (BYOK) → Response
+User → Next.js edge → Better-Auth (oradb:4000) → Supabase (India VM) → AI provider (BYOK) → Response
 Consent check (`requireConsent()`) before AI/career-ops features
 
 ## Integration Points
-- Supabase (self-hosted PG 16, India VM — auth, db, storage)
-- GoTrue (self-hosted auth, India VM)
+- Supabase (self-hosted PG 16, India VM — db, storage)
+- Better-Auth (oradb:4000, `/api/auth/*` via Next.js API routes)
 - OpenRouter / Groq / Workers AI (BYOK inference)
 - Adzuna, Remotive, RemoteOK (job aggregation)
 - Beam.cloud (ephemeral PDF generation)
+
+## Auth Architecture
+- Frontend: `/api/auth/*` Next.js API routes → Better-Auth HTTP API at `oradb:4000/api/auth/*`
+- Server-side: `jose.createRemoteJWKSet(new URL('...oradb:4000/api/auth/.well-known/jwks.json'))` for JWT verification in `getAuthUser()`
+- Session: localStorage (`unnati_token`, `unnati_user`), `Authorization: Bearer <token>` in `getAuthHeader()`
+- Reset-password: query-param `?token=xxx` flow via Better-Auth

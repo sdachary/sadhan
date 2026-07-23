@@ -14,7 +14,8 @@ Follow these steps to set up **Unnati** on your local machine.
 
 - **Node.js**: v20 or newer.
 - **npm**: v10 or newer.
-- **Supabase**: Self-hosted on India VM (`140.245.227.176`) — PostgreSQL 16 + GoTrue (port 9999) + PostgREST behind Nginx.
+- **Supabase**: Self-hosted on India VM (`140.245.227.176`) — PostgreSQL 16 + PostgREST behind Nginx.
+- **Better-Auth**: Auth server on oradb:4000 — replaces GoTrue. JWKS at `http://140.245.227.176:4000/api/auth/.well-known/jwks.json`.
 
 ## 2. Environment Setup
 
@@ -24,6 +25,9 @@ Create a `.env.local` file in the root:
 # Supabase (Required)
 SUPABASE_URL=https://140.245.227.176/rest/v1
 SUPABASE_ANON_KEY=your-anon-key
+
+# Better-Auth (Required)
+BETTER_AUTH_URL=http://140.245.227.176:4000/api/auth
 
 # API Keys (Optional but recommended)
 OPENROUTER_API_KEY=your-openrouter-key
@@ -92,8 +96,12 @@ Your application should now be running at [http://localhost:3000](http://localho
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
-| `/api/auth/callback` | GET | OAuth callback handler |
-| `/api/auth/refresh` | POST | Refresh auth token |
+| `/api/auth/login` | POST | Sign in via Better-Auth |
+| `/api/auth/register` | POST | Sign up via Better-Auth |
+| `/api/auth/forgot-password` | POST | Request password reset via Better-Auth |
+| `/api/auth/reset-password` | POST | Reset password with token via Better-Auth |
+| `/api/auth/` | GET | Get current user session |
+| `/api/auth/` | POST | Sign out |
 | `/api/jobs/scan` | POST | Trigger job scan |
 | `/api/jobs/search` | GET | Search jobs |
 | `/api/applications` | GET/POST | List/create applications |

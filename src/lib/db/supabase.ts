@@ -14,37 +14,10 @@ export function getSupabase() {
 
 export const supabase = typeof window !== 'undefined' ? null : getSupabase();
 
-let client: SupabaseClient | null = null;
-
-export function getSupabaseClient() {
-  if (client) return client;
-  
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  
-  if (!url || !key) return null;
-  
-  client = createClient(url, key, {
-    auth: { flowType: "pkce" }
-  });
-  
-  return client;
-}
-
-export async function getAuthHeader(): Promise<HeadersInit> {
-  const supabase = getSupabaseClient();
-  if (!supabase) return {};
-  
-  const { data: { session } } = await supabase.auth.getSession();
-  if (session?.access_token) {
-    return { "Authorization": `Bearer ${session.access_token}` };
+export function getAuthHeader(): HeadersInit {
+  if (typeof window !== 'undefined') {
+    const token = localStorage.getItem('unnati_token');
+    if (token) return { Authorization: `Bearer ${token}` };
   }
   return {};
-}
-
-export async function getSession() {
-  const client = getSupabaseClient();
-  if (!client) return null;
-  const { data: { session } } = await client.auth.getSession();
-  return session;
 }

@@ -1,8 +1,12 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { getSupabaseClient } from '@/lib/db/supabase';
-import { Session, User } from "@supabase/supabase-js";
+
+interface User {
+  id: string;
+  email?: string;
+  name?: string;
+}
 
 interface Profile {
   id?: string;
@@ -13,7 +17,6 @@ interface Profile {
 
 interface AuthContextType {
   user: User | null;
-  session: Session | null;
   profile: Profile | null;
   loading: boolean;
   signOut: () => Promise<void>;
@@ -22,15 +25,32 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const TOKEN_KEY = 'unnati_token';
+const USER_KEY = 'unnati_user';
+
+function getStoredToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+function getStoredUser(): User | null {
+  if (typeof window === 'undefined') return null;
+  const raw = localStorage.getItem(USER_KEY);
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch { return null; }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
+  const [user, setUser] = useState<User | null>(getStoredUser);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchProfile = async (userId: string) => {
     try {
-      const res = await fetch("/api/profile");
+      const token = getStoredToken();
+      const res = await fetch("/api/profile", {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
       const data = await res.json();
       if (data.success && data.profile) {
         setProfile(data.profile);
@@ -42,72 +62,49 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const updateCookie = (session: Session | null) => {
-    if (session) {
-      document.cookie = `sb-access-token=${session.access_token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
+  const updateCookie = (token: string | null) => {
+    if (token) {
+      document.cookie = `unnati_token=${token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
     } else {
-      document.cookie = 'sb-access-token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax; Secure';
+      document.cookie = 'unnati_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax; Secure';
     }
   };
 
   useEffect(() => {
-    const client = getSupabaseClient();
-    if (!client) {
-      setTimeout(() => setLoading(false));
-      return;
+    const token = getStoredToken();
+    const storedUser = getStoredUser();
+
+    if (token && storedUser) {
+      setUser(storedUser);
+      updateCookie(token);
+      fetchProfile(storedUser.id);
     }
-
-    // Initial session check
-    client.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      updateCookie(session);
-      if (session?.user) {
-        fetchProfile(session.user.id);
-      }
-      setLoading(false);
-    });
-
-    // Listen for auth changes
-    const { data: { subscription } } = client.auth.onAuthStateChange((event, session) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      updateCookie(session);
-      if (session?.user) {
-        fetchProfile(session.user.id);
-      } else {
-        setProfile(null);
-      }
-      setLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
+    setLoading(false);
   }, []);
 
   const signOut = async () => {
-    const client = getSupabaseClient();
-    if (client) {
+    const token = getStoredToken();
+    if (token) {
       await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "signOut" })
-      });
-      await client.auth.signOut();
-      setSession(null);
-      setUser(null);
-      setProfile(null);
-      updateCookie(null);
+        body: JSON.stringify({ action: "signOut", token }),
+      }).catch(() => {});
     }
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    setUser(null);
+    setProfile(null);
+    updateCookie(null);
   };
 
   return (
-    <AuthContext.Provider value={{ 
-      user, 
-      session, 
-      profile, 
-      loading, 
-      signOut, 
-      refreshProfile: () => user ? fetchProfile(user.id) : Promise.resolve() 
+    <AuthContext.Provider value={{
+      user,
+      profile,
+      loading,
+      signOut,
+      refreshProfile: () => user ? fetchProfile(user.id) : Promise.resolve()
     }}>
       {children}
     </AuthContext.Provider>

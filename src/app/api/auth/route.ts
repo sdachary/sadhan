@@ -1,40 +1,29 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { signOut, getSession } from '@/lib/auth/better-auth';
 export const runtime = "edge";
-
-
-const supabaseUrl = process.env.SUPABASE_URL || "";
-const supabaseKey = process.env.SUPABASE_ANON_KEY || "";
-
-function getSupabaseClient() {
-  return createClient(supabaseUrl, supabaseKey, {
-    db: { schema: 'unnati' }
-  });
-}
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { action } = body;
-
-    const supabase = getSupabaseClient();
+    const { action, token } = body;
 
     if (action === "getUser") {
-      const { data: { user }, error } = await supabase.auth.getUser();
+      const authHeader = request.headers.get("authorization");
+      const t = authHeader?.startsWith("Bearer ") ? authHeader.substring(7) : token;
+      if (!t) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
-      if (error || !user) {
-        return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
-      }
+      const baRes = await getSession(t);
+      if (!baRes.ok) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
       return NextResponse.json({
-        user: { id: user.id, email: user.email, name: user.user_metadata?.name }
+        user: { id: baRes.data?.user?.id, email: baRes.data?.user?.email, name: baRes.data?.user?.name }
       });
     }
 
     if (action === "signOut") {
-      await supabase.auth.signOut();
+      if (token) await signOut(token).catch(() => {});
       const response = NextResponse.json({ success: true });
-      response.cookies.set('sb-access-token', '', { path: '/', expires: new Date(0) });
+      response.cookies.set('unnati_token', '', { path: '/', expires: new Date(0) });
       return response;
     }
 

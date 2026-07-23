@@ -4,8 +4,10 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Terminal, ArrowLeft } from "lucide-react";
-import { getSupabaseClient } from '@/lib/db/supabase';
 import { useAuth } from "@/components/providers/AuthProvider";
+
+const TOKEN_KEY = 'unnati_token';
+const USER_KEY = 'unnati_user';
 
 export default function Register() {
   const router = useRouter();
@@ -28,12 +30,6 @@ export default function Register() {
     e.preventDefault();
     setError("");
 
-    const client = getSupabaseClient();
-    if (!client) {
-      setError("Supabase not configured. Please contact support.");
-      return;
-    }
-
     if (password !== confirmPassword) {
       setError("Passwords do not match");
       return;
@@ -46,28 +42,33 @@ export default function Register() {
 
     setLoading(true);
 
-    const { data, error: err } = await client.auth.signUp({
-      email,
-      password,
-      options: { 
-        data: { name },
-        emailRedirectTo: window.location.origin
-      }
-    });
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, name }),
+      });
+      const data = await res.json();
 
-    setLoading(false);
-
-    if (err) {
-      if (err.message?.toLowerCase().includes('already registered') || err.message?.toLowerCase().includes('already exists')) {
-        router.push(`/login?email=${encodeURIComponent(email)}&linking=true`);
+      if (!res.ok) {
+        if (res.status === 409 || data.message?.toLowerCase().includes('already')) {
+          router.push(`/login?email=${encodeURIComponent(email)}`);
+          return;
+        }
+        setError(data.message || data.error?.message || "Registration failed");
+        setLoading(false);
         return;
       }
-      setError(err.message);
-    } else {
-      setSuccess(true);
-      setTimeout(() => {
-        router.push("/login");
-      }, 2000);
+
+      localStorage.setItem(TOKEN_KEY, data.token);
+      localStorage.setItem(USER_KEY, JSON.stringify({ id: data.user.id, email: data.user.email, name: data.user.name }));
+
+      document.cookie = `unnati_token=${data.token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
+
+      router.push("/dashboard");
+    } catch (err: any) {
+      setError(err.message || "Registration failed");
+      setLoading(false);
     }
   };
 
@@ -101,7 +102,7 @@ export default function Register() {
 
           {success && (
             <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-3 rounded-lg mb-4 text-sm font-mono">
-              Account created! Redirecting to login...
+              Account created! Redirecting to dashboard...
             </div>
           )}
 

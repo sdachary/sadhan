@@ -9,7 +9,7 @@
 | Runtime | Node.js (Cloudflare Edge) |
 | Framework | Next.js 16 |
 | Database | Supabase (self-hosted PG 16, India VM) |
-| Auth | GoTrue (self-hosted, India VM) |
+| Auth | Better-Auth (oradb:4000) |
 | Deploy | Cloudflare Pages (`@cloudflare/next-on-pages`) |
 
 ## Quick Start

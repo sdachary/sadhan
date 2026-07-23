@@ -3,21 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
-import { Terminal, ArrowLeft, Lock } from "lucide-react";
-
-let supabase: SupabaseClient | null = null;
-
-function getSupabaseClient() {
-  if (supabase) return supabase;
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !supabaseKey) return null;
-  supabase = createClient(supabaseUrl, supabaseKey, {
-    auth: { flowType: "pkce" }
-  });
-  return supabase;
-}
+import { ArrowLeft, Lock } from "lucide-react";
 
 export default function ResetPassword() {
   const router = useRouter();
@@ -26,51 +12,17 @@ export default function ResetPassword() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [resetToken, setResetToken] = useState<string | null>(null);
   const [initialCheck, setInitialCheck] = useState(true);
 
   useEffect(() => {
-    const handleAuth = async () => {
-      const client = getSupabaseClient();
-      if (!client) {
-        setInitialCheck(false);
-        return;
-      }
-
-      const query = new URLSearchParams(window.location.search);
-      const code = query.get('code');
-      
-      if (code) {
-        // Check if we already have a session to avoid double-exchange error
-        const { data: { session: existingSession } } = await client.auth.getSession();
-        
-        if (!existingSession) {
-          const { data, error } = await client.auth.exchangeCodeForSession(code);
-          if (error) {
-            // Re-check session, maybe it was exchanged in a parallel effect run
-            const { data: { session: retrySession } } = await client.auth.getSession();
-            if (!retrySession) {
-              setError("Invalid or expired reset link. Please request a new one.");
-            } else {
-              // We have a session now, set the cookie
-              document.cookie = `sb-access-token=${retrySession.access_token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
-            }
-          } else if (data.session) {
-            // Success, set the cookie
-            document.cookie = `sb-access-token=${data.session.access_token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
-          }
-        } else {
-          // Already have a session, ensure cookie is set
-          document.cookie = `sb-access-token=${existingSession.access_token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
-        }
-        
-        // Remove code from URL
-        router.replace('/reset-password');
-      }
-      
-      setInitialCheck(false);
-    };
-    handleAuth();
-  }, [router]);
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+    if (token) {
+      setResetToken(token);
+    }
+    setInitialCheck(false);
+  }, []);
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,27 +31,35 @@ export default function ResetPassword() {
       return;
     }
 
-    const client = getSupabaseClient();
-    if (!client) {
-      setError("Configuration error.");
+    if (!resetToken) {
+      setError("Invalid or expired reset link. Please request a new one.");
       return;
     }
 
     setError("");
     setLoading(true);
 
-    const { error: err } = await client.auth.updateUser({
-      password: password
-    });
+    try {
+      const res = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${resetToken}`,
+        },
+        body: JSON.stringify({ newPassword: password }),
+      });
+      const data = await res.json();
 
-    setLoading(false);
-    if (err) {
-      setError(err.message);
-    } else {
-      setSuccess(true);
-      setTimeout(() => {
-        router.push("/login");
-      }, 3000);
+      setLoading(false);
+      if (!res.ok) {
+        setError(data.message || data.error || "Failed to reset password");
+      } else {
+        setSuccess(true);
+        setTimeout(() => router.push("/login"), 3000);
+      }
+    } catch (err: any) {
+      setError(err.message || "Failed to reset password");
+      setLoading(false);
     }
   };
 
@@ -149,7 +109,7 @@ export default function ResetPassword() {
                 Go to Login Now
               </Link>
             </div>
-          ) : (
+          ) : resetToken ? (
             <form onSubmit={handleReset}>
               <div className="mb-4">
                 <label htmlFor="pass" className="block text-sm font-mono uppercase tracking-widest text-muted-foreground mb-2">New Password</label>
@@ -185,6 +145,16 @@ export default function ResetPassword() {
                 {loading ? "Updating..." : "Update Password"}
               </button>
             </form>
+          ) : (
+            <div className="text-center py-4">
+              <p className="text-muted-foreground mb-4">Invalid or expired reset link.</p>
+              <Link 
+                href="/login" 
+                className="text-accent hover:underline font-mono uppercase tracking-widest text-sm"
+              >
+                Back to Login
+              </Link>
+            </div>
           )}
         </div>
       </div>
