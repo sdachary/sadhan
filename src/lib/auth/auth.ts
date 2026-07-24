@@ -1,7 +1,4 @@
-import { jwtVerify, createRemoteJWKSet } from 'jose';
-
-const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL || 'http://140.245.227.176:4000/api/auth';
-const betterAuthJWKS = createRemoteJWKSet(new URL(`${BETTER_AUTH_URL}/.well-known/jwks.json`));
+const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL || 'http://kubera.140.245.227.176.nip.io/auth/v2';
 
 export async function getAuthUser(request: Request): Promise<{ id: string; email?: string } | null> {
   const authHeader = request.headers.get("authorization");
@@ -16,8 +13,13 @@ export async function getAuthUser(request: Request): Promise<{ id: string; email
 
   if (token) {
     try {
-      const { payload } = await jwtVerify(token, betterAuthJWKS);
-      if (payload.sub) return { id: payload.sub, email: payload.email as string | undefined };
+      const res = await fetch(`${BETTER_AUTH_URL}/verify`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!data.valid) return null;
+      return { id: data.user.id, email: data.user.email };
     } catch {
       return null;
     }

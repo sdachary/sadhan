@@ -76,7 +76,7 @@ export function getEnvConfig(): EnvConfig {
       url: getRequiredVar('SUPABASE_URL'),
       anonKey: getRequiredVar('SUPABASE_ANON_KEY'),
     },
-    betterAuthUrl: getOptionalVar('BETTER_AUTH_URL', 'http://140.245.227.176:4000/api/auth'),
+    betterAuthUrl: getOptionalVar('BETTER_AUTH_URL', 'http://kubera.140.245.227.176.nip.io/auth/v2'),
     ai: {
       workersAi: (() => {
         const accountId = process.env.WORKERS_AI_ACCOUNT_ID;
