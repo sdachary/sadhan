@@ -1,6 +1,6 @@
-# Unnati
+# Sadhan
 
-> Auto-loaded by OpenCode at session start. Last updated: 2026-06-20
+> Auto-loaded by OpenCode at session start. Last updated: 2026-07-26
 
 ---
 

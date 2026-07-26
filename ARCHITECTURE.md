@@ -1,4 +1,4 @@
-# Architecture — Unnati
+# Architecture — Sadhan
 
 ## Key Decisions
 - Next.js 15 App Router, deployed via `@cloudflare/next-on-pages`
@@ -21,5 +21,5 @@ Consent check (`requireConsent()`) before AI/career-ops features
 ## Auth Architecture
 - Frontend: `/api/auth/*` Next.js API routes → Better-Auth HTTP API at `oradb:4000/api/auth/*`
 - Server-side: `jose.createRemoteJWKSet(new URL('...oradb:4000/api/auth/.well-known/jwks.json'))` for JWT verification in `getAuthUser()`
-- Session: localStorage (`unnati_token`, `unnati_user`), `Authorization: Bearer <token>` in `getAuthHeader()`
+- Session: localStorage (`sadhan_token`, `sadhan_user`), `Authorization: Bearer <token>` in `getAuthHeader()`
 - Reset-password: query-param `?token=xxx` flow via Better-Auth

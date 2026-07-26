@@ -1,4 +1,4 @@
-# Unnati
+# Sadhan
 
 > Career acceleration platform — resumes, job aggregation, AI career ops.
 
