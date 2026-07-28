@@ -1,4 +1,4 @@
-const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL || 'http://kubera.140.245.227.176.nip.io/auth/v2';
+const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL || 'http://acharylab.140.245.227.176.nip.io/auth/v2';
 
 interface BaResult {
   ok: boolean;

@@ -1,4 +1,4 @@
-const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL || 'http://kubera.140.245.227.176.nip.io/auth/v2';
+const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL || 'http://acharylab.140.245.227.176.nip.io/auth/v2';
 
 export async function getAuthUser(request: Request): Promise<{ id: string; email?: string } | null> {
   const authHeader = request.headers.get("authorization");
