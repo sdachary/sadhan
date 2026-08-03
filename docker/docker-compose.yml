@@ -5,7 +5,7 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile.nextjs
-    container_name: unnati-nextjs
+    container_name: sadhan-nextjs
     ports:
       - "3000:3000"
       - "9229:9229"
@@ -22,7 +22,7 @@ services:
     cpus: 1
     restart: unless-stopped
     networks:
-      - unnati-network
+      - sadhan-network
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3000"]
       interval: 30s
@@ -34,7 +34,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: unnati-worker
+    container_name: sadhan-worker
     volumes:
       - .:/app
     env_file:
@@ -43,12 +43,12 @@ services:
     cpus: 0.5
     restart: unless-stopped
     networks:
-      - unnati-network
+      - sadhan-network
     depends_on:
       - nextjs
 
 networks:
-  unnati-network:
+  sadhan-network:
     driver: bridge
 
 # This docker-compose is for EPHEMERAL use only

@@ -22,9 +22,9 @@ DOCKER_DIR="$PROJECT_DIR/docker"
 COMPOSE_FILE="$DOCKER_DIR/docker-compose.yml"
 
 # Container names
-NEXTJS_CONTAINER="unnati-nextjs"
-WORKER_CONTAINER="unnati-worker"
-DB_CONTAINER="unnati-db"
+NEXTJS_CONTAINER="sadhan-nextjs"
+WORKER_CONTAINER="sadhan-worker"
+DB_CONTAINER="sadhan-db"
 
 # Default values
 MIN_RAM_MB=4096
@@ -302,7 +302,7 @@ echo ""
 # ============================================================
 echo -e "${BLUE}▸ Step 4: Creating Docker Network...${NC}"
 
-NETWORK_NAME="unnati-network"
+NETWORK_NAME="sadhan-network"
 
 if docker network ls | grep -q "$NETWORK_NAME"; then
     echo "  Network '$NETWORK_NAME' already exists"
@@ -321,7 +321,7 @@ echo ""
 
 # Build Next.js image
 echo "  Building Next.js application..."
-docker build -t unnati-nextjs:latest "$PROJECT_DIR" 2>&1 | tail -5 || {
+docker build -t sadhan-nextjs:latest "$PROJECT_DIR" 2>&1 | tail -5 || {
     echo -e "  ${YELLOW}  Using pre-built Next.js (npm install may be needed)${NC}"
 }
 
@@ -365,7 +365,7 @@ docker run -d \
     --env-file "$ENV_FILE" \
     --memory="${EST_RAM_MB}m" \
     --cpus="$EST_CPU" \
-    unnati-nextjs:latest \
+    sadhan-nextjs:latest \
     npm run dev 2>&1 | tail -3 || {
 
     # Fallback: run without pre-built image
@@ -426,7 +426,7 @@ echo -e "  ${GREEN}✓${NC} Worker container running"
 echo ""
 
 echo "  Container Status:"
-docker ps --filter "name=unnati-" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" 2>/dev/null || echo "  (Docker may need a moment to update)"
+docker ps --filter "name=sadhan-" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" 2>/dev/null || echo "  (Docker may need a moment to update)"
 echo ""
 
 echo "  To view logs:"
