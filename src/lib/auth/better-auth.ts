@@ -1,4 +1,5 @@
 const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL || 'http://acharylab.140.245.227.176.nip.io/auth/v2';
+const APP_NAME = process.env.APP_NAME || 'sadhan';
 
 interface BaResult {
   ok: boolean;
@@ -20,12 +21,16 @@ export async function baFetch(path: string, opts: { method?: string; headers?: R
   return { ok: res.ok, status: res.status, data };
 }
 
+export function isAllowedApp(user: { app?: string } | undefined | null): boolean {
+  return !user || !user.app || user.app === APP_NAME;
+}
+
 export function signIn(email: string, password: string) {
   return baFetch('/sign-in/email', { body: { email, password } });
 }
 
 export function signUp(email: string, password: string, name?: string) {
-  return baFetch('/sign-up/email', { body: { email, password, name } });
+  return baFetch('/sign-up/email', { body: { email, password, name, app: APP_NAME } });
 }
 
 export function signOut(token: string) {

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { signOut, getSession } from '@/lib/auth/better-auth';
+import { signOut, getSession, isAllowedApp } from '@/lib/auth/better-auth';
 export const runtime = "edge";
 
 export async function POST(request: Request) {
@@ -14,6 +14,9 @@ export async function POST(request: Request) {
 
       const baRes = await getSession(t);
       if (!baRes.ok) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+      if (!isAllowedApp(baRes.data?.user)) {
+        return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+      }
 
       return NextResponse.json({
         user: { id: baRes.data?.user?.id, email: baRes.data?.user?.email, name: baRes.data?.user?.name }

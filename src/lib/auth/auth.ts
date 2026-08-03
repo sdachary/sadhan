@@ -1,4 +1,5 @@
 const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL || 'http://acharylab.140.245.227.176.nip.io/auth/v2';
+const APP_NAME = process.env.APP_NAME || 'sadhan';
 
 export async function getAuthUser(request: Request): Promise<{ id: string; email?: string } | null> {
   const authHeader = request.headers.get("authorization");
@@ -19,6 +20,7 @@ export async function getAuthUser(request: Request): Promise<{ id: string; email
       if (!res.ok) return null;
       const data = await res.json();
       if (!data.valid) return null;
+      if (data.user?.app && data.user.app !== APP_NAME) return null;
       return { id: data.user.id, email: data.user.email };
     } catch {
       return null;

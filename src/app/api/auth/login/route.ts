@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { signIn } from '@/lib/auth/better-auth';
+import { signIn, isAllowedApp } from '@/lib/auth/better-auth';
 export const runtime = "edge";
 
 export async function POST(request: Request) {
@@ -18,6 +18,12 @@ export async function POST(request: Request) {
     }
 
     const user = baRes.data?.user;
+    if (!isAllowedApp(user)) {
+      return NextResponse.json(
+        { error: "UNAUTHORIZED", message: "Access denied: this account is not registered with sadhan." },
+        { status: 401 }
+      );
+    }
     const token = baRes.data?.session?.token;
     if (!user || !token) {
       return NextResponse.json({ error: "Authentication failed" }, { status: 500 });
