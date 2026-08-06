@@ -8,7 +8,7 @@ export async function getAuthUser(request: Request): Promise<{ id: string; email
     token = authHeader.substring(7);
   } else {
     const cookieHeader = request.headers.get("cookie");
-    const match = cookieHeader?.match(/unnati_token=([^;]+)/);
+    const match = cookieHeader?.match(/sadhan_token=([^;]+)/);
     if (match) token = match[1];
   }
 

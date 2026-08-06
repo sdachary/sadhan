@@ -6,8 +6,8 @@ import Link from "next/link";
 import { Terminal, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 
-const TOKEN_KEY = 'unnati_token';
-const USER_KEY = 'unnati_user';
+const TOKEN_KEY = 'sadhan_token';
+const USER_KEY = 'sadhan_user';
 
 export default function Register() {
   const router = useRouter();
@@ -63,7 +63,7 @@ export default function Register() {
       localStorage.setItem(TOKEN_KEY, data.token);
       localStorage.setItem(USER_KEY, JSON.stringify({ id: data.user.id, email: data.user.email, name: data.user.name }));
 
-      document.cookie = `unnati_token=${data.token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
+      document.cookie = `sadhan_token=${data.token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
 
       router.push("/dashboard");
     } catch (err: any) {

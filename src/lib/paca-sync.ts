@@ -63,7 +63,7 @@ export async function syncApplication(app: ApplicationData): Promise<void> {
         statusId: pacaStatus,
         title,
         description,
-        tags: ["unnati", app.status.toLowerCase()],
+        tags: ["sadhan", app.status.toLowerCase()],
       }),
     });
   }

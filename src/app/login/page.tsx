@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 
-const TOKEN_KEY = 'unnati_token';
-const USER_KEY = 'unnati_user';
+const TOKEN_KEY = 'sadhan_token';
+const USER_KEY = 'sadhan_user';
 
 function useUrlParams() {
   if (typeof window === 'undefined') return { email: '' };
@@ -56,7 +56,7 @@ export default function LoginPage() {
 
       localStorage.setItem(TOKEN_KEY, data.token);
       localStorage.setItem(USER_KEY, JSON.stringify({ id: data.user.id, email: data.user.email, name: data.user.name }));
-      document.cookie = `unnati_token=${data.token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
+      document.cookie = `sadhan_token=${data.token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
 
       const params = new URLSearchParams(window.location.search);
       const redirect = params.get('redirect') || '/dashboard';

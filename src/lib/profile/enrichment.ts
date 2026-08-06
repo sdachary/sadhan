@@ -38,7 +38,7 @@ const GITHUB_API = 'https://api.github.com';
 async function githubFetch(path: string, token?: string): Promise<any> {
   const headers: Record<string, string> = {
     'Accept': 'application/vnd.github.v3+json',
-    'User-Agent': 'unnati-career-platform',
+    'User-Agent': 'sadhan-career-platform',
   };
   if (token) headers['Authorization'] = `Bearer ${token}`;
 

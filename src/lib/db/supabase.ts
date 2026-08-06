@@ -16,7 +16,7 @@ export const supabase = typeof window !== 'undefined' ? null : getSupabase();
 
 export function getAuthHeader(): HeadersInit {
   if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('unnati_token');
+    const token = localStorage.getItem('sadhan_token');
     if (token) return { Authorization: `Bearer ${token}` };
   }
   return {};

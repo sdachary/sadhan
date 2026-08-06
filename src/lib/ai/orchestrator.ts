@@ -261,7 +261,7 @@ export async function runOpenRouter(
         headers: {
           'Authorization': `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
-          'HTTP-Referer': 'https://unnati.app',
+          'HTTP-Referer': 'https://sadhan.pages.dev',
           'X-Title': 'UNNATI',
         },
         body: JSON.stringify({

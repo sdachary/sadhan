@@ -25,8 +25,8 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const TOKEN_KEY = 'unnati_token';
-const USER_KEY = 'unnati_user';
+const TOKEN_KEY = 'sadhan_token';
+const USER_KEY = 'sadhan_user';
 
 function getStoredToken(): string | null {
   if (typeof window === 'undefined') return null;
@@ -64,9 +64,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const updateCookie = (token: string | null) => {
     if (token) {
-      document.cookie = `unnati_token=${token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
+      document.cookie = `sadhan_token=${token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
     } else {
-      document.cookie = 'unnati_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax; Secure';
+      document.cookie = 'sadhan_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax; Secure';
     }
   };
 

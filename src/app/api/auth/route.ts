@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     if (action === "signOut") {
       if (token) await signOut(token).catch(() => {});
       const response = NextResponse.json({ success: true });
-      response.cookies.set('unnati_token', '', { path: '/', expires: new Date(0) });
+      response.cookies.set('sadhan_token', '', { path: '/', expires: new Date(0) });
       return response;
     }
 

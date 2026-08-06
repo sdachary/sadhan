@@ -24,7 +24,7 @@ export async function POST(request: Request) {
         { status: 401 }
       );
     }
-    const token = baRes.data?.session?.token;
+    const token = baRes.data?.token;
     if (!user || !token) {
       return NextResponse.json({ error: "Authentication failed" }, { status: 500 });
     }
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
       user: { id: user.id, email: user.email, name: user.name },
     });
 
-    response.cookies.set('unnati_token', token, {
+    response.cookies.set('sadhan_token', token, {
       path: '/',
       maxAge: 7 * 86400,
       sameSite: 'lax',
