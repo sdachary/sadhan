@@ -1,3 +1,6 @@
+// Copyright 2026 S Deepak Achary
+// Licensed under the Apache License, Version 2.0
+
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
