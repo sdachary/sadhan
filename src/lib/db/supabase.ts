@@ -8,7 +8,7 @@ export function getSupabase() {
     return null;
   }
   return createClient(supabaseUrl, supabaseKey, {
-    db: { schema: 'unnati' }
+    db: { schema: 'sadhan' }
   });
 }
 

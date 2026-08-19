@@ -2,10 +2,10 @@ export default function GuidePage() {
   return (
     <div className="max-w-7xl mx-auto px-6 py-20">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold text-foreground tracking-tight mb-6">Unnati — User Guide</h1>
+        <h1 className="text-3xl font-bold text-foreground tracking-tight mb-6">Sadhan — User Guide</h1>
 
         <p className="text-lg text-muted-foreground leading-relaxed mb-10">
-          Unnati is an AI-powered job search assistant that automates the tedious parts of job hunting while keeping you in control. It searches multiple job portals based on your preferences, tailors your resume and cover letter for each application, and presents everything for your approval before applying.
+          Sadhan is an AI-powered job search assistant that automates the tedious parts of job hunting while keeping you in control. It searches multiple job portals based on your preferences, tailors your resume and cover letter for each application, and presents everything for your approval before applying.
         </p>
 
         <hr className="border-border mb-10" />
@@ -16,7 +16,7 @@ export default function GuidePage() {
 
             <h3 className="text-lg font-semibold text-foreground tracking-tight mb-2">Accessing the Platform</h3>
             <ol className="list-decimal pl-5 space-y-2 text-muted-foreground leading-relaxed mb-6">
-              <li>Open your web browser and go to the Unnati URL provided by your administrator.</li>
+              <li>Open your web browser and go to the Sadhan URL provided by your administrator.</li>
               <li>Click <strong className="text-foreground">Register</strong> and create an account with your email and password.</li>
               <li>After registration, log in to access your dashboard.</li>
               <li>Complete your profile with your skills, experience, and job preferences.</li>
@@ -34,7 +34,7 @@ export default function GuidePage() {
           <section>
             <h2 className="text-xl font-bold text-foreground tracking-tight mb-4">Key Features</h2>
             <ul className="list-disc pl-5 space-y-3 text-muted-foreground leading-relaxed">
-              <li><strong className="text-foreground">Auto Job Search</strong> — Unnati automatically searches multiple job portals (LinkedIn, Indeed, Naukri, Glassdoor, Foundit) based on your saved preferences. No more manual scrolling through listings.</li>
+              <li><strong className="text-foreground">Auto Job Search</strong> — Sadhan automatically searches multiple job portals (LinkedIn, Indeed, Naukri, Glassdoor, Foundit) based on your saved preferences. No more manual scrolling through listings.</li>
               <li><strong className="text-foreground">Smart Resume Tailoring</strong> — AI analyzes each job description and tailors your resume to highlight the most relevant experience and skills for that specific role.</li>
               <li><strong className="text-foreground">AI Cover Letters</strong> — Generate personalized cover letters for each application, customized to the company and role.</li>
               <li><strong className="text-foreground">Approval Workflow</strong> — You review every application before it goes out. Nothing is submitted without your explicit approval.</li>
@@ -61,7 +61,7 @@ export default function GuidePage() {
                   <li>Keywords to include or exclude</li>
                 </ul>
               </li>
-              <li>Save your preferences. Unnati will use these to filter job listings from all portals.</li>
+              <li>Save your preferences. Sadhan will use these to filter job listings from all portals.</li>
             </ol>
 
             <h3 className="text-lg font-semibold text-foreground tracking-tight mb-2">2. Upload &amp; Configure Your Resume</h3>
@@ -70,7 +70,7 @@ export default function GuidePage() {
               <li>Click <strong className="text-foreground">Upload Resume</strong> and select your current resume file (PDF or DOCX).</li>
               <li>After upload, review the parsed information — your skills, work history, education, and certifications.</li>
               <li>Edit any fields that need correction.</li>
-              <li>Toggle <strong className="text-foreground">Auto-Tailor</strong> to allow Unnati to customize your resume per application. You can review changes before they are saved.</li>
+              <li>Toggle <strong className="text-foreground">Auto-Tailor</strong> to allow Sadhan to customize your resume per application. You can review changes before they are saved.</li>
             </ol>
 
             <h3 className="text-lg font-semibold text-foreground tracking-tight mb-2">3. Review &amp; Approve Applications</h3>
@@ -78,7 +78,7 @@ export default function GuidePage() {
               <li>Go to <strong className="text-foreground">Jobs</strong> to see jobs found by the automated scan.</li>
               <li>Each listing shows the match score, key requirements, and the tailored resume/cover letter preview.</li>
               <li>Click on a job to see the full details and the AI-generated application materials.</li>
-              <li>Click <strong className="text-foreground">Approve</strong> to authorize Unnati to submit the application on your behalf.</li>
+              <li>Click <strong className="text-foreground">Approve</strong> to authorize Sadhan to submit the application on your behalf.</li>
               <li>Click <strong className="text-foreground">Reject</strong> or <strong className="text-foreground">Skip</strong> to pass on that opportunity.</li>
               <li>Approved applications move to the <strong className="text-foreground">Applications</strong> page for tracking.</li>
             </ol>

@@ -2,13 +2,13 @@ export default function SecurityPage() {
   return (
     <div className="max-w-7xl mx-auto px-6 py-20">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold text-foreground tracking-tight mb-2">Security Policy — Unnati</h1>
+        <h1 className="text-3xl font-bold text-foreground tracking-tight mb-2">Security Policy — Sadhan</h1>
         <p className="text-sm text-muted-foreground mb-12">Last updated: June 3, 2026</p>
 
         <div className="space-y-10">
           <section>
             <h2 className="text-xl font-bold text-foreground tracking-tight mb-4">Supported Versions</h2>
-            <p className="text-muted-foreground leading-relaxed">Only the latest deployed version of Unnati receives security updates.</p>
+            <p className="text-muted-foreground leading-relaxed">Only the latest deployed version of Sadhan receives security updates.</p>
           </section>
 
           <section>

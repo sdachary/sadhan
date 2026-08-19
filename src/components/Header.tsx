@@ -55,7 +55,7 @@ export const Header = () => {
             <div className="w-9 h-9 rounded-xl bg-accent flex items-center justify-center text-white font-bold shadow-sm group-hover:scale-105 transition-transform">
               U
             </div>
-            <span className="text-xl font-bold tracking-tight text-foreground">Unnati</span>
+            <span className="text-xl font-bold tracking-tight text-foreground">Sadhan</span>
           </Link>
           
           <nav className="hidden md:flex items-center gap-2">

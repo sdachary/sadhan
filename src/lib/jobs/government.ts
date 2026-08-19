@@ -59,7 +59,7 @@ async function fetchNCS(): Promise<GovernmentJob[]> {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'User-Agent': 'Unnati/1.0 (job aggregator)',
+        'User-Agent': 'Sadhan/1.0 (job aggregator)',
       },
       body: JSON.stringify({
         SectorId: '0',
@@ -82,7 +82,7 @@ async function fetchNCS(): Promise<GovernmentJob[]> {
 async function fetchRSS(sourceUrl: string, org: string): Promise<GovernmentJob[]> {
   try {
     const res = await fetch(sourceUrl, {
-      headers: { 'User-Agent': 'Unnati/1.0 (job aggregator)' },
+      headers: { 'User-Agent': 'Sadhan/1.0 (job aggregator)' },
     });
     if (!res.ok) throw new Error(`RSS HTTP ${res.status}`);
     const text = await res.text();

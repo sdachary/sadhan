@@ -42,7 +42,7 @@ export async function POST(request: Request) {
       headers: {
         "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
         "HTTP-Referer": "https://sadhan.pages.dev", // Optional
-        "X-Title": "Unnati Job Hunter", // Optional
+        "X-Title": "Sadhan Job Hunter", // Optional
         "Content-Type": "application/json"
       },
       body: JSON.stringify({

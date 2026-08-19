@@ -2,7 +2,7 @@ export default function PrivacyPage() {
   return (
     <div className="max-w-7xl mx-auto px-6 py-20">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold text-foreground tracking-tight mb-2">Privacy Policy — Unnati</h1>
+        <h1 className="text-3xl font-bold text-foreground tracking-tight mb-2">Privacy Policy — Sadhan</h1>
         <p className="text-sm text-muted-foreground mb-12">Last updated: June 3, 2026</p>
 
         <div className="space-y-10">
@@ -140,7 +140,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-xl font-bold text-foreground tracking-tight mb-3">10. Contact</h2>
             <p className="text-muted-foreground leading-relaxed">
-              Unnati<br />
+              Sadhan<br />
               <a href="mailto:sdachary@gmail.com" className="text-accent hover:underline">sdachary@gmail.com</a>
             </p>
           </section>

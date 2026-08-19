@@ -40,7 +40,7 @@ export default function Home() {
               Your Career, <span className="text-accent">Refined.</span>
             </h1>
             <p className="text-muted-foreground text-xl leading-relaxed max-w-[65ch]">
-              Unnati is your intelligent partner in navigating the modern professional landscape.
+              Sadhan is your intelligent partner in navigating the modern professional landscape.
               Accelerate your growth with AI-powered search and effortless application tracking.
             </p>
           </div>
@@ -50,7 +50,7 @@ export default function Home() {
           <div className="bg-white rounded-xl p-12 text-center border border-border">
             <h2 className="text-3xl font-bold text-foreground mb-4">Start Your Journey</h2>
             <p className="text-muted-foreground text-lg mb-10 max-w-lg mx-auto">
-              Join thousands of professionals using Unnati to find their next big opportunity.
+              Join thousands of professionals using Sadhan to find their next big opportunity.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
@@ -87,7 +87,7 @@ export default function Home() {
             </div>
             <h3 className="text-xl font-bold mb-3">Smart Applications</h3>
             <p className="text-white/80 leading-relaxed">
-              Tailor your pitch. Unnati optimizes your resume for every single application.
+              Tailor your pitch. Sadhan optimizes your resume for every single application.
             </p>
           </div>
           <div className="bg-white rounded-xl p-8 border border-border">
@@ -151,7 +151,7 @@ export default function Home() {
               <h2 className="text-2xl font-bold">Find your next role</h2>
             </div>
             <p className="text-white/80 mb-8 max-w-xl text-lg leading-relaxed">
-              Ready for a change? Let Unnati discover positions that match your expertise and ambition.
+              Ready for a change? Let Sadhan discover positions that match your expertise and ambition.
             </p>
             <Link
               href="/jobs"

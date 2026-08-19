@@ -2,13 +2,13 @@ export default function TermsPage() {
   return (
     <div className="max-w-7xl mx-auto px-6 py-20">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold text-foreground tracking-tight mb-2">Terms of Service — Unnati</h1>
+        <h1 className="text-3xl font-bold text-foreground tracking-tight mb-2">Terms of Service — Sadhan</h1>
         <p className="text-sm text-muted-foreground mb-12">Last updated: June 3, 2026</p>
 
         <div className="space-y-10">
           <section>
             <h2 className="text-xl font-bold text-foreground tracking-tight mb-3">1. Acceptance of Terms</h2>
-            <p className="text-muted-foreground leading-relaxed">By accessing or using Unnati (&quot;the Service&quot;), you agree to be bound by these Terms. If you do not agree, do not use the Service.</p>
+            <p className="text-muted-foreground leading-relaxed">By accessing or using Sadhan (&quot;the Service&quot;), you agree to be bound by these Terms. If you do not agree, do not use the Service.</p>
           </section>
 
           <section>
@@ -51,7 +51,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-bold text-foreground tracking-tight mb-3">7. Intellectual Property</h2>
             <ul className="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
-              <li>The Service and its content are owned by Unnati and its licensors</li>
+              <li>The Service and its content are owned by Sadhan and its licensors</li>
               <li>You retain ownership of any data you submit</li>
               <li>We claim no intellectual property rights over your data</li>
             </ul>
@@ -59,7 +59,7 @@ export default function TermsPage() {
 
           <section>
             <h2 className="text-xl font-bold text-foreground tracking-tight mb-3">8. Limitation of Liability</h2>
-            <p className="text-muted-foreground leading-relaxed">The Service is provided &quot;as is&quot; without warranty of any kind. Unnati shall not be liable for any indirect, incidental, or consequential damages arising from your use of the Service.</p>
+            <p className="text-muted-foreground leading-relaxed">The Service is provided &quot;as is&quot; without warranty of any kind. Sadhan shall not be liable for any indirect, incidental, or consequential damages arising from your use of the Service.</p>
           </section>
 
           <section>

@@ -21,7 +21,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Unnati | Modern Career Platform",
+  title: "Sadhan | Modern Career Platform",
   description: "Accelerate your career with AI-powered job search and application tracking.",
 };
 
@@ -54,7 +54,7 @@ export default function RootLayout({
                 U
               </div>
               <span className="text-sm font-semibold tracking-tight text-foreground">
-                Unnati Platform
+                Sadhan Platform
               </span>
             </div>
             
@@ -63,7 +63,7 @@ export default function RootLayout({
                 <div className="w-2 h-2 rounded-full bg-emerald-500" />
                 Service Online
               </span>
-              <span>© 2026 Unnati Career Accelerator</span>
+              <span>© 2026 Sadhan Career Accelerator</span>
             </div>
 
             <nav className="flex items-center gap-6 text-xs font-medium text-muted-foreground">
