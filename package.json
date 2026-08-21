@@ -5,13 +5,11 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "pages:build": "npx @cloudflare/next-on-pages",
     "start": "next start",
     "test": "vitest run",
     "lint": "eslint src/"
   },
   "dependencies": {
-    "@cloudflare/next-on-pages": "^1.13.16",
     "@supabase/supabase-js": "^2.103.0",
     "jose": "^6.2.4",
     "lucide-react": "^0.460.0",

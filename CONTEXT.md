@@ -8,10 +8,10 @@
 
 | Layer | Technology | Version |
 |-------|-----------|---------|
-| Runtime | Node.js (Edge Runtime on Cloudflare) | 22 |
+| Runtime | Node.js 22 (full, oradb VM) |
 | Framework | Next.js | 15.5.2 |
 | Database | Supabase (Self-hosted PG 16, India VM) | 2.103.0 |
-| Deploy | Cloudflare Pages (`@cloudflare/next-on-pages`) | — |
+| Deploy | oradb VM — Next.js standalone (systemd `sadhan.service` :4002), nginx `sadhan.<IP>.nip.io` | — |
 | Auth | Better-Auth (oradb:4000) | — |
 
 ---
@@ -27,7 +27,7 @@ Career acceleration platform. Users build resumes, explore career paths, get AI-
 | Decision | Choice | Rationale |
 |----------|--------|-----------|
 | AI strategy | Multi-provider with BYOK | Users provide own API keys; no central AI cost. OpenRouter primary, Groq/Workers AI fallbacks |
-| Runtime | Edge Runtime (Cloudflare) + Node.js dev | `@cloudflare/next-on-pages` for deploy; `next dev` for local work. No Node `fs`/`streams` in Edge routes |
+| Runtime | Node.js (full) — standalone build on oradb | Built on laptop (VM RAM too tight), rsync artifact to /opt/sadhan, systemd restart |
 | Auth | Better-Auth (oradb:4000) | Phase 54 migration from GoTrue to Better-Auth. JWKS verification via jose, localStorage session tokens |
 | Job aggregation | Multi-source free APIs | Adzuna, Remotive, RemoteOK, We Work Remotely, Jooble — no paid feeds |
 | DPDP consent | Feature-level opt-in per first use | `consent_records` table checked via `requireConsent()` before AI/processing features |

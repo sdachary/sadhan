@@ -6,11 +6,11 @@
 
 | Layer | Technology |
 |-------|-----------|
-| Runtime | Node.js (Cloudflare Edge) |
+| Runtime | Node.js (oradb VM) |
 | Framework | Next.js 16 |
 | Database | Supabase (self-hosted PG 16, India VM) |
 | Auth | Better-Auth (oradb:4000) |
-| Deploy | Cloudflare Pages (`@cloudflare/next-on-pages`) |
+| Deploy | oradb VM — Next.js standalone via systemd :4002 |
 
 ## Quick Start
 
