@@ -18,6 +18,7 @@ export default function Home() {
     const initProfile = async () => {
       try {
         const headers = await getAuthHeader();
+        if (!("Authorization" in headers)) return;
         const res = await fetch("/api/profile", { headers });
         const data = await res.json();
         if (data.profile && data.profile.user_id) {

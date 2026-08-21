@@ -38,7 +38,7 @@ export async function POST(request: Request) {
       path: '/',
       maxAge: 7 * 86400,
       sameSite: 'lax',
-      secure: process.env.ENVIRONMENT === 'production',
+      secure: request.headers.get('x-forwarded-proto') === 'https',
     });
 
     return response;

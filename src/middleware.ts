@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const PUBLIC_PATH = '/';
 const PUBLIC_AUTH_PAGES = ['/login', '/register', '/reset-password'];
+const PUBLIC_CONTENT_PAGES = ['/privacy', '/terms', '/security', '/guide'];
 const PUBLIC_API = ['/api/auth', '/api/health'];
 
 const RATE_LIMIT = 60;
@@ -52,11 +53,18 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (PUBLIC_AUTH_PAGES.includes(pathname)) {
+  if (PUBLIC_AUTH_PAGES.includes(pathname) || PUBLIC_CONTENT_PAGES.includes(pathname)) {
     return NextResponse.next();
   }
 
-  // ponytail: dev mode — no auth checks for single-user system
+  // ponytail: presence check only — real token validation happens in getAuthUser per API route
+  if (!request.cookies.get('sadhan_token')?.value) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/login';
+    url.search = `?next=${encodeURIComponent(pathname)}`;
+    return NextResponse.redirect(url);
+  }
+
   return NextResponse.next();
 }
 
