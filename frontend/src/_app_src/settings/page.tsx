@@ -1,0 +1,444 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useAuth } from "@/components/providers/AuthProvider";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { Eye, EyeOff, CheckCircle2, XCircle, Loader2, Save, FlaskConical, Shield, Trash2, AlertTriangle } from "lucide-react";
+import { CONSENT_FEATURES, fetchConsents, setConsent, getConsentStatus, type ConsentRecord } from '@/lib/dpdp/consent';
+
+const PROVIDERS = [
+  { id: 'groq', name: 'Groq', models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'mixtral-8x7b-32768', 'gemma2-9b-it'] },
+  { id: 'openrouter', name: 'OpenRouter', models: ['google/gemini-2.0-flash-lite:free', 'meta-llama/llama-3.3-70b-instruct', 'openai/gpt-4o-mini', 'anthropic/claude-3-haiku'] },
+  { id: 'gemini', name: 'Gemini', models: ['gemini-2.0-flash-lite', 'gemini-2.0-flash', 'gemini-1.5-pro'] },
+  { id: 'openai', name: 'OpenAI', models: ['gpt-4o-mini', 'gpt-4o', 'gpt-3.5-turbo'] },
+  { id: 'claude', name: 'Claude', models: ['claude-3-haiku-20240307', 'claude-3-5-sonnet-20241022'] },
+];
+
+export default function SettingsPage() {
+  const { user, loading: authLoading } = useAuth();
+  const [provider, setProvider] = useState('groq');
+  const [apiKey, setApiKey] = useState('');
+  const [model, setModel] = useState('llama-3.3-70b-versatile');
+  const [showKey, setShowKey] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [saveResult, setSaveResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [consents, setConsents] = useState<ConsentRecord[]>([]);
+  const [consentLoading, setConsentLoading] = useState(false);
+  const [consentSaving, setConsentSaving] = useState<string | null>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [deleteResult, setDeleteResult] = useState<{ success: boolean; message: string } | null>(null);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      setTimeout(() => setLoading(false));
+      return;
+    }
+    if (!user) return;
+
+    const fetchSettings = async () => {
+      try {
+        const res = await fetch('/api/settings/ai');
+        const json = await res.json();
+        if (json.success && json.settings) {
+          setProvider(json.settings.provider);
+          setApiKey(json.settings.apiKey);
+          setModel(json.settings.model);
+        }
+      } catch (err) {
+        console.error('Failed to fetch settings:', err);
+      }
+    };
+
+    const loadConsents = async () => {
+      setConsentLoading(true);
+      const data = await fetchConsents();
+      setConsents(data);
+      setConsentLoading(false);
+    };
+
+    fetchSettings();
+    loadConsents();
+  }, [user, authLoading]);
+
+  const handleTest = async () => {
+    if (!apiKey.trim()) return;
+    setTesting(true);
+    setTestResult(null);
+    try {
+      const res = await fetch('/api/settings/ai/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider, apiKey }),
+      });
+      const json = await res.json();
+      setTestResult({ success: json.success, message: json.message });
+    } catch (err) {
+      setTestResult({ success: false, message: 'Network error' });
+    } finally {
+      setTesting(false);
+    }
+  };
+
+  const handleSave = async () => {
+    if (!apiKey.trim()) return;
+    setSaving(true);
+    setSaveResult(null);
+    try {
+      const res = await fetch('/api/settings/ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider, apiKey: apiKey.trim(), model }),
+      });
+      const json = await res.json();
+      setSaveResult({ success: json.success, message: json.message });
+      if (json.success) {
+        setTimeout(() => setSaveResult(null), 3000);
+      }
+    } catch (err) {
+      setSaveResult({ success: false, message: 'Network error' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleConsentToggle = async (feature: string, granted: boolean) => {
+    setConsentSaving(feature);
+    const ok = await setConsent(feature as any, granted);
+    if (ok) {
+      const data = await fetchConsents();
+      setConsents(data);
+    }
+    setConsentSaving(null);
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deleteConfirmText !== 'DELETE') return;
+    setDeleting(true);
+    setDeleteResult(null);
+    try {
+      const res = await fetch('/api/account/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirmed: true }),
+      });
+      const json = await res.json();
+      setDeleteResult({ success: json.success, message: json.message || 'Account deleted' });
+      if (json.success) {
+        setTimeout(() => window.location.href = '/', 2000);
+      }
+    } catch (err) {
+      setDeleteResult({ success: false, message: 'Network error' });
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const currentProvider = PROVIDERS.find(p => p.id === provider);
+
+  const handleProviderChange = (newProvider: string) => {
+    setProvider(newProvider);
+    const p = PROVIDERS.find(x => x.id === newProvider);
+    if (p) setModel(p.models[0]);
+    setTestResult(null);
+  };
+
+  if (authLoading || loading) {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (!user) {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <p className="text-muted-foreground">Please sign in to access settings.</p>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  return (
+    <DashboardLayout>
+      <div className="max-w-2xl mx-auto space-y-8">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">AI Settings</h1>
+          <p className="text-muted-foreground mt-1">
+            Configure your own AI provider. Your API key is encrypted at rest and used directly from your browser.
+          </p>
+        </div>
+
+        <div className="space-y-6">
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-2">Provider</label>
+            <div className="grid grid-cols-5 gap-2">
+              {PROVIDERS.map(p => (
+                <button
+                  key={p.id}
+                  onClick={() => handleProviderChange(p.id)}
+                  className={`px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                    provider === p.id
+                      ? 'bg-indigo-600 text-white shadow-md'
+                      : 'bg-muted text-muted-foreground hover:bg-muted-foreground/10 border border-border'
+                  }`}
+                >
+                  {p.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-2">API Key</label>
+            <div className="relative">
+              <input
+                type={showKey ? "text" : "password"}
+                value={apiKey}
+                onChange={e => { setApiKey(e.target.value); setTestResult(null); }}
+                placeholder="sk-..."
+                className="w-full px-4 py-2.5 pr-10 rounded-xl bg-muted border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+              />
+              <button
+                onClick={() => setShowKey(!showKey)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              >
+                {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-2">Model</label>
+            <select
+              value={model}
+              onChange={e => setModel(e.target.value)}
+              className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+            >
+              {currentProvider?.models.map(m => (
+                <option key={m} value={m}>{m}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              onClick={handleTest}
+              disabled={!apiKey.trim() || testing}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-muted border border-border text-foreground font-medium hover:bg-muted-foreground/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {testing ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <FlaskConical className="w-4 h-4" />
+              )}
+              Test Connection
+            </button>
+
+            <button
+              onClick={handleSave}
+              disabled={!apiKey.trim() || saving}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-medium hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {saving ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Save className="w-4 h-4" />
+              )}
+              {saving ? 'Saving...' : 'Save Settings'}
+            </button>
+          </div>
+
+          {testResult && (
+            <div className={`flex items-center gap-2 px-4 py-3 rounded-xl text-sm ${
+              testResult.success
+                ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20'
+                : 'bg-red-500/10 text-red-600 border border-red-500/20'
+            }`}>
+              {testResult.success
+                ? <CheckCircle2 className="w-4 h-4 shrink-0" />
+                : <XCircle className="w-4 h-4 shrink-0" />
+              }
+              {testResult.message}
+            </div>
+          )}
+
+          {saveResult && (
+            <div className={`flex items-center gap-2 px-4 py-3 rounded-xl text-sm ${
+              saveResult.success
+                ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20'
+                : 'bg-red-500/10 text-red-600 border border-red-500/20'
+            }`}>
+              {saveResult.success
+                ? <CheckCircle2 className="w-4 h-4 shrink-0" />
+                : <XCircle className="w-4 h-4 shrink-0" />
+              }
+              {saveResult.message}
+            </div>
+          )}
+
+          <div className="bg-amber-500/5 border border-amber-500/20 rounded-xl p-4">
+            <p className="text-sm text-amber-600 font-medium mb-1">How keys are used</p>
+            <p className="text-sm text-muted-foreground">
+              Your API key is encrypted at rest using AES-256-GCM and stored in our database. When you use AI features,
+              the key is fetched from the server and used to call the provider API directly from your browser. We never
+              log or share your API key.
+            </p>
+          </div>
+        </div>
+
+        {/* Privacy & Consent Section */}
+        <div>
+          <div className="flex items-center gap-2 mb-4">
+            <Shield className="w-5 h-5 text-indigo-500" />
+            <h2 className="text-xl font-semibold text-foreground">Privacy & Consent</h2>
+          </div>
+          <p className="text-sm text-muted-foreground mb-6">
+            Manage your data privacy preferences. You can grant or withdraw consent for each feature at any time.
+            Withdrawal does not affect the lawfulness of processing based on consent before its withdrawal.
+          </p>
+
+          {consentLoading ? (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Loading preferences...
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {CONSENT_FEATURES.map(feature => {
+                const status = getConsentStatus(consents, feature.id);
+                const saving = consentSaving === feature.id;
+
+                return (
+                  <div
+                    key={feature.id}
+                    className="flex items-start justify-between p-4 rounded-xl bg-muted/50 border border-border"
+                  >
+                    <div className="flex-1 mr-4">
+                      <p className="text-sm font-medium text-foreground">{feature.label}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{feature.description}</p>
+                    </div>
+                    <button
+                      onClick={() => handleConsentToggle(feature.id, status !== true)}
+                      disabled={saving}
+                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/50 ${
+                        saving ? 'opacity-50' : ''
+                      } ${
+                        status === true
+                          ? 'bg-indigo-600'
+                          : 'bg-gray-300 dark:bg-gray-600'
+                      }`}
+                    >
+                      <span
+                        className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow transform ring-0 transition-transform ${
+                          status === true ? 'translate-x-5' : 'translate-x-0'
+                        } ${saving ? 'animate-pulse' : ''}`}
+                      />
+                    </button>
+                  </div>
+                );
+              })}
+              <p className="text-xs text-muted-foreground mt-2">
+                Read our{' '}
+                <a href="/privacy" className="text-indigo-500 hover:underline" target="_blank">
+                  Privacy Policy
+                </a>{' '}
+                for details. Contact our DPO at{' '}
+                <a href="mailto:dpo@kubera.app" className="text-indigo-500 hover:underline">dpo@kubera.app</a>.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Account Deletion Section */}
+        <div className="pt-4 border-t border-border">
+          <div className="flex items-center gap-2 mb-4">
+            <Trash2 className="w-5 h-5 text-red-500" />
+            <h2 className="text-xl font-semibold text-foreground">Delete Account</h2>
+          </div>
+          <p className="text-sm text-muted-foreground mb-4">
+            Permanently delete your account and all associated data. This action cannot be undone.
+            Data will be purged within 48 hours per DPDP Act 2023 requirements.
+          </p>
+
+          {!showDeleteConfirm ? (
+            <button
+              onClick={() => setShowDeleteConfirm(true)}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-red-500/10 text-red-600 border border-red-500/20 font-medium hover:bg-red-500/20 transition-colors"
+            >
+              <Trash2 className="w-4 h-4" />
+              Delete My Account
+            </button>
+          ) : (
+            <div className="p-4 rounded-xl bg-red-500/5 border border-red-500/20">
+              <div className="flex items-start gap-3 mb-3">
+                <AlertTriangle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-sm font-medium text-red-600">Are you absolutely sure?</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    This will permanently delete your profile, applications, documents, and all associated data.
+                    Type <strong>DELETE</strong> to confirm.
+                  </p>
+                </div>
+              </div>
+              <input
+                type="text"
+                value={deleteConfirmText}
+                onChange={e => setDeleteConfirmText(e.target.value)}
+                placeholder='Type "DELETE" to confirm'
+                className="w-full px-4 py-2 rounded-xl bg-muted border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-red-500/50 mb-3"
+              />
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={handleDeleteAccount}
+                  disabled={deleteConfirmText !== 'DELETE' || deleting}
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-red-600 text-white font-medium hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                >
+                  {deleting ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="w-4 h-4" />
+                  )}
+                  {deleting ? 'Deleting...' : 'Permanently Delete'}
+                </button>
+                <button
+                  onClick={() => { setShowDeleteConfirm(false); setDeleteConfirmText(''); }}
+                  className="px-4 py-2 rounded-xl bg-muted text-foreground font-medium hover:bg-muted-foreground/10 transition-colors text-sm"
+                >
+                  Cancel
+                </button>
+              </div>
+
+              {deleteResult && (
+                <div className={`flex items-center gap-2 mt-3 px-4 py-3 rounded-xl text-sm ${
+                  deleteResult.success
+                    ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20'
+                    : 'bg-red-500/10 text-red-600 border border-red-500/20'
+                }`}>
+                  {deleteResult.success
+                    ? <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    : <XCircle className="w-4 h-4 shrink-0" />
+                  }
+                  {deleteResult.message}
+                </div>
+              )}
+            </div>
+          )}
+
+          <p className="text-xs text-muted-foreground mt-3">
+            For grievances, contact our DPO at{' '}
+            <a href="mailto:dpo@kubera.app" className="text-indigo-500 hover:underline">dpo@kubera.app</a>.
+          </p>
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+}
