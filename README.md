@@ -10,7 +10,7 @@
 | Framework | Next.js 16 |
 | Database | Supabase (self-hosted PG 16, India VM) |
 | Auth | Better-Auth (oradb:4000) |
-| Deploy | oradb VM — Next.js standalone via systemd :4002 |
+| Deploy | SPA on sadhan.pages.dev (CF Pages); API on oradb :4002 |
 
 ## Quick Start
 

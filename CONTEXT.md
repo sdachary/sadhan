@@ -11,7 +11,8 @@
 | Runtime | Node.js 22 (full, oradb VM) |
 | Framework | Next.js | 15.5.2 |
 | Database | Supabase (Self-hosted PG 16, India VM) | 2.103.0 |
-| Deploy | oradb VM — Next.js standalone (systemd `sadhan.service` :4002), nginx `sadhan.<IP>.nip.io` | — |
+| Frontend | Vite+React SPA on CF Pages (`sadhan.pages.dev`) + Functions proxy | react-router-dom 7 |
+| Backend/API | Next.js route handlers on oradb VM (systemd `sadhan.service` :4002), nginx nip.io | Next 15.5.2 |
 | Auth | Better-Auth (oradb:4000) | — |
 
 ---
