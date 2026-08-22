@@ -1,8 +1,7 @@
-"use client";
 
 import { useState } from "react";
 import { Github, Loader2, CheckCircle2, XCircle, MapPin, Building2, Star, GitFork, Activity } from "lucide-react";
-import type { GitHubProfile } from '@/lib/profile/enrichment';
+import type { GitHubProfile } from "@/lib/types/shared";
 
 interface Props {
   onEnriched: (skills: string[], roles: string[]) => void;
@@ -79,7 +78,7 @@ export function GitHubEnrich({ onEnriched }: Props) {
       {profile && (
         <div className="bg-muted rounded-xl p-4 border border-border space-y-4">
           <div className="flex items-center gap-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            
             <img
               src={profile.avatarUrl}
               alt={profile.name}

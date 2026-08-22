@@ -1,7 +1,6 @@
-"use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { Link } from "react-router-dom";
 import { Briefcase, MapPin, ArrowRight, Loader2, TrendingUp } from "lucide-react";
 
 interface Job {

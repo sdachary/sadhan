@@ -1,4 +1,3 @@
-"use client";
 
 import { useState } from "react";
 import { MapPin, DollarSign, Eye, Bookmark, Send, Building2, Calendar, Target, Globe } from "lucide-react";

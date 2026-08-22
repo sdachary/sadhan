@@ -1,4 +1,3 @@
-"use client";
 
 import { useState } from "react";
 import { X, MapPin, Building2 } from "lucide-react";

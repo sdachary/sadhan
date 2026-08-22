@@ -1,8 +1,7 @@
-"use client";
 
 import { useState } from "react";
 import { BookOpen, Clock, Sparkles, ChevronDown, ChevronUp, ExternalLink, AlertTriangle } from "lucide-react";
-import type { LearningPlan, GapAnalysis, WeeklyPlan } from "@/lib/career-ops/learning-plan";
+import type { LearningPlan, GapAnalysis, WeeklyPlan } from "@/lib/types/shared";
 
 interface Props {
   plan: LearningPlan;

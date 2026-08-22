@@ -1,4 +1,3 @@
-"use client";
 
 import { useState, useMemo } from "react";
 import { X, SlidersHorizontal, Target, CheckCircle, Search, Filter } from "lucide-react";

@@ -1,4 +1,3 @@
-'use client';
 
 import { ApplicationRow, ApplicationStatus } from '@/lib/types/types';
 

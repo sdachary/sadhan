@@ -1,11 +1,10 @@
-'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useNavigate } from "react-router-dom";
 import { getAuthHeader } from '@/lib/db/supabase';
 
 export function QuickActions() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const [isHuntActive, setIsHuntActive] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isToggling, setIsToggling] = useState(false);
@@ -53,16 +52,16 @@ export function QuickActions() {
 
   const handleScanNow = useCallback(async () => {
     setIsScanning(true);
-    router.push('/jobs');
-  }, [router]);
+    navigate('/jobs');
+  }, [navigate]);
 
   const handleRefreshJobs = useCallback(() => {
-    router.refresh();
-  }, [router]);
+    window.location.reload();
+  }, [navigate]);
 
   const handleAddJob = useCallback(() => {
-    router.push('/applications/new');
-  }, [router]);
+    navigate('/applications/new');
+  }, [navigate]);
 
   return (
     <div className="bg-muted rounded-2xl p-6 border border-border">

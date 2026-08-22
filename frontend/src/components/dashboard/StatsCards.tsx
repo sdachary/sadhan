@@ -1,4 +1,3 @@
-'use client';
 
 import { useEffect, useState } from 'react';
 import { ApplicationRow, ApplicationStatus } from '@/lib/types/types';

@@ -1,8 +1,7 @@
-"use client";
 
 import { useState, useEffect, useRef } from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { Link } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Sparkles, Terminal, Activity, Bell, User, Settings, LogOut, ChevronDown } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 
@@ -14,8 +13,8 @@ interface ProfileData {
 }
 
 export const Header = () => {
-  const pathname = usePathname();
-  const router = useRouter();
+  const pathname = useLocation().pathname;
+  const navigate = useNavigate();
   const { user, profile, loading, signOut: handleSignOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -51,7 +50,7 @@ export const Header = () => {
     <header className="sticky top-0 z-40 glass-header">
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-12">
-          <Link href="/" className="flex items-center gap-3 group">
+          <Link to="/" className="flex items-center gap-3 group">
             <div className="w-9 h-9 rounded-xl bg-accent flex items-center justify-center text-white font-bold shadow-sm group-hover:scale-105 transition-transform">
               U
             </div>
@@ -59,19 +58,19 @@ export const Header = () => {
           </Link>
           
           <nav className="hidden md:flex items-center gap-2">
-            <Link href="/dashboard" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname === '/dashboard' ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
+            <Link to="/dashboard" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname === '/dashboard' ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
               Dashboard
             </Link>
-            <Link href="/jobs" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname === '/jobs' ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
+            <Link to="/jobs" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname === '/jobs' ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
               Discovery
             </Link>
-            <Link href="/cv" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname === '/cv' ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
+            <Link to="/cv" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname === '/cv' ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
               Career Assets
             </Link>
-            <Link href="/apply" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname === '/apply' ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
+            <Link to="/apply" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname === '/apply' ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
               Apply
             </Link>
-            <Link href="/learning-plans" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname?.startsWith('/learning-plans') ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
+            <Link to="/learning-plans" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname?.startsWith('/learning-plans') ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
               Learn
             </Link>
           </nav>

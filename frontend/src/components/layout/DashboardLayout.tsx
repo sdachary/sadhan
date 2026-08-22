@@ -1,8 +1,7 @@
-'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { Link } from 'react-router-dom';
+import { useNavigate } from "react-router-dom";
 import { getAuthHeader } from '@/lib/db/supabase';
 
 interface DashboardLayoutProps {
@@ -10,7 +9,7 @@ interface DashboardLayoutProps {
 }
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
-  const router = useRouter();
+  const navigate = useNavigate();
   const [isHuntActive, setIsHuntActive] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -66,22 +65,22 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
               </button>
-              <Link href="/" className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+              <Link to="/" className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
                 SADHAN
               </Link>
             </div>
 
             <nav className="hidden md:flex items-center gap-6">
-              <Link href="/" className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">
+              <Link to="/" className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">
                 Jobs
               </Link>
-              <Link href="/applications" className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">
+              <Link to="/applications" className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">
                 Applications
               </Link>
-              <Link href="/analytics" className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">
+              <Link to="/analytics" className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">
                 Analytics
               </Link>
-              <Link href="/settings" className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">
+              <Link to="/settings" className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">
                 Settings
               </Link>
             </nav>

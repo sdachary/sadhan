@@ -1,4 +1,3 @@
-'use client';
 
 import { useState } from "react";
 import { Eye, Clock, Briefcase, CheckCircle, XCircle, MapPin } from "lucide-react";

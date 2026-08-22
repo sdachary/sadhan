@@ -1,4 +1,3 @@
-"use client";
 
 import { useState, useRef } from "react";
 import { Upload, FileText, X, CheckCircle, AlertCircle, Loader2, ChevronRight } from "lucide-react";

@@ -1,4 +1,3 @@
-"use client";
 
 import { useState } from "react";
 import { X, FileText, Check, Loader2, Send, Sparkles, AlertTriangle } from "lucide-react";

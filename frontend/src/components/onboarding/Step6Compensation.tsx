@@ -1,4 +1,3 @@
-"use client";
 
 import type { StepProps } from "./types";
 import { DollarSign, ChevronDown } from "lucide-react";

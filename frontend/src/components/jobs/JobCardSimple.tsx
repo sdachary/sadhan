@@ -1,6 +1,5 @@
-"use client";
 
-import Link from "next/link";
+import { Link } from "react-router-dom";
 import { MapPin, Building2, DollarSign, Calendar } from "lucide-react";
 import { Job } from "./JobCard";
 
@@ -32,7 +31,7 @@ export function JobCardSimple({ job }: JobCardSimpleProps) {
   const matchScore = job.match_score ?? Math.floor(Math.random() * 30 + 70);
 
   return (
-    <Link href={`/jobs/${job.id}`}>
+    <Link to={`/jobs/${job.id}`}>
       <div className="bg-white rounded-lg p-5 shadow-sm hover:shadow-md transition-all cursor-pointer group">
         <div className="flex items-start gap-4">
           <div className="w-12 h-12 rounded-lg bg-slate-50 flex items-center justify-center text-lg font-semibold text-slate-500 group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors">
