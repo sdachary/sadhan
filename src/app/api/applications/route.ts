@@ -72,17 +72,6 @@ export async function POST(request: Request) {
 
     if (error) throw error;
 
-    const { syncApplication } = await import('@/lib/paca-sync');
-    syncApplication({
-      id: data.id,
-      company_name: data.company_name,
-      job_title: data.job_title,
-      status: 'FOUND',
-      job_url: data.job_url,
-      location: data.location,
-      match_score: data.match_score,
-    }).catch((e: any) => { console.error('Paca sync failed:', e); });
-
     return NextResponse.json({ success: true, data }, { status: 201 });
 
   } catch (error: any) {
@@ -118,20 +107,6 @@ export async function PATCH(request: Request) {
       .single();
 
     if (error) throw error;
-
-    // Sync status change to Paca
-    if (status && data) {
-      const { syncApplication } = await import('@/lib/paca-sync');
-      syncApplication({
-        id: data.id,
-        company_name: data.company_name,
-        job_title: data.job_title,
-        status: data.status,
-        job_url: data.job_url,
-        location: data.location,
-        match_score: data.match_score,
-      }).catch((e) => { console.error('Paca sync failed:', e); });
-    }
 
     return NextResponse.json({ success: true, data });
 
