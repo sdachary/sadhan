@@ -61,7 +61,7 @@ export async function onRequest(context) {
         method: request.method,
         headers: modifiedHeaders,
         body: request.method === 'GET' || request.method === 'HEAD' ? null : await request.arrayBuffer(),
-        redirect: 'follow',
+        redirect: 'manual',
       })
 
       const setCookies = cookiesFrom(response)
@@ -134,7 +134,7 @@ export async function onRequest(context) {
         method: request.method,
         headers: modifiedHeaders,
         body: request.method === 'GET' || request.method === 'HEAD' ? null : await request.arrayBuffer(),
-        redirect: 'follow',
+        redirect: 'manual',
       })
 
       const headers = new Headers(response.headers)
