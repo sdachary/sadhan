@@ -1,76 +1,268 @@
----
-project: unnati
-type: 
-status: active
-priority: medium
-tags: [project/unnati]
----
-
 # Deployment Guide
 
-Deploying **Unnati** to Cloudflare Pages is the recommended way to host the platform.
+## Overview
 
-## 1. Cloudflare Pages Setup
+Two independent surfaces:
 
-1.  Log in to the **Cloudflare Dashboard**.
-2.  Navigate to **Workers & Pages** > **Create application** > **Pages** > **Connect to Git**.
-3.  Select your repository and choose **Next.js** as the framework preset.
-4.  Configure the build settings:
-    - **Framework preset**: `Next.js`
-    - **Build command**: `npm run build`
-    - **Build output directory**: `.vercel/output/static`
+| Surface | What | Where | Deploy method |
+|---------|------|-------|---------------|
+| **SPA + Proxy** | Vite React app + CF Functions proxy (`/api/*` → API) | Cloudflare Pages | Git-connected: push to `sdachary/sadhan` → auto build |
+| **Next.js API** | Standalone Next.js server (port 4002) | `oradb` VM (Ubuntu) | `scripts/deploy.sh` (health-gated, rsync + systemd) |
 
-## 2. Environment Variables
+**Live URLs**
+- SPA: `https://sadhan.pages.dev` (or custom domain)
+- API (nip.io): `http://sadhan.140.245.227.176.nip.io`
+- API (direct): `http://140.245.227.176:4002` (internal only)
 
-Go to **Settings** > **Environment variables** for your Pages project and add:
+**CF Pages config (already set)**
+- Root directory: `frontend`
+- Build command: `npm ci && npm run build`
+- Output directory: `dist`
+- Framework: None (Vite SPA)
 
-| Variable | Description |
-|----------|-------------|
-| `SUPABASE_URL` | Your Supabase Project URL |
-| `SUPABASE_ANON_KEY` | Your Supabase Anon Key |
-| `OPENROUTER_API_KEY` | (Optional) For AI features |
-| `NEXT_PUBLIC_APP_URL` | `https://your-project.pages.dev` |
+---
 
-## 3. Compatibility Date
+## Deploy & Rollback
 
-Ensure your **Compatibility Date** is set to at least `2024-04-01` in **Settings** > **Functions** > **Compatibility Flags** to support current Edge features.
+### Standard deploy (API only)
 
-## 4. Verification
+```bash
+# From repo root on your laptop
+scripts/deploy.sh
+```
 
-After deployment, visit:
-`https://your-project.pages.dev/api/health`
+What it does:
+1. Verifies clean git tree + `.env.local` not tracked
+2. `npm ci && npm run build` locally (fails loud if `.next/standalone` missing)
+3. Rsyncs `.next/standalone/`, `.next/static/` → `static/`, `public/` to `oradb:/opt/sadhan/releases/<timestamp>`
+4. Symlinks `/opt/sadhan/.env.local` into the release (never copies env)
+5. Flips `/opt/sadhan/current` → new release
+6. `systemctl restart sadhan` (WorkingDirectory=/opt/sadhan/current)
+7. Polls `curl -fsS http://127.0.0.1:4002/api/health` up to 90s
+8. **Only on success** leaves `current` on new release; prunes old releases (keep 5)
 
-It should return:
-```json
-{"status":"ok","timestamp":"..."}
+### Dry run
+
+```bash
+scripts/deploy.sh --dry-run
+```
+
+Prints the plan without executing.
+
+### Rollback
+
+**Auto-rollback**: happens within the same deploy run if health check fails.
+
+**Manual rollback** (from any state):
+
+```bash
+scripts/deploy.sh --rollback
+```
+
+Flips `current` to previous release, restarts, re-polls health, exits non-zero with "rollback to <release> done".
+
+### Override via env
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `DEPLOY_HOST` | `oradb` | SSH host alias |
+| `SERVICE` | `sadhan` | systemd unit name |
+| `HEALTH_URL` | `http://127.0.0.1:4002/api/health` | Health endpoint to poll |
+| `KEEP_RELEASES` | `5` | Releases to retain |
+
+Example:
+```bash
+DEPLOY_HOST=oradb SERVICE=sadhan KEEP_RELEASES=3 scripts/deploy.sh
 ```
 
 ---
 
-## 🛠️ Automated Deployments
+## Smoke Tests
 
-> ⚠️ Obsolete — superseded. The frontend is a Vite SPA, no longer built with `next-on-pages`. Cloudflare Pages deploy path now = git-connected auto-build (`root_dir: frontend`, build `npm ci && npm run build`, output `dist`); see the rewrite below. `.vercel/output/static` is not used.
+```bash
+scripts/smoke.sh
+```
 
-## Self-hosted Node Server (oradb)
+Checks (each labeled PASS/FAIL, exits non-zero on any failure):
 
-For API route functionality, run on the data VM (port 4002, systemd):
+1. **nip.io health**: `GET /api/health` → 200 JSON `{status: "ok"}`
+2. **Local health**: SSH to `oradb`, `curl http://127.0.0.1:4002/api/health` → 200 JSON `{status: "ok"}`
+3. **Feed freshness**: `GET /api/jobs/listings` → 200 (follows redirect if unauth)
+4. **Scan round-trip** (post-Bite-4): prints command for owner to run later
 
-1. `npm run build` locally
-2. rsync source + .next to oradb:/opt/unnati
-3. `npm install --legacy-peer-deps --omit=dev` on oradb
-4. Create `.env.local` with SUPABASE_URL=http://127.0.0.1 (port 80 via Nginx, NOT direct PostgREST :3000 — supabase-js appends /rest/v1/ which only Nginx can rewrite), anon JWT, and PACA_API_KEY
-5. Enable systemd service: `sudo systemctl enable --now unnati`
-6. Access at `http://140.245.227.176:4002` (full-featured, all routes)
+Override:
+```bash
+DEPLOY_HOST=oradb NIP_IO_URL=http://sadhan.140.245.227.176.nip.io scripts/smoke.sh
+```
 
-### Auto-evaluate Pipeline
+---
 
-Career-ops daily scan (oradb systemd timer, 00:30 UTC) runs 3 steps:
-1. `node scan.mjs` — scrape tracked portals
-2. `node scripts/sync-to-unnati.mjs` — upsert new jobs to PG
-3. `node scripts/evaluate-jobs.mjs` — keyword-score new jobs (eval_score)
+## Environment Variables
 
-Jobs appear on the dashboard sorted by `eval_score`. Click "Apply" to save to applications table (creates a Paca Kanban task automatically) and open the job URL.
+### Required (API on oradb)
 
-### Schema Additions (2026-07-20)
-- `unnati.job_listings` added columns: `eval_score (int)`, `eval_data (jsonb)`, `eval_at (timestamptz)`
-- `unnati.applications.user_id` made nullable (single-user system)
+| Variable | Value | Notes |
+|----------|-------|-------|
+| `SUPABASE_URL` | `http://127.0.0.1` | Nginx port 80 rewrites `/rest/v1/` → PostgREST. **Do NOT use direct PostgREST :3000** (supabase-js appends `/rest/v1/`). |
+| `SUPABASE_ANON_KEY` | `<anon-jwt>` | From Supabase project settings |
+| `BETTER_AUTH_URL` | `http://140.245.227.176:4000/api/auth` | Better-Auth base (replaces GoTrue) |
+| `APP_URL` | `http://sadhan.140.245.227.176.nip.io` | API base URL used by frontend |
+| `CREDENTIAL_VAULT_KEY` | `<32-byte hex>` | Required for BYOK/BYOC (Phase 2, hardened tasks #164-#167) |
+| `SYNC_SCHEMA` | `sadhan` | Career-ops pipeline bridge schema (oradb cron → sadhan DB) |
+| `SCAN_RUNNER_TOKEN` | `<token>` | Bite 4: oradev engine auth for `POST /api/scan/results` |
+
+### Optional (AI / Job APIs)
+
+| Variable | Purpose |
+|----------|---------|
+| `GEMINI_API_KEY` | Google AI |
+| `OPENAI_API_KEY` | OpenAI |
+| `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` | Adzuna job search |
+| `SERPAPI_KEY` | SerpAPI job search |
+
+### Explicit NO list (must not exist)
+
+| Variable | Reason |
+|----------|--------|
+| `PACA_API_KEY` | Legacy Paca Kanban sync removed (Bite 1) |
+| `NEXT_PUBLIC_APP_URL` | Frontend is separate Vite SPA, not Next.js |
+| `pages:build` / `.vercel/output/static` | Old Cloudflare Pages + Next.js path, replaced by Vite SPA |
+
+### Frontend (CF Pages)
+
+Set in Cloudflare Pages dashboard → Settings → Environment variables:
+- `VITE_API_URL` = `http://sadhan.140.245.227.176.nip.io` (or custom domain)
+
+---
+
+## Pipeline
+
+### Today (oradb)
+
+| Component | Schedule | Status |
+|-----------|----------|--------|
+| `careerops-scan.service` + `careerops-scan.timer` | 00:31 UTC daily | **FAILED** (known, will be replaced) |
+| Steps | 1. `node scan.mjs` — scrape portals<br>2. `node scripts/sync-to-unnati.mjs` — upsert jobs to PG<br>3. `node scripts/evaluate-jobs.mjs` — keyword-score (eval_score) | Legacy UNNATI V2 names |
+
+Jobs appear on dashboard sorted by `eval_score`. "Apply" saves to applications table.
+
+### From Bite 4 (oradev)
+
+| Component | Schedule | Notes |
+|-----------|----------|-------|
+| Scan engine | Own systemd timer on **oradev** | BYOC runner (separate VM) |
+| Ingest | `POST /api/scan/results` to oradb | Single-ingest rule: one scan/tenant/run (DB constraint) |
+| Auth | `SCAN_RUNNER_TOKEN` header | Bearer token, validated by API middleware |
+
+**Timeline**: Bite 4 moves engine to oradev. oradb timer disabled after cutover.
+
+---
+
+## Capacity & Limits
+
+### API (oradb, `sadhan.service`)
+
+| Resource | Limit | Implementation |
+|----------|-------|----------------|
+| Memory (cgroup) | `MemoryMax=384M` `MemoryHigh=288M` | systemd drop-in |
+| Node heap | `--max-old-space-size=256` | `NODE_OPTIONS` in service |
+| Rate limit | 60 req/min | In-memory middleware (already present) |
+| PG shared_buffers | 128M | PostgREST config |
+| PG connections | Capped | PgBouncer or pooler |
+| PG statement_timeout | Set | Prevents runaway queries |
+
+### Engine (oradev, Bite 4)
+
+| Resource | Limit |
+|----------|-------|
+| Memory (cgroup) | `MemoryMax=320M` |
+
+### Scan Queue
+
+- Parallelism: 2–4 concurrent scans
+- One scan per tenant per run (enforced by unique constraint on `scan_runs(tenant_id, started_at)`)
+
+### Micro-box Rule
+
+**No LLM compute / heavy CPU on platform boxes (oradb, oradev).**  
+All model inference runs BYOK (user keys) or BYOC (dedicated runner VMs). Platform boxes only orchestrate, store, and serve.
+
+### OOM / Swap Watch
+
+```bash
+# Check memory pressure
+free -m
+dmesg | grep -i oom
+
+# Docker prune runbook (run on oradb/oradev as needed)
+docker system prune -af --volumes
+# oradb: ~2.4 GB reclaimable | oradev: ~1 GB stale images
+```
+
+---
+
+## Resilience
+
+### Health-Gated Deploys
+`scripts/deploy.sh` only promotes a release after health endpoint returns 200 `{status: "ok"}` for up to 90s. Auto-rollback on failure.
+
+### Smoke Tests
+`scripts/smoke.sh` validates API, local endpoint, and feed freshness post-deploy. Run manually or wire into CI.
+
+### Gatus Monitors (external, configured separately)
+
+| Monitor | Check | Alert threshold |
+|---------|-------|-----------------|
+| API health | `GET /api/health` | Down > 1 min |
+| PG liveness | `SELECT 1` via PostgREST | Down > 1 min |
+| Engine staleness | Last successful `scan_runs.ended_at` | No success in 24h |
+| CF Pages availability | `GET /` on SPA | Down > 1 min |
+
+### Nightly Backup
+
+```bash
+# On oradb (cron 02:00 UTC)
+pg_dump -h 127.0.0.1 -p 5432 -U postgres -n sadhan sadhan > /opt/backups/sadhan_$(date +%Y%m%d).sql
+# Rsync copy to oradev
+rsync -az /opt/backups/ oradev:/opt/backups/sadhan/
+```
+
+**Restore runbook**: `psql -h 127.0.0.1 -U postgres sadhan < /opt/backups/sadhan_<date>.sql`
+
+### Stale-Feed UX
+
+Frontend shows `"last synced Xh ago"` instead of a spinner when feed data is older than threshold. Prevents perceived hangs during scan delays.
+
+---
+
+## Quick Reference
+
+```bash
+# Deploy API
+scripts/deploy.sh
+
+# Dry run
+scripts/deploy.sh --dry-run
+
+# Rollback
+scripts/deploy.sh --rollback
+
+# Smoke test
+scripts/smoke.sh
+
+# Service status (on oradb)
+systemctl status sadhan
+journalctl -u sadhan -f
+
+# View current release
+readlink -f /opt/sadhan/current
+
+# List releases
+ls -1dt /opt/sadhan/releases/*
+```
+
+---
+
+## Project Name
+
+This project is **sadhan**. All legacy `unnati` / `PACA` references have been removed.
