@@ -59,7 +59,7 @@ Prints the plan without executing.
 scripts/deploy.sh --rollback
 ```
 
-Flips `current` to previous release, restarts, re-polls health, exits non-zero with "rollback to <release> done".
+Flips `current` to the previous release, restarts, and re-polls health (60s). On success prints `rollback to <release> done`; exits non-zero if the previous release also fails its health check.
 
 ### Override via env
 
@@ -122,11 +122,11 @@ DEPLOY_HOST=oradb NIP_IO_URL=http://sadhan.140.245.227.176.nip.io scripts/smoke.
 
 ### Explicit NO list (must not exist)
 
-| Variable | Reason |
-|----------|--------|
-| `PACA_API_KEY` | Legacy Paca Kanban sync removed (Bite 1) |
+| Convention | Reason |
+|------------|--------|
+| Legacy Kanban-sync API key env var | Kanban sync removed in Bite 1 — do not reintroduce |
+| Old Cloudflare Pages + Next.js build artifacts under `.vercel/` | Replaced by the Vite SPA in `frontend/` |
 | `NEXT_PUBLIC_APP_URL` | Frontend is separate Vite SPA, not Next.js |
-| `pages:build` / `.vercel/output/static` | Old Cloudflare Pages + Next.js path, replaced by Vite SPA |
 
 ### Frontend (CF Pages)
 
@@ -142,7 +142,7 @@ Set in Cloudflare Pages dashboard → Settings → Environment variables:
 | Component | Schedule | Status |
 |-----------|----------|--------|
 | `careerops-scan.service` + `careerops-scan.timer` | 00:31 UTC daily | **FAILED** (known, will be replaced) |
-| Steps | 1. `node scan.mjs` — scrape portals<br>2. `node scripts/sync-to-unnati.mjs` — upsert jobs to PG<br>3. `node scripts/evaluate-jobs.mjs` — keyword-score (eval_score) | Legacy UNNATI V2 names |
+| Steps | 1. `node scan.mjs` — scrape portals<br>2. upsert jobs to PG<br>3. `node scripts/evaluate-jobs.mjs` — keyword-score (eval_score) | Current oradb pipeline |
 
 Jobs appear on dashboard sorted by `eval_score`. "Apply" saves to applications table.
 
@@ -265,4 +265,4 @@ ls -1dt /opt/sadhan/releases/*
 
 ## Project Name
 
-This project is **sadhan**. All legacy `unnati` / `PACA` references have been removed.
+This project is **sadhan**. Deployment docs, scripts, and env conventions are current; legacy branding and old deploy tooling have been removed.

@@ -1,16 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# ============================================================
-# SADHAN - SMOKE TESTS
-# ============================================================
-# Validates API health, local endpoint, feed freshness.
-# Usage: scripts/smoke.sh [--host HOST] [--nipio URL]
-# Env:   DEPLOY_HOST=oradb NIP_IO_URL=http://sadhan.140.245.227.176.nip.io
-# Exit:  non-zero if any check fails
-# ============================================================
-
-# Colors
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -18,7 +8,6 @@ BLUE='\033[0;34m'
 CYAN='\033[0;36m'
 NC='\033[0m'
 
-# Defaults
 DEPLOY_HOST="${DEPLOY_HOST:-oradb}"
 NIP_IO_URL="${NIP_IO_URL:-http://sadhan.140.245.227.176.nip.io}"
 LOCAL_HEALTH_URL="http://127.0.0.1:4002/api/health"
@@ -27,11 +16,12 @@ JOBS_LISTINGS_URL="${NIP_IO_URL}/api/jobs/listings"
 
 FAIL_COUNT=0
 
-log() { echo -e "${BLUE}▸${NC} $*"; }
-ok() { echo -e "${GREEN}PASS${NC} $*"; }
+log()  { echo -e "${BLUE}[*]${NC} $*"; }
+ok()   { echo -e "${GREEN}PASS${NC} $*"; }
 fail() { echo -e "${RED}FAIL${NC} $*"; ((FAIL_COUNT++)); }
-warn() { echo -e "${YELLOW}⚠${NC} $*"; }
-info() { echo -e "${CYAN}ℹ${NC} $*"; }
+err()  { echo -e "${RED}[ERR]${NC} $*" >&2; }
+warn() { echo -e "${YELLOW}[WARN]${NC} $*"; }
+info() { echo -e "${CYAN}[INFO]${NC} $*"; }
 
 usage() {
     cat <<EOF
@@ -124,7 +114,6 @@ check_feed_freshness() {
     local response
     local http_code
 
-    # Use -L to follow redirects (unauth may redirect to login)
     response=$(curl -fsSL -w "\n%{http_code}" "$JOBS_LISTINGS_URL" 2>/dev/null || true)
     http_code=$(echo "$response" | tail -1)
     local body=$(echo "$response" | head -n -1)
@@ -173,19 +162,14 @@ main() {
     info "nip.io URL:  $NIP_IO_URL"
     echo
 
-    # Check 1: nip.io health
     check_nipio_health || true
 
-    # Check 2: local health via SSH
     check_local_health || true
 
-    # Check 3: feed freshness
     check_feed_freshness || true
 
-    # Print scan round-trip note
     print_scan_roundtrip_note
 
-    # Summary
     echo -e "${CYAN}=================================================${NC}"
     if [[ $FAIL_COUNT -eq 0 ]]; then
         ok "ALL CHECKS PASSED"

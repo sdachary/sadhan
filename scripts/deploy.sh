@@ -1,15 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# ============================================================
-# SADHAN - HEALTH-GATED REPRODUCIBLE DEPLOY
-# ============================================================
-# Builds locally, rsyncs to oradb, health-gated flip, auto-rollback.
-# Usage: scripts/deploy.sh [--dry-run] [--rollback] [--keep N]
-# Env:   DEPLOY_HOST=oradb SERVICE=sadhan HEALTH_URL=http://127.0.0.1:4002/api/health
-# ============================================================
-
-# Colors
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -17,7 +8,6 @@ BLUE='\033[0;34m'
 CYAN='\033[0;36m'
 NC='\033[0m'
 
-# Defaults
 DEPLOY_HOST="${DEPLOY_HOST:-oradb}"
 SERVICE="${SERVICE:-sadhan}"
 HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:4002/api/health}"
@@ -28,11 +18,11 @@ RELEASE_DIR="/opt/sadhan/releases"
 CURRENT_SYMLINK="/opt/sadhan/current"
 ENV_SOURCE="/opt/sadhan/.env.local"
 
-log() { echo -e "${BLUE}▸${NC} $*"; }
-ok() { echo -e "${GREEN}✓${NC} $*"; }
-warn() { echo -e "${YELLOW}⚠${NC} $*"; }
-err() { echo -e "${RED}✗${NC} $*" >&2; }
-info() { echo -e "${CYAN}ℹ${NC} $*"; }
+log()  { echo -e "${BLUE}[*]${NC} $*"; }
+ok()   { echo -e "${GREEN}[OK]${NC} $*"; }
+warn() { echo -e "${YELLOW}[WARN]${NC} $*"; }
+err()  { echo -e "${RED}[ERR]${NC} $*" >&2; }
+info() { echo -e "${CYAN}[INFO]${NC} $*"; }
 
 usage() {
     cat <<EOF
@@ -209,7 +199,7 @@ restart_service() {
         if ssh "$DEPLOY_HOST" "sudo $restart_cmd"; then
             ok "Service restarted (via sudo)"
         else
-            err "Failed to restart $SERVICE (tried with and without sudo)"
+            err "Failed to restart $SERVICE (tried with and without sudo). The service owner may need to run: systemctl restart $SERVICE"
             return 1
         fi
     fi
@@ -285,7 +275,7 @@ do_rollback() {
     restart_service
 
     if poll_health "$HEALTH_URL" 60; then
-        ok "Rollback to $previous_release completed successfully"
+        ok "Rollback to $previous_release done"
     else
         err "Rollback health check failed — manual intervention required"
         exit 1
@@ -306,7 +296,6 @@ main() {
     fi
     echo
 
-    # Rollback-only mode
     if [[ "$DO_ROLLBACK" == true ]]; then
         log "Rollback requested"
         previous=$(get_previous_release)
@@ -314,22 +303,17 @@ main() {
         exit 0
     fi
 
-    # Pre-flight checks
     check_git_clean
     check_env_local_not_tracked
 
-    # Build
     build_standalone
 
-    # Deploy
     release_dir=$(create_release_dir)
     rsync_release "$release_dir"
     symlink_env_local "$release_dir"
 
-    # Get previous release for potential rollback
     previous_release=$(get_previous_release)
 
-    # Flip and restart
     flip_current "$release_dir"
 
     if ! restart_service; then
@@ -341,7 +325,6 @@ main() {
         exit 1
     fi
 
-    # Health gate
     if ! poll_health "$HEALTH_URL" 90; then
         err "Health check failed — initiating rollback"
         if [[ -n "$previous_release" ]]; then
@@ -352,10 +335,8 @@ main() {
         exit 1
     fi
 
-    # Success — prune old releases
     prune_old_releases
 
-    # Final status
     active_state=$(get_service_state)
     release_name=$(basename "$release_dir")
 
