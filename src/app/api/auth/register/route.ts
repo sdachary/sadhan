@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { signUp } from '@/lib/auth/better-auth';
-export const runtime = "edge";
 
 export async function POST(request: Request) {
   try {

@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from '@/lib/db/supabase';
 import { getAuthUser } from '@/lib/auth/auth';
-export const runtime = "edge";
 
 
 // GET current profile for authenticated user

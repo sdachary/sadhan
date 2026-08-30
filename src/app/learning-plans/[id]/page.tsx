@@ -7,7 +7,6 @@ import {
   ArrowLeft, BookOpen, Clock, Target, AlertTriangle,
   ExternalLink, Trash2, Loader2, Check
 } from "lucide-react";
-export const runtime = "edge";
 
 interface Resource {
   title: string;

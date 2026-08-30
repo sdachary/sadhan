@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { getSupabase } from '@/lib/db/supabase';
 import { getAuthUser } from '@/lib/auth/auth';
 import { createLearningPlan } from "@/lib/career-ops/learning-plan";
-export const runtime = "edge";
 
 export async function GET(request: Request) {
   try {

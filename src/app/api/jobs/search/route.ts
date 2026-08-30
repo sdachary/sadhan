@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { searchJobs } from "@/lib/jobs/index";
-export const runtime = "edge";
 
 export async function GET(request: Request) {
   try {

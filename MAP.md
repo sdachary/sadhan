@@ -92,7 +92,7 @@
 | `tsconfig.json` | TypeScript strict mode, `@/*` path alias |
 | `postcss.config.mjs` | Tailwind CSS v4 PostCSS plugin |
 | `eslint.config.mjs` | ESLint flat config (Next.js + TypeScript) |
-| `package.json` | Scripts: `dev`, `build`, `pages:build`, `test`, `lint` |
+| `package.json` | Scripts: `dev`, `build`, `test`, `lint` |
 | `.env.example` | All required env vars with documentation |
 
 ---
@@ -101,7 +101,7 @@
 
 | File | Purpose |
 |------|---------|
-| `wrangler.toml` | (Not present — configured via Cloudflare dashboard) |
+| `wrangler.toml` | (Not present — not used; frontend deploys to Cloudflare Pages as a Vite SPA) |
 | `src/middleware.ts` | Rate limiting, auth redirect, path protection |
 
 ---

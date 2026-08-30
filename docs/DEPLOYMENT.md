@@ -49,11 +49,7 @@ It should return:
 
 ## 🛠️ Automated Deployments
 
-Every push to your main branch will now automatically trigger a new deployment. To test locally before pushing, use:
-```bash
-npm run pages:build
-```
-This will generate the Cloudflare-compatible output in `.vercel/output/static`.
+> ⚠️ Obsolete — superseded. The frontend is a Vite SPA, no longer built with `next-on-pages`. Cloudflare Pages deploy path now = git-connected auto-build (`root_dir: frontend`, build `npm ci && npm run build`, output `dist`); see the rewrite below. `.vercel/output/static` is not used.
 
 ## Self-hosted Node Server (oradb)
 

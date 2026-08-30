@@ -5,7 +5,6 @@ import { useState, useEffect, use } from "react";
 import Link from "next/link";
 import { MapPin, Building2, DollarSign, Calendar, ArrowLeft, Send } from "lucide-react";
 import { ApplyModal } from "@/components/applications/ApplyModal";
-export const runtime = "edge";
 
 interface Job {
   id: string;

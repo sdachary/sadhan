@@ -1,14 +1,14 @@
 # Architecture — Sadhan
 
 ## Key Decisions
-- Next.js 15 App Router, deployed via `@cloudflare/next-on-pages`
+- Next.js 15 App Router (API only, node runtime — systemd `sadhan.service` on oradb :4002 behind nginx); frontend = Vite+React SPA on Cloudflare Pages
 - Multi-AI-provider BYOK model (OpenRouter primary, Groq/Workers AI fallback)
 - Supabase self-hosted on India VM (Phase 19 DPDP migration)
 - Job aggregation from free APIs (Adzuna, Remotive, RemoteOK)
 - Feature-level DPDP consent gates before AI/processing features
 
 ## Data Flow
-User → Next.js edge → Better-Auth (oradb:4000) → Supabase (India VM) → AI provider (BYOK) → Response
+User → Vite SPA (CF Pages) → Next.js API (oradb :4002) → Better-Auth (oradb:4000) → Supabase (India VM) → AI provider (BYOK) → Response
 Consent check (`requireConsent()`) before AI/career-ops features
 
 ## Integration Points

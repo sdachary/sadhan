@@ -1,5 +1,4 @@
 
-export const runtime = "edge";
 export async function GET() {
   const envCheck = {
     SUPABASE_URL: process.env.SUPABASE_URL ? "set" : "missing",

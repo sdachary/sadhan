@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { signOut, getSession, isAllowedApp } from '@/lib/auth/better-auth';
-export const runtime = "edge";
 
 export async function POST(request: Request) {
   try {
