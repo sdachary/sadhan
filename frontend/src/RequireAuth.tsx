@@ -1,7 +1,7 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { getSadhanToken } from "@/lib/db/supabase";
 
-const PUBLIC_PATHS = ["/", "/login", "/register", "/reset-password", "/privacy", "/terms", "/security", "/guide"];
+const PUBLIC_PATHS = ["/", "/login", "/register", "/reset-password", "/verify-email", "/privacy", "/terms", "/security", "/guide"];
 
 export function RequireAuth({ children }: { children: React.ReactNode }) {
   const location = useLocation();

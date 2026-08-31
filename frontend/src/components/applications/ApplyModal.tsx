@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { X, FileText, Check, Loader2, Send, Sparkles, AlertTriangle } from "lucide-react";
+import { ConsentGate } from "@/components/ai/ConsentGate";
 
 interface ApplyModalProps {
   isOpen: boolean;
@@ -212,18 +213,20 @@ export function ApplyModal({ isOpen, onClose, job }: ApplyModalProps) {
               >
                 Cancel
               </button>
-              <button
-                onClick={handleStart}
-                disabled={step === "generating"}
-                className="flex-1 px-4 py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-sm"
-              >
-                {step === "generating" ? (
-                  <Loader2 size={18} className="animate-spin" />
-                ) : (
-                  <Send size={18} />
-                )}
-                {step === "generating" ? 'Processing...' : 'Evaluate & Apply'}
-              </button>
+              <ConsentGate feature="ai_processing">
+                <button
+                  onClick={handleStart}
+                  disabled={step === "generating"}
+                  className="flex-1 px-4 py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-sm"
+                >
+                  {step === "generating" ? (
+                    <Loader2 size={18} className="animate-spin" />
+                  ) : (
+                    <Send size={18} />
+                  )}
+                  {step === "generating" ? 'Processing...' : 'Evaluate & Apply'}
+                </button>
+              </ConsentGate>
             </>
           )}
 
