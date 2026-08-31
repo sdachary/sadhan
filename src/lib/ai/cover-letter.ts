@@ -96,16 +96,17 @@ export async function generateCoverLetter(
   resumeSummary: string,
   jobDetails: JobDetails,
   userInfo: UserInfo,
-  options: CoverLetterOptions = {}
+  options: CoverLetterOptions = {},
+  userId?: string
 ): Promise<CoverLetterResult> {
   const timeoutMs = 60000;
-  
+
   try {
     const prompt = buildCoverLetterPrompt(resumeSummary, jobDetails, userInfo, options);
     const systemPrompt = getSystemPrompt(options);
-    
+
     const maxTokens = options.length === 'short' ? 1024 : options.length === 'long' ? 2048 : 1536;
-    
+
     const response = await Promise.race([
       runAI({
         task: 'cover_letter',
@@ -113,8 +114,8 @@ export async function generateCoverLetter(
         systemPrompt,
         temperature: 0.8,
         maxTokens,
-      }),
-      new Promise<never>((_, reject) => 
+      }, userId),
+      new Promise<never>((_, reject) =>
         setTimeout(() => reject(new Error('Cover letter generation timed out')), timeoutMs)
       )
     ]);

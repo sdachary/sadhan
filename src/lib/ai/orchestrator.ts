@@ -179,11 +179,11 @@ export async function runGroq(
     systemPrompt?: string;
     temperature?: number;
     maxTokens?: number;
+    apiKey?: string;
   } = {}
 ): Promise<AIResponse> {
   try {
-    const env = getEnv();
-    const { apiKey } = env.ai.groq;
+    const apiKey = options.apiKey || getEnv().ai.groq.apiKey;
 
     const messages: Array<{ role: string; content: string }> = [];
     if (options.systemPrompt) {
@@ -242,11 +242,11 @@ export async function runOpenRouter(
     systemPrompt?: string;
     temperature?: number;
     maxTokens?: number;
+    apiKey?: string;
   } = {}
 ): Promise<AIResponse> {
   try {
-    const env = getEnv();
-    const { apiKey } = env.ai.openrouter;
+    const apiKey = options.apiKey || getEnv().ai.openrouter.apiKey;
 
     const messages: Array<{ role: string; content: string }> = [];
     if (options.systemPrompt) {
@@ -307,15 +307,16 @@ async function runProvider(
     systemPrompt?: string;
     temperature?: number;
     maxTokens?: number;
+    apiKey?: string;
   } = {}
 ): Promise<AIResponse> {
   switch (provider) {
     case 'workers-ai':
       return runWorkersAI(prompt, undefined, options);
     case 'groq':
-      return runGroq(prompt, undefined, options);
+      return runGroq(prompt, undefined, { ...options, apiKey: options.apiKey });
     case 'openrouter':
-      return runOpenRouter(prompt, undefined, options);
+      return runOpenRouter(prompt, undefined, { ...options, apiKey: options.apiKey });
     default:
       return {
         success: false,
@@ -325,18 +326,59 @@ async function runProvider(
   }
 }
 
+async function loadUserSettings(userId: string): Promise<{ provider: string; apiKey: string } | null> {
+  const { getSupabase } = await import('@/lib/db/supabase');
+  const { decryptPassword, validateEncryptedData } = await import('@/lib/security/credential-vault');
+
+  const supabase = getSupabase();
+  if (!supabase) return null;
+
+  const { data, error } = await supabase
+    .from('user_ai_settings')
+    .select('api_key_encrypted, provider')
+    .eq('user_id', userId)
+    .single();
+
+  if (error || !data) return null;
+
+  try {
+    const encryptedData = JSON.parse(data.api_key_encrypted);
+    if (!validateEncryptedData(encryptedData)) return null;
+    const apiKey = await decryptPassword(encryptedData);
+    return { provider: data.provider, apiKey };
+  } catch {
+    return null;
+  }
+}
+
 export async function runAI(request: AIRequest, userId?: string): Promise<AIResponse> {
   const { task, prompt, systemPrompt, temperature, maxTokens } = request;
   const providers = TASK_PROVIDER_CHAIN[task] || ['groq', 'openrouter'];
 
+  let userKeyOverride: { provider: string; apiKey: string } | null = null;
+  if (userId) {
+    userKeyOverride = await loadUserSettings(userId);
+  }
+
   console.log(`[AI] Running task: ${task} with providers: ${providers.join(', ')}`);
 
   for (const provider of providers) {
-    const result = await runProvider(provider, prompt, {
+    const options: {
+      systemPrompt?: string;
+      temperature?: number;
+      maxTokens?: number;
+      apiKey?: string;
+    } = {
       systemPrompt,
       temperature,
       maxTokens,
-    });
+    };
+
+    if (userKeyOverride && userKeyOverride.provider === provider) {
+      options.apiKey = userKeyOverride.apiKey;
+    }
+
+    const result = await runProvider(provider, prompt, options);
 
     if (result.success) {
       console.log(`[AI] Success with provider: ${provider}`);

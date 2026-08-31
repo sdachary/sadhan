@@ -7,7 +7,7 @@ const VALID_PROVIDERS = ['groq', 'openrouter', 'gemini', 'openai', 'claude'] as 
 
 interface AISettingsBody {
   provider: string;
-  apiKey: string;
+  apiKey?: string;
   model: string;
 }
 
@@ -37,22 +37,32 @@ export async function GET(request: Request) {
       return NextResponse.json({ success: true, settings: null });
     }
 
-    let apiKey = '';
+    let hasKey = false;
+    let maskedKey: string | null = null;
+
     try {
       const encryptedData = JSON.parse(data.api_key_encrypted);
       if (validateEncryptedData(encryptedData)) {
-        apiKey = await decryptPassword(encryptedData);
+        hasKey = true;
+        const encryptedBase64 = encryptedData.encrypted;
+        if (encryptedBase64.length >= 4) {
+          const last4 = encryptedBase64.slice(-4);
+          maskedKey = `sk-…${last4}`;
+        }
       }
     } catch {
-      apiKey = data.api_key_encrypted;
+      hasKey = false;
+      maskedKey = null;
     }
 
     return NextResponse.json({
       success: true,
       settings: {
         provider: data.provider,
-        apiKey,
         model: data.model,
+        hasKey,
+        maskedKey,
+        updatedAt: data.updated_at,
       },
     });
   } catch (error: any) {
@@ -74,9 +84,9 @@ export async function POST(request: Request) {
     const body: AISettingsBody = await request.json();
     const { provider, apiKey, model } = body;
 
-    if (!provider || !apiKey) {
+    if (!provider) {
       return NextResponse.json(
-        { success: false, error: 'Provider and API key are required' },
+        { success: false, error: 'Provider is required' },
         { status: 400 }
       );
     }
@@ -88,9 +98,6 @@ export async function POST(request: Request) {
       );
     }
 
-    const encryptedData = await encryptPassword(apiKey);
-    const encryptedDataString = JSON.stringify(encryptedData);
-
     const supabase = getSupabase();
     if (!supabase) {
       return NextResponse.json({ error: 'Supabase not initialized' }, { status: 500 });
@@ -98,9 +105,38 @@ export async function POST(request: Request) {
 
     const { data: existing } = await supabase
       .from('user_ai_settings')
-      .select('id')
+      .select('id, api_key_encrypted')
       .eq('user_id', user.id)
       .single();
+
+    let encryptedDataString: string;
+    const hasApiKey = apiKey && apiKey.trim().length > 0;
+
+    if (hasApiKey) {
+      const encryptedData = await encryptPassword(apiKey.trim());
+      encryptedDataString = JSON.stringify(encryptedData);
+    } else if (existing) {
+      try {
+        const encryptedData = JSON.parse(existing.api_key_encrypted);
+        if (!validateEncryptedData(encryptedData)) {
+          return NextResponse.json(
+            { success: false, error: 'No API key stored and none provided' },
+            { status: 400 }
+          );
+        }
+        encryptedDataString = existing.api_key_encrypted;
+      } catch {
+        return NextResponse.json(
+          { success: false, error: 'No API key stored and none provided' },
+          { status: 400 }
+        );
+      }
+    } else {
+      return NextResponse.json(
+        { success: false, error: 'API key is required for first-time setup' },
+        { status: 400 }
+      );
+    }
 
     let result;
     if (existing) {

@@ -57,7 +57,11 @@ export interface EncryptedData {
 }
 
 export async function encryptPassword(plaintext: string, masterPassword?: string): Promise<EncryptedData> {
-  const keyPassword = masterPassword || process.env.CREDENTIAL_VAULT_KEY || 'default-vault-key-change-in-production';
+  const vaultKey = masterPassword || process.env.CREDENTIAL_VAULT_KEY;
+  if (!vaultKey || vaultKey === 'default-vault-key-change-in-production') {
+    throw new Error('CREDENTIAL_VAULT_KEY is not set');
+  }
+  const keyPassword = vaultKey;
   
   const saltArray = new Uint8Array(SALT_LENGTH);
   crypto.getRandomValues(saltArray);
@@ -90,7 +94,11 @@ export async function encryptPassword(plaintext: string, masterPassword?: string
 }
 
 export async function decryptPassword(encryptedData: EncryptedData, masterPassword?: string): Promise<string> {
-  const keyPassword = masterPassword || process.env.CREDENTIAL_VAULT_KEY || 'default-vault-key-change-in-production';
+  const vaultKey = masterPassword || process.env.CREDENTIAL_VAULT_KEY;
+  if (!vaultKey || vaultKey === 'default-vault-key-change-in-production') {
+    throw new Error('CREDENTIAL_VAULT_KEY is not set');
+  }
+  const keyPassword = vaultKey;
   
   const salt = base64ToArrayBuffer(encryptedData.salt);
   const iv = base64ToArrayBuffer(encryptedData.iv);

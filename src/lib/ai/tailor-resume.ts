@@ -52,7 +52,8 @@ INSTRUCTIONS:
 IMPORTANT: Return ONLY the tailored resume content, no explanations or commentary.`;
 
 export async function extractKeywordsFromJobDescription(
-  jobDescription: string
+  jobDescription: string,
+  userId?: string
 ): Promise<KeywordExtractionResult> {
   try {
     const prompt = KEYWORD_EXTRACTION_PROMPT.replace(
@@ -66,7 +67,7 @@ export async function extractKeywordsFromJobDescription(
       systemPrompt: 'You are a JSON-only output assistant. Return ONLY a JSON array of strings.',
       temperature: 0.3,
       maxTokens: 512,
-    });
+    }, userId);
 
     if (!response.success || !response.content) {
       return {
@@ -107,13 +108,14 @@ export async function extractKeywordsFromJobDescription(
 export async function tailorResume(
   resumeContent: string,
   jobDescription: string,
-  keywords?: string[]
+  keywords?: string[],
+  userId?: string
 ): Promise<ResumeTailoringResult> {
   try {
     let extractedKeywords = keywords;
 
     if (!extractedKeywords) {
-      const keywordResult = await extractKeywordsFromJobDescription(jobDescription);
+      const keywordResult = await extractKeywordsFromJobDescription(jobDescription, userId);
       if (!keywordResult.success || !keywordResult.keywords) {
         return {
           success: false,
@@ -134,7 +136,7 @@ export async function tailorResume(
       systemPrompt: 'You are a professional resume writer. Return only the tailored resume content in markdown format.',
       temperature: 0.7,
       maxTokens: 4096,
-    });
+    }, userId);
 
     if (!response.success || !response.content) {
       return {

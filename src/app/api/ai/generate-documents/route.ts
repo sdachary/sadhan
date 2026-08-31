@@ -115,7 +115,9 @@ export async function POST(request: Request) {
 
           const tailoredResult = await tailorResume(
             resumeContent,
-            resolvedJobDetails?.description ?? ''
+            resolvedJobDetails?.description ?? '',
+            undefined,
+            userId
           );
 
           if (tailoredResult.success && tailoredResult.tailoredContent) {
@@ -146,7 +148,8 @@ export async function POST(request: Request) {
         {
           tone: options.coverLetterTone || 'professional',
           length: options.coverLetterLength || 'medium',
-        }
+        },
+        userId
       );
 
       if (coverResult.success && coverResult.content) {
