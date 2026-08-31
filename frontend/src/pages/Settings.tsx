@@ -2,7 +2,8 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { Eye, EyeOff, CheckCircle2, XCircle, Loader2, Save, FlaskConical, Shield, Trash2, AlertTriangle } from "lucide-react";
+import { Eye, EyeOff, CheckCircle2, XCircle, Loader2, Save, FlaskConical, Shield, Trash2, AlertTriangle, Play } from "lucide-react";
+import { ComputeSettings } from "@/components/settings/ComputeSettings";
 import { CONSENT_FEATURES, fetchConsents, setConsent, getConsentStatus, type ConsentRecord } from '@/lib/dpdp/consent';
 
 const PROVIDERS = [
@@ -355,6 +356,11 @@ export default function SettingsPage() {
               </p>
             </div>
           )}
+        </div>
+
+        {/* Compute Runners (BYOC) Section */}
+        <div className="pt-8 border-t border-border">
+          <ComputeSettings />
         </div>
 
         {/* Account Deletion Section */}
