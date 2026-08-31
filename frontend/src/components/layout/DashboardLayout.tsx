@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useNavigate } from "react-router-dom";
 import { getAuthHeader } from '@/lib/db/supabase';
+import { ShieldAlert } from 'lucide-react';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -53,6 +54,22 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {profile && profile.email_verified === false && (
+        <div className="sticky top-16 z-30 bg-amber-50 border-b border-amber-200 px-4 py-2">
+          <div className="mx-auto max-w-7xl flex items-center justify-between gap-3 text-sm">
+            <div className="flex items-center gap-2 text-amber-800">
+              <ShieldAlert className="w-4 h-4 shrink-0" />
+              <span>Your email isn&apos;t verified yet.</span>
+            </div>
+            <Link
+              to="/verify-email"
+              className="shrink-0 px-3 py-1 rounded-lg bg-amber-500 text-white text-xs font-medium hover:bg-amber-600 transition-colors"
+            >
+              Verify now
+            </Link>
+          </div>
+        </div>
+      )}
       <header className="fixed top-0 left-0 right-0 z-40 bg-white border-b border-gray-200 shadow-sm">
         <div className="mx-auto max-w-full px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">

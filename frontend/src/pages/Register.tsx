@@ -64,7 +64,7 @@ export default function Register() {
 
       document.cookie = `sadhan_token=${data.token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
 
-      navigate("/dashboard");
+      navigate("/verify-email");
     } catch (err: any) {
       setError(err.message || "Registration failed");
       setLoading(false);
