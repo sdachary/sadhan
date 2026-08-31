@@ -1,6 +1,7 @@
 
 import { useState, useCallback } from "react";
 import { ChevronLeft, Check } from "lucide-react";
+import { CompassRung } from "./CompassRung";
 import Step1Roles from "./Step1Roles";
 import Step2Location from "./Step2Location";
 import Step3Experience from "./Step3Experience";
@@ -32,11 +33,12 @@ interface OnboardingData {
   flexibility: string;
   enrichedSkills: string[];
   enrichedRoles: string[];
+  rung: string;
   [key: string]: any;
 }
 
 interface OnboardingWizardProps {
-  onComplete: () => void;
+  onComplete: (rung?: string) => void;
 }
 
 const STEPS = [
@@ -62,7 +64,7 @@ const STEP_TITLES = [
 ];
 
 export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
-  const [currentStep, setCurrentStep] = useState(1);
+  const [currentStep, setCurrentStep] = useState(0);
   const [data, setData] = useState<OnboardingData>({
     roles: [],
     locations: [],
@@ -79,6 +81,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
     flexibility: "",
     enrichedSkills: [],
     enrichedRoles: [],
+    rung: "free",
   });
 
   const updateData = useCallback((update: Partial<OnboardingData>) => {
@@ -86,6 +89,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
   }, []);
 
   const canProceed = () => {
+    if (currentStep === 0) return !!data.rung;
     switch (currentStep) {
       case 1:
         return data.roles.length > 0;
@@ -109,19 +113,31 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
   };
 
   const handleNext = () => {
+    if (currentStep === 0) {
+      setCurrentStep(1);
+      return;
+    }
     if (currentStep < STEPS.length) {
       setCurrentStep((prev) => prev + 1);
     }
   };
 
   const handleBack = () => {
+    if (currentStep === 1) {
+      setCurrentStep(0);
+      return;
+    }
     if (currentStep > 1) {
       setCurrentStep((prev) => prev - 1);
     }
   };
 
-  const handleComplete = () => {
+  const handleSkip = () => {
     onComplete();
+  };
+
+  const handleComplete = () => {
+    onComplete(data.rung);
   };
 
   const renderStep = () => {
@@ -133,6 +149,15 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
     };
 
     switch (currentStep) {
+      case 0:
+        return (
+          <CompassRung
+            value={data.rung}
+            onChange={(rung) => updateData({ rung })}
+            onSkip={handleSkip}
+            onContinue={handleNext}
+          />
+        );
       case 1:
         return <Step1Roles {...commonProps} />;
       case 2:
@@ -162,65 +187,71 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
           <p className="text-slate-500">Let&apos;s set up your career profile in a few steps</p>
         </div>
 
-        <div className="bg-white shadow-sm rounded-lg p-4 mb-6">
-          <div className="flex items-center justify-between overflow-x-auto">
-            {STEPS.map((step, index) => (
-              <div key={step.id} className="flex items-center shrink-0">
-                <div className="flex flex-col items-center">
-                  <div
-                    className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-all text-sm ${
-                      currentStep > step.id
-                        ? "bg-indigo-600 text-white"
-                        : currentStep === step.id
-                        ? "bg-indigo-100 text-indigo-600"
-                        : "bg-slate-100 text-slate-400"
-                    }`}
-                  >
-                    {currentStep > step.id ? (
-                      <Check className="w-5 h-5" />
-                    ) : (
-                      step.id
-                    )}
+        {currentStep > 0 && (
+          <div className="bg-white shadow-sm rounded-lg p-4 mb-6">
+            <div className="flex items-center justify-between overflow-x-auto">
+              {STEPS.map((step, index) => (
+                <div key={step.id} className="flex items-center shrink-0">
+                  <div className="flex flex-col items-center">
+                    <div
+                      className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-all text-sm ${
+                        currentStep > step.id
+                          ? "bg-indigo-600 text-white"
+                          : currentStep === step.id
+                          ? "bg-indigo-100 text-indigo-600"
+                          : "bg-slate-100 text-slate-400"
+                      }`}
+                    >
+                      {currentStep > step.id ? (
+                        <Check className="w-5 h-5" />
+                      ) : (
+                        step.id
+                      )}
+                    </div>
+                    <span className="text-xs text-slate-500 mt-1 hidden sm:block">{step.title}</span>
                   </div>
-                  <span className="text-xs text-slate-500 mt-1 hidden sm:block">{step.title}</span>
+                  {index < STEPS.length - 1 && (
+                    <div
+                      className={`w-6 sm:w-12 h-0.5 mx-1 sm:mx-2 ${
+                        currentStep > step.id ? "bg-indigo-600" : "bg-slate-200"
+                      }`}
+                    />
+                  )}
                 </div>
-                {index < STEPS.length - 1 && (
-                  <div
-                    className={`w-6 sm:w-12 h-0.5 mx-1 sm:mx-2 ${
-                      currentStep > step.id ? "bg-indigo-600" : "bg-slate-200"
-                    }`}
-                  />
-                )}
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="bg-white shadow-sm rounded-lg p-8">
-          <div className="text-center mb-6">
-            <span className="text-indigo-600 text-sm font-medium tracking-wider uppercase">
-              Step {currentStep} of {STEPS.length}
-            </span>
-            <h2 className="text-2xl font-bold text-slate-900 mt-2">
-              {STEP_TITLES[currentStep - 1]}
-            </h2>
-          </div>
+          {currentStep > 0 && (
+            <div className="text-center mb-6">
+              <span className="text-indigo-600 text-sm font-medium tracking-wider uppercase">
+                Step {currentStep} of {STEPS.length}
+              </span>
+              <h2 className="text-2xl font-bold text-slate-900 mt-2">
+                {STEP_TITLES[currentStep - 1]}
+              </h2>
+            </div>
+          )}
           {renderStep()}
         </div>
 
-        <div className="flex items-center justify-between mt-6 text-slate-500 text-sm">
-          <button
-            onClick={handleBack}
-            disabled={currentStep === 1}
-            className="flex items-center gap-1 hover:text-slate-900 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            Back
-          </button>
-          <span>
-            {currentStep === 1 && "* Required"}
-          </span>
-        </div>
+        {currentStep > 0 && (
+          <div className="flex items-center justify-between mt-6 text-slate-500 text-sm">
+            <button
+              onClick={handleBack}
+              disabled={currentStep <= 1}
+              className="flex items-center gap-1 hover:text-slate-900 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              Back
+            </button>
+            <span>
+              {currentStep === 1 && "* Required"}
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );

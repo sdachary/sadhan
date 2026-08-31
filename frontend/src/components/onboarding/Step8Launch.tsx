@@ -68,6 +68,7 @@ export default function Step8Launch({ data, onBack, onComplete }: StepProps) {
         sectors: data.sectors || [],
         experience: data.experience || "",
         resume: data.resume || null,
+        rung: data.rung || "free",
         huntSettings: {
           autoApply: data.autoApply || false,
           matchThreshold: data.matchThreshold || 70,
