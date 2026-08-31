@@ -78,13 +78,14 @@ export async function generateCoverLetter(
   userProfile: UserProfile,
   jobDetails: JobDetails,
   resumeSummary?: string,
-  options: CoverLetterOptions = {}
+  options: CoverLetterOptions = {},
+  userId?: string
 ): Promise<GenerateCoverResult> {
   const timeoutMs = 60000;
 
   try {
     const prompt = buildCoverLetterPrompt(userProfile, jobDetails, resumeSummary || '', options);
-    
+
     const maxTokens = options.length === 'short' ? 1024 : options.length === 'long' ? 2048 : 1536;
 
     const response = await runAI({
@@ -93,7 +94,7 @@ export async function generateCoverLetter(
       systemPrompt: 'You are a professional cover letter writer. Generate only the cover letter content without any preamble or explanation.',
       temperature: 0.8,
       maxTokens,
-    });
+    }, userId);
 
     if (!response.success || !response.content) {
       return {
@@ -129,7 +130,8 @@ export async function generatePersonalizedCover(
   userProfile: UserProfile,
   jobDetails: JobDetails,
   resumeContent: string,
-  options: CoverLetterOptions = {}
+  options: CoverLetterOptions = {},
+  userId?: string
 ): Promise<GenerateCoverResult> {
   const maxLength = options.length === 'short' ? 500 : options.length === 'long' ? 2000 : 1000;
 
@@ -154,7 +156,7 @@ Write a ${options.tone || 'professional'} cover letter (max ${maxLength} charact
       systemPrompt: 'You are a professional cover letter writer. Return only the cover letter content.',
       temperature: 0.8,
       maxTokens: Math.ceil(maxLength / 2),
-    });
+    }, userId);
 
     if (!response.success || !response.content) {
       return {

@@ -95,7 +95,7 @@ export async function POST(request: Request) {
         try {
           const resumeResponse = await fetch(profileData.resume_url);
           const resumeContent = await resumeResponse.text();
-          const tailoredResult = await tailorResume(resumeContent, jobDescription);
+          const tailoredResult = await tailorResume(resumeContent, jobDescription, undefined, user.id);
           if (tailoredResult.success && tailoredResult.tailoredContent) {
             documents.resume = tailoredResult.tailoredContent;
           }
@@ -109,7 +109,8 @@ export async function POST(request: Request) {
           { name: profileData.name || 'Candidate', email: profileData.email, phone: profileData.phone },
           { title: jobTitle, company: jobCompany, description: jobDescription },
           profileData.preferences?.resume_summary || '',
-          { tone: 'professional', length: 'medium' }
+          { tone: 'professional', length: 'medium' },
+          user.id
         );
         if (coverResult.success && coverResult.content) {
           documents.coverLetter = coverResult.content;

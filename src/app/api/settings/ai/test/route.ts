@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import { getAuthUser } from '@/lib/auth/auth';
+import { getSupabase } from '@/lib/db/supabase';
+import { decryptPassword, validateEncryptedData } from '@/lib/security/credential-vault';
 
 const PROVIDER_URLS: Record<string, string> = {
   groq: 'https://api.groq.com/openai/v1/chat/completions',
@@ -39,14 +42,51 @@ function getRequestBody(provider: string): string {
   }
 }
 
+function sanitizeErrorMessage(message: string, inputKey?: string): string {
+  if (!message) return 'Unknown error';
+  let sanitized = message;
+  if (inputKey) {
+    sanitized = sanitized.replace(new RegExp(inputKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), '[REDACTED]');
+  }
+  sanitized = sanitized.replace(/[A-Za-z0-9_-]{20,}/g, '[REDACTED]');
+  return sanitized;
+}
+
+async function loadUserApiKey(userId: string, provider: string): Promise<string | null> {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+
+  const { data, error } = await supabase
+    .from('user_ai_settings')
+    .select('api_key_encrypted, provider')
+    .eq('user_id', userId)
+    .single();
+
+  if (error || !data) return null;
+  if (data.provider !== provider) return null;
+
+  try {
+    const encryptedData = JSON.parse(data.api_key_encrypted);
+    if (!validateEncryptedData(encryptedData)) return null;
+    return await decryptPassword(encryptedData);
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(request: Request) {
   try {
+    const user = await getAuthUser(request);
+    if (!user) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
+
     const body = await request.json();
     const { provider, apiKey } = body;
 
-    if (!provider || !apiKey) {
+    if (!provider) {
       return NextResponse.json(
-        { success: false, error: 'Provider and API key are required' },
+        { success: false, error: 'Provider is required' },
         { status: 400 }
       );
     }
@@ -59,6 +99,17 @@ export async function POST(request: Request) {
       );
     }
 
+    let keyToUse = apiKey?.trim();
+    if (!keyToUse) {
+      keyToUse = await loadUserApiKey(user.id, provider);
+      if (!keyToUse) {
+        return NextResponse.json(
+          { success: false, error: 'No API key stored for this provider' },
+          { status: 400 }
+        );
+      }
+    }
+
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
 
@@ -66,12 +117,12 @@ export async function POST(request: Request) {
       const startTime = Date.now();
       const testBody = getRequestBody(provider);
       const fetchUrl = provider === 'gemini'
-        ? `${url}?key=${apiKey}`
+        ? `${url}?key=${keyToUse}`
         : url;
 
       const response = await fetch(fetchUrl, {
         method: 'POST',
-        headers: getHeaders(provider, apiKey),
+        headers: getHeaders(provider, keyToUse),
         body: testBody,
         signal: controller.signal,
       });
@@ -87,9 +138,10 @@ export async function POST(request: Request) {
       }
 
       const errorData = await response.json().catch(() => ({}));
-      const errorMessage = errorData.error?.message
+      const rawErrorMessage = errorData.error?.message
         || errorData.error?.toString()
         || `HTTP ${response.status}`;
+      const errorMessage = sanitizeErrorMessage(rawErrorMessage, keyToUse);
 
       return NextResponse.json({
         success: false,
@@ -103,7 +155,7 @@ export async function POST(request: Request) {
   } catch (error: any) {
     const message = error.name === 'AbortError'
       ? 'Connection timed out (10s)'
-      : error.message || 'Unknown error';
+      : sanitizeErrorMessage(error.message || 'Unknown error');
     return NextResponse.json({
       success: false,
       error: message,

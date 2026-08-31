@@ -17,6 +17,8 @@ export default function SettingsPage() {
   const { user, loading: authLoading } = useAuth();
   const [provider, setProvider] = useState('groq');
   const [apiKey, setApiKey] = useState('');
+  const [hasStoredKey, setHasStoredKey] = useState(false);
+  const [maskedKey, setMaskedKey] = useState<string | null>(null);
   const [model, setModel] = useState('llama-3.3-70b-versatile');
   const [showKey, setShowKey] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -45,8 +47,9 @@ export default function SettingsPage() {
         const json = await res.json();
         if (json.success && json.settings) {
           setProvider(json.settings.provider);
-          setApiKey(json.settings.apiKey);
           setModel(json.settings.model);
+          setHasStoredKey(!!json.settings.hasKey);
+          setMaskedKey(json.settings.maskedKey || null);
         }
       } catch (err) {
         console.error('Failed to fetch settings:', err);
@@ -65,14 +68,14 @@ export default function SettingsPage() {
   }, [user, authLoading]);
 
   const handleTest = async () => {
-    if (!apiKey.trim()) return;
+    if (!apiKey.trim() && !hasStoredKey) return;
     setTesting(true);
     setTestResult(null);
     try {
       const res = await fetch('/api/settings/ai/test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ provider, apiKey }),
+        body: JSON.stringify(apiKey.trim() ? { provider, apiKey } : { provider }),
       });
       const json = await res.json();
       setTestResult({ success: json.success, message: json.message });
@@ -84,18 +87,20 @@ export default function SettingsPage() {
   };
 
   const handleSave = async () => {
-    if (!apiKey.trim()) return;
+    if (!apiKey.trim() && !hasStoredKey) return;
     setSaving(true);
     setSaveResult(null);
     try {
       const res = await fetch('/api/settings/ai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ provider, apiKey: apiKey.trim(), model }),
+        body: JSON.stringify(apiKey.trim() ? { provider, apiKey: apiKey.trim(), model } : { provider, model }),
       });
       const json = await res.json();
       setSaveResult({ success: json.success, message: json.message });
       if (json.success) {
+        setApiKey('');
+        setHasStoredKey(true);
         setTimeout(() => setSaveResult(null), 3000);
       }
     } catch (err) {
@@ -203,7 +208,7 @@ export default function SettingsPage() {
                 type={showKey ? "text" : "password"}
                 value={apiKey}
                 onChange={e => { setApiKey(e.target.value); setTestResult(null); }}
-                placeholder="sk-..."
+                placeholder={maskedKey ? maskedKey : "sk-..."}
                 className="w-full px-4 py-2.5 pr-10 rounded-xl bg-muted border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
               />
               <button
@@ -213,6 +218,9 @@ export default function SettingsPage() {
                 {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
+            {hasStoredKey && (
+              <p className="text-xs text-muted-foreground mt-1.5">A key is stored — leave blank to keep it.</p>
+            )}
           </div>
 
           <div>
@@ -231,7 +239,7 @@ export default function SettingsPage() {
           <div className="flex items-center gap-3">
             <button
               onClick={handleTest}
-              disabled={!apiKey.trim() || testing}
+              disabled={(!apiKey.trim() && !hasStoredKey) || testing}
               className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-muted border border-border text-foreground font-medium hover:bg-muted-foreground/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {testing ? (
@@ -244,7 +252,7 @@ export default function SettingsPage() {
 
             <button
               onClick={handleSave}
-              disabled={!apiKey.trim() || saving}
+              disabled={(!apiKey.trim() && !hasStoredKey) || saving}
               className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-medium hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {saving ? (
