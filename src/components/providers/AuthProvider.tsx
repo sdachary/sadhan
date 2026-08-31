@@ -71,15 +71,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   useEffect(() => {
-    const token = getStoredToken();
-    const storedUser = getStoredUser();
+    let cancelled = false;
+    (async () => {
+      const token = getStoredToken();
+      const storedUser = getStoredUser();
 
-    if (token && storedUser) {
-      setUser(storedUser);
-      updateCookie(token);
-      fetchProfile(storedUser.id);
-    }
-    setLoading(false);
+      if (token && storedUser) {
+        updateCookie(token);
+        await fetchProfile(storedUser.id);
+      }
+      await Promise.resolve();
+      if (!cancelled) setLoading(false);
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   const signOut = async () => {

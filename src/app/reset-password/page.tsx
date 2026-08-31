@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Lock } from "lucide-react";
@@ -12,17 +12,10 @@ export default function ResetPassword() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [resetToken, setResetToken] = useState<string | null>(null);
-  const [initialCheck, setInitialCheck] = useState(true);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const token = params.get('token');
-    if (token) {
-      setResetToken(token);
-    }
-    setInitialCheck(false);
-  }, []);
+  const [resetToken] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    return new URLSearchParams(window.location.search).get("token");
+  });
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,7 +56,7 @@ export default function ResetPassword() {
     }
   };
 
-  if (initialCheck) {
+  if (typeof window === "undefined") {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-foreground font-mono uppercase tracking-widest text-sm">Verifying...</div>
