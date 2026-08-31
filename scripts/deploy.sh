@@ -98,12 +98,12 @@ create_release_dir() {
     REMOTE_RELEASE="$RELEASE_DIR/$TIMESTAMP"
 
     if [[ "$DRY_RUN" == true ]]; then
-        info "[dry-run] Would create release dir: $REMOTE_RELEASE"
+        info "[dry-run] Would create release dir: $REMOTE_RELEASE" >&2
         echo "$REMOTE_RELEASE"
         return 0
     fi
 
-    log "Creating release directory on $DEPLOY_HOST: $REMOTE_RELEASE"
+    log "Creating release directory on $DEPLOY_HOST: $REMOTE_RELEASE" >&2
     ssh "$DEPLOY_HOST" "mkdir -p '$REMOTE_RELEASE'"
     echo "$REMOTE_RELEASE"
 }
