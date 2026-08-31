@@ -22,7 +22,7 @@ export async function POST(request: Request) {
         preferences: preferences || {},
         updated_at: new Date().toISOString()
       })
-      .eq('user_id', user_id)
+      .eq('id', user_id)
       .select()
       .single();
 

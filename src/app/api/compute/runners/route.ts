@@ -61,7 +61,7 @@ export async function POST(request: Request) {
     const { data: profileData } = await supabase
       .from('user_profiles')
       .select('id')
-      .eq('user_id', user.id)
+      .eq('id', user.id)
       .single();
 
     const profileId = profileData?.id || user.id;

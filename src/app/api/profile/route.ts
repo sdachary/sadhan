@@ -24,8 +24,8 @@ export async function GET(request: Request) {
     if (resumeUrl) {
       query = query.eq('resume_url', resumeUrl);
     } else {
-      // Get profile by user_id for authenticated user
-      query = query.eq('user_id', user.id);
+      // Get profile by id (user_profiles.id is the Better-Auth user id)
+      query = query.eq('id', user.id);
     }
 
     const { data, error } = await query.single();
@@ -117,7 +117,7 @@ export async function PUT(request: Request) {
     const { data, error } = await supabase
       .from('user_profiles')
       .update(updateData)
-      .eq('user_id', user_id)
+      .eq('id', user_id)
       .select()
       .single();
 
