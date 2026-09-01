@@ -8,7 +8,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Email required" }, { status: 400 });
     }
 
-    const origin = process.env.APP_URL || request.headers.get('origin') || 'https://sadhan.pages.dev';
+    const origin = process.env.SADHAN_APP_URL || request.headers.get('origin') || 'https://sadhan.pages.dev';
     const baRes = await forgotPassword(email, `${origin}/reset-password`);
 
     if (!baRes.ok) {
