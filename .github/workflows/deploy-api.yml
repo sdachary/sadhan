@@ -19,12 +19,11 @@ on:
       - next.config.mjs
       - tsconfig.json
       - '.env.example'
-    paths-ignore:
-      - frontend/**
-      - 'docs/**'
-      - '*.md'
-      - '.github/**'
-      - 'scripts/**'
+      - '!frontend/**'
+      - '!docs/**'
+      - '!*.md'
+      - '!.github/**'
+      - '!scripts/**'
 
 concurrency:
   group: deploy-sadhan-api
