@@ -1,0 +1,72 @@
+name: Deploy sadhan API
+
+# Deploys the Next.js API (standalone build) to oradb on push to main.
+# Only when API-relevant paths change — frontend/ + docs/ pushes are handled
+# separately (CF Pages auto-builds the SPA; docs are CI-ignored).
+#
+# The runner connects to oradb as ubuntu@140.245.227.176 using the gated
+# deploy key (see scripts/sadhan-deploy-gate.sh). scripts/deploy.sh does the
+# build, health-gated release flip, restart, and auto-rollback on failure.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/**
+      - package.json
+      - package-lock.json
+      - next.config.mjs
+      - tsconfig.json
+      - '.env.example'
+    paths-ignore:
+      - frontend/**
+      - 'docs/**'
+      - '*.md'
+      - '.github/**'
+      - 'scripts/**'
+
+concurrency:
+  group: deploy-sadhan-api
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Configure SSH (gated deploy key -> oradb)
+        env:
+          DEPLOY_KEY: ${{ secrets.SADHAN_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          umask 077
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          ssh-keyscan -H 140.245.227.176 >> ~/.ssh/known_hosts 2>/dev/null
+          cat > ~/.ssh/config <<'EOF'
+          Host oradb
+            HostName 140.245.227.176
+            User ubuntu
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+          EOF
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/config
+
+      - name: Deploy (build -> rsync release -> flip current -> restart -> health gate)
+        run: ./scripts/deploy.sh
+        env:
+          DEPLOY_HOST: oradb
+          SERVICE: sadhan
+          HEALTH_URL: http://127.0.0.1:4002/api/health
