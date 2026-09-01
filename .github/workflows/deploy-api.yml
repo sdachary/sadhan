@@ -9,6 +9,7 @@ name: Deploy sadhan API
 # build, health-gated release flip, restart, and auto-rollback on failure.
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
