@@ -1,35 +1,17 @@
 
-import { useState, useEffect } from "react";
 import { StatsCards } from "@/components/dashboard/StatsCards";
 import { RecommendedJobs } from "@/components/dashboard/RecommendedJobs";
 import { PendingApprovals } from "@/components/dashboard/PendingApprovals";
 import { QuickActions } from "@/components/dashboard/QuickActions";
 import { Link } from "react-router-dom";
 import { Briefcase, ArrowRight, Search, FileText, Layers } from "lucide-react";
-import { getAuthHeader } from '@/lib/db/supabase';
+import { useAuth } from "@/components/providers/AuthProvider";
 import { AISettingsBanner } from "@/components/settings/AISettingsBanner";
 
 export default function Home() {
-  const [isActive, setIsActive] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-
-  useEffect(() => {
-    const initProfile = async () => {
-      try {
-        const headers = await getAuthHeader();
-        if (!("Authorization" in headers)) return;
-        const res = await fetch("/api/profile", { headers });
-        const data = await res.json();
-        if (data.profile && data.profile.user_id) {
-          setIsActive(data.profile.is_active || false);
-          setIsLoggedIn(true);
-        }
-      } catch (err) {
-        console.error("Profile init error:", err);
-      }
-    };
-    initProfile();
-  }, []);
+  const { user, profile, loading } = useAuth();
+  const isLoggedIn = !!user;
+  const isActive = profile?.is_active || false;
 
   if (!isLoggedIn) {
     return (

@@ -8,6 +8,4 @@ jobs:
   ci:
     uses: sdachary/portfolio/.github/workflows/ci-reusable.yml@main
     with:
-      # Frontend is a separate npm project (own lockfile). The reusable CI's
-      # root `npm ci` doesn't install it, so install + typecheck it here.
       typecheck-cmd: 'cd frontend && npm ci && npm run typecheck'

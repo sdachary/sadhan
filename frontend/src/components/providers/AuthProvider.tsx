@@ -12,6 +12,7 @@ interface Profile {
   name?: string;
   email?: string;
   user_id?: string;
+  is_active?: boolean;
 }
 
 interface AuthContextType {
@@ -19,7 +20,7 @@ interface AuthContextType {
   profile: Profile | null;
   loading: boolean;
   signOut: () => Promise<void>;
-  refreshProfile: () => Promise<void>;
+  refreshProfile: () => Promise<boolean>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -44,7 +45,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchProfile = async (userId: string) => {
+  const fetchProfile = async (userId: string): Promise<boolean> => {
     try {
       const token = getStoredToken();
       const res = await fetch("/api/profile", {
@@ -53,11 +54,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const data = await res.json();
       if (data.success && data.profile) {
         setProfile(data.profile);
+        return true;
       } else {
         setProfile(null);
+        return false;
       }
     } catch (err) {
       console.error("Error fetching profile:", err);
+      return false;
     }
   };
 
@@ -76,7 +80,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (token && storedUser) {
       setUser(storedUser);
       updateCookie(token);
-      fetchProfile(storedUser.id);
+      fetchProfile(storedUser.id).then((ok) => {
+        if (!ok) {
+          localStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem(USER_KEY);
+          setUser(null);
+          setProfile(null);
+          updateCookie(null);
+        }
+      });
     }
     setLoading(false);
   }, []);
@@ -103,7 +115,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       profile,
       loading,
       signOut,
-      refreshProfile: () => user ? fetchProfile(user.id) : Promise.resolve()
+      refreshProfile: () => user ? fetchProfile(user.id) : Promise.resolve(false)
     }}>
       {children}
     </AuthContext.Provider>
