@@ -7,7 +7,7 @@
 | Layer | Technology |
 |-------|-----------|
 | Runtime | Node.js (oradb VM) |
-| Framework | Next.js 16 |
+| Framework | Next.js 15 |
 | Database | Supabase (self-hosted PG 16, India VM) |
 | Auth | Better-Auth (oradb:4000) |
 | Deploy | SPA on sadhan.pages.dev (CF Pages); API on oradb :4002 |
