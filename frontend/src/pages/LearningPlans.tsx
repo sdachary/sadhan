@@ -224,7 +224,7 @@ export default function LearningPlansPage() {
           {plans.map((plan) => (
             <Link
               key={plan.id}
-              href={`/learning-plans/${plan.id}`}
+               to={`/learning-plans/${plan.id}`}
               className="block bg-white rounded-xl border border-border p-5 hover:border-accent/30 hover:shadow-sm transition-all"
             >
               <div className="flex items-start justify-between gap-4">

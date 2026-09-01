@@ -135,7 +135,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       >
         <nav className="p-4 space-y-1">
           <Link
-            href="/"
+             to="/"
             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -144,7 +144,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             Dashboard
           </Link>
           <Link
-            href="/applications"
+             to="/applications"
             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -153,7 +153,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             Applications
           </Link>
           <Link
-            href="/jobs"
+             to="/jobs"
             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -162,7 +162,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             Find Jobs
           </Link>
           <Link
-            href="/analytics"
+             to="/analytics"
             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -171,7 +171,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             Analytics
           </Link>
           <Link
-            href="/settings"
+             to="/settings"
             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

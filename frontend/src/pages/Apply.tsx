@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft, Sparkles, FileText, Send, Check, Loader2,
   AlertTriangle, BookOpen, Target, TrendingUp, Briefcase
@@ -27,7 +27,7 @@ interface GapAnalysis {
 
 export default function ApplyPage() {
   const navigate = useNavigate();
-  const searchParams = useSearchParams();
+  const [searchParams] = useSearchParams();
 
   const [step, setStep] = useState<Step>("input");
   const [jobUrl, setJobUrl] = useState(searchParams.get("url") || "");
@@ -133,7 +133,7 @@ export default function ApplyPage() {
   return (
     <div className="max-w-4xl mx-auto px-6 py-8">
       <Link
-        href="/jobs"
+         to="/jobs"
         className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-6"
       >
         <ArrowLeft size={16} />
@@ -238,7 +238,7 @@ export default function ApplyPage() {
 
           <div className="flex gap-3 pt-2">
             <button
-              onClick={() => router.back()}
+              onClick={() => navigate(-1)}
               className="px-6 py-2.5 rounded-lg bg-muted text-muted-foreground font-medium hover:bg-muted/80 transition-colors"
             >
               Cancel
@@ -480,14 +480,14 @@ export default function ApplyPage() {
           </p>
           <div className="flex items-center justify-center gap-3">
             <Link
-              href="/applications"
+               to="/applications"
               className="px-6 py-2.5 bg-accent text-white rounded-lg font-medium hover:bg-accent/90 transition-colors shadow-sm"
             >
               <Briefcase size={18} className="inline mr-2" />
               View Applications
             </Link>
             <Link
-              href="/jobs"
+               to="/jobs"
               className="px-6 py-2.5 bg-muted text-muted-foreground rounded-lg font-medium hover:bg-muted/80 transition-colors"
             >
               Browse More Jobs

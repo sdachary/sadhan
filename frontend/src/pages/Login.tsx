@@ -32,7 +32,7 @@ export default function LoginPage() {
       const redirect = params.get('redirect') || '/dashboard';
       navigate(redirect);
     }
-  }, [user, router]);
+  }, [user, navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,7 +96,7 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-background px-6">
       <div className="w-full max-w-md">
         <Link 
-          href="/" 
+           to="/" 
           className="inline-flex items-center gap-2 text-muted-foreground hover:text-accent mb-8 transition-colors"
         >
           <ArrowLeft size={16} />

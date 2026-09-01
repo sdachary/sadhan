@@ -43,7 +43,7 @@ export function AISettingsBanner() {
             Set up your own AI provider API key to enable AI-powered resume matching, cover letter generation, and personalized job recommendations.
           </p>
           <Link
-            href="/settings"
+             to="/settings"
             className="inline-flex items-center gap-1 mt-2 text-sm font-medium text-indigo-600 hover:text-indigo-700"
           >
             Go to Settings

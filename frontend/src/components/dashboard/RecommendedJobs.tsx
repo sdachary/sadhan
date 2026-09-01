@@ -91,7 +91,7 @@ export function RecommendedJobs() {
           </h2>
         </div>
         <Link
-          href="/jobs"
+           to="/jobs"
           className="text-sm text-indigo-600 hover:text-indigo-700 font-medium"
         >
           View all
@@ -102,7 +102,7 @@ export function RecommendedJobs() {
         {jobs.map((job) => (
           <Link
             key={job.id}
-            href={`/jobs/${job.id}`}
+             to={`/jobs/${job.id}`}
             className="block p-4 rounded-lg bg-slate-50 hover:bg-indigo-50 transition-all group"
           >
             <div className="flex items-start justify-between gap-4">

@@ -74,7 +74,7 @@ export default function ResetPassword() {
     <div className="min-h-screen flex items-center justify-center bg-background px-6">
       <div className="w-full max-w-md">
         <Link 
-          href="/login" 
+           to="/login" 
           className="inline-flex items-center gap-2 text-muted-foreground hover:text-accent mb-8 transition-colors"
         >
           <ArrowLeft size={16} />
@@ -102,7 +102,7 @@ export default function ResetPassword() {
                 Password updated successfully! Redirecting to login...
               </div>
               <Link 
-                href="/login"
+                 to="/login"
                 className="text-accent hover:underline font-mono uppercase tracking-widest text-sm"
               >
                 Go to Login Now
@@ -148,7 +148,7 @@ export default function ResetPassword() {
             <div className="text-center py-4">
               <p className="text-muted-foreground mb-4">Invalid or expired reset link.</p>
               <Link 
-                href="/login" 
+                 to="/login" 
                 className="text-accent hover:underline font-mono uppercase tracking-widest text-sm"
               >
                 Back to Login

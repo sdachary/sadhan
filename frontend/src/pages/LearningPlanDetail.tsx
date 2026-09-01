@@ -1,7 +1,6 @@
 
 import { useState, useEffect, use } from "react";
-import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft, BookOpen, Clock, Target, AlertTriangle,
   ExternalLink, Trash2, Loader2, Check
@@ -138,7 +137,7 @@ export default function LearningPlanDetailPage() {
   return (
     <div className="max-w-4xl mx-auto px-6 py-8">
       <Link
-        href="/learning-plans"
+         to="/learning-plans"
         className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-6"
       >
         <ArrowLeft size={16} />

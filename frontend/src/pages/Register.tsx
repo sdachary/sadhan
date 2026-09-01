@@ -23,7 +23,7 @@ export default function Register() {
     if (user) {
       navigate('/dashboard');
     }
-  }, [user, router]);
+  }, [user, navigate]);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,7 +75,7 @@ export default function Register() {
     <div className="min-h-screen flex items-center justify-center bg-background px-6">
       <div className="w-full max-w-md">
         <Link 
-          href="/" 
+           to="/" 
           className="inline-flex items-center gap-2 text-muted-foreground hover:text-accent mb-8 transition-colors"
         >
           <ArrowLeft size={16} />

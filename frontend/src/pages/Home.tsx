@@ -54,14 +54,14 @@ export default function Home() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
-                href="/register"
+                 to="/register"
                 className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-accent text-accent-foreground rounded-lg font-bold hover:opacity-90 transition-all shadow-sm"
               >
                 <FileText className="w-5 h-5" />
                 Create Account
               </Link>
               <Link
-                href="/login"
+                 to="/login"
                 className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-muted text-foreground rounded-lg font-bold hover:bg-border transition-all"
               >
                 <Layers className="w-5 h-5" />
@@ -154,7 +154,7 @@ export default function Home() {
               Ready for a change? Let Sadhan discover positions that match your expertise and ambition.
             </p>
             <Link
-              href="/jobs"
+               to="/jobs"
               className="inline-flex items-center gap-3 px-8 py-4 bg-white text-accent rounded-lg font-bold hover:bg-white/90 transition-all shadow-sm"
             >
               <Briefcase className="w-5 h-5" />

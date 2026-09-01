@@ -109,7 +109,7 @@ export const Header = () => {
                     <div className="text-xs text-muted-foreground truncate">{displayProfile?.email}</div>
                   </div>
                   <Link
-                    href="/onboarding"
+                     to="/onboarding"
                     className="flex items-center gap-3 px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                     onClick={() => setMenuOpen(false)}
                   >
@@ -117,7 +117,7 @@ export const Header = () => {
                     Profile
                   </Link>
                   <Link
-                    href="/onboarding"
+                     to="/onboarding"
                     className="flex items-center gap-3 px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                     onClick={() => setMenuOpen(false)}
                   >
@@ -138,7 +138,7 @@ export const Header = () => {
             </div>
           ) : (
             <Link
-              href="/login"
+               to="/login"
               className="px-5 py-2 text-sm font-semibold bg-accent text-white rounded-full hover:bg-accent/90 shadow-sm shadow-accent/20 transition-all active:scale-95"
             >
               Sign In

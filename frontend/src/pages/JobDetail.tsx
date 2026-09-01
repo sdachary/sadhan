@@ -1,7 +1,7 @@
 
 
 import { useState, useEffect, use } from "react";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { MapPin, Building2, DollarSign, Calendar, ArrowLeft, Send } from "lucide-react";
 import { ApplyModal } from "@/components/applications/ApplyModal";
 
@@ -97,7 +97,7 @@ export default function JobDetailsPage() {
   return (
     <div className="max-w-4xl mx-auto px-6 py-8">
       <Link
-        href="/jobs"
+         to="/jobs"
         className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700 transition-colors mb-6"
       >
         <ArrowLeft size={16} />
