@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from '@/lib/db/supabase';
 import { encryptPassword, EncryptedData } from "@/lib/security/credential-vault";
+import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 
 const VALID_PORTALS = ['linkedin', 'indeed', 'naukri', 'glassdoor', 'foundit'] as const;
 type PortalType = typeof VALID_PORTALS[number];
 
 interface ConnectRequest {
-  userId: string;
   portal: string;
   email: string;
   password: string;
@@ -19,12 +19,13 @@ function isValidPortal(portal: string): portal is PortalType {
 
 export async function POST(request: Request) {
   try {
+    const user = await requireAuth(request);
     const body: ConnectRequest = await request.json();
-    const { userId, portal, email, password } = body;
+    const { portal, email, password } = body;
 
-    if (!userId || !portal || !email || !password) {
+    if (!portal || !email || !password) {
       return NextResponse.json(
-        { success: false, error: 'userId, portal, email, and password are required' },
+        { success: false, error: 'portal, email, and password are required' },
         { status: 400 }
       );
     }
@@ -55,7 +56,7 @@ export async function POST(request: Request) {
     const { data: existingData, error: fetchError } = await supabase
       .from('portal_credentials')
       .select('id')
-      .eq('user_id', userId)
+      .eq('user_id', user.id)
       .eq('portal', normalizedPortal)
       .single();
 
@@ -82,7 +83,7 @@ export async function POST(request: Request) {
       const { data, error } = await supabase
         .from('portal_credentials')
         .insert({
-          user_id: userId,
+          user_id: user.id,
           portal: normalizedPortal,
           email,
           password_encrypted: encryptedDataString,
@@ -97,7 +98,7 @@ export async function POST(request: Request) {
     const { data: profileData, error: profileError } = await supabase
       .from('user_profiles')
       .select('connected_portals')
-      .eq('id', userId)
+      .eq('id', user.id)
       .single();
 
     if (profileError && profileError.code !== 'PGRST116') {
@@ -115,7 +116,7 @@ export async function POST(request: Request) {
         connected_portals: currentPortals,
         updated_at: new Date().toISOString(),
       })
-      .eq('id', userId);
+      .eq('id', user.id);
 
     return NextResponse.json({
       success: true,
@@ -129,6 +130,9 @@ export async function POST(request: Request) {
     });
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     console.error('[PortalConnect] Error:', error);
     return NextResponse.json(
       { success: false, error: error.message || 'Failed to connect portal' },

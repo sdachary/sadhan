@@ -1,13 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 
 export async function POST(request: NextRequest) {
   try {
+    const user = await requireAuth(request);
     const body = await request.json();
-    const { options, userId } = body;
+    const { options } = body;
 
-    const { getCareerOpsConfig, setCareerOpsConfig } = await import('@/lib/career-ops/config');
-    const config = getCareerOpsConfig(userId || 'default');
+    const { getCareerOpsConfig } = await import('@/lib/career-ops/config');
+    const config = getCareerOpsConfig(user.id);
 
     if (!config) {
       return NextResponse.json(
@@ -27,6 +29,9 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     console.error('CV Generate API error:', error);
     return NextResponse.json(
       { error: 'Failed to generate CV', details: error instanceof Error ? error.message : 'Unknown error' },

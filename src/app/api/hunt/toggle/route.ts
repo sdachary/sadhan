@@ -1,24 +1,22 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from '@/lib/db/supabase';
+import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 
 export async function POST(request: Request) {
   try {
-    const { resumeUrl, active } = await request.json();
+    const user = await requireAuth(request);
+    const { active } = await request.json();
 
     const supabase = getSupabase();
   if (!supabase) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
 
-    if (!resumeUrl) {
-      return NextResponse.json({ error: "Resume URL is required to toggle hunt" }, { status: 400 });
-    }
-
     const { data, error } = await supabase
       .from('user_profiles')
       .update({ is_active: !!active })
-      .eq('resume_url', resumeUrl)
+      .eq('id', user.id)
       .select();
 
     if (error) throw error;
@@ -26,6 +24,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, active: !!active, profile: data[0] });
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     console.error("Hunt Toggle error:", error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }

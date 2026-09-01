@@ -1,20 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireConsent } from '@/lib/dpdp/consent-check';
+import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 
 export async function POST(request: NextRequest) {
   try {
+    const user = await requireAuth(request);
     const body = await request.json();
-    const { jobUrl, jobDescription, userId } = body;
+    const { jobUrl, jobDescription } = body;
 
-    if (userId) {
-      const consent = await requireConsent(userId, 'ai_processing');
-      if (!consent.ok) {
-        return NextResponse.json({
-          success: false, error: 'AI processing consent required',
-          missing: consent.missing,
-        }, { status: 403 });
-      }
+    const consent = await requireConsent(user.id, 'ai_processing');
+    if (!consent.ok) {
+      return NextResponse.json({
+        success: false, error: 'AI processing consent required',
+        missing: consent.missing,
+      }, { status: 403 });
     }
 
     if (!jobDescription) {
@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { getCareerOpsConfig } = await import('@/lib/career-ops/config');
-    const config = getCareerOpsConfig(userId || 'default');
+    const config = getCareerOpsConfig(user.id);
 
     if (!config) {
       return NextResponse.json(
@@ -34,12 +34,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Try AI evaluation first, fall back to keyword
     const { evaluateJobAI } = await import('@/lib/career-ops/evaluate-ai');
     const companyName = body.companyName || '';
     const jobTitle = body.jobTitle || '';
 
-    if (jobUrl && companyName && jobTitle && userId) {
+    if (jobUrl && companyName && jobTitle) {
       const aiResult = await evaluateJobAI(jobUrl, jobDescription, companyName, jobTitle, config);
       return NextResponse.json({ ...aiResult, ai: true });
     }
@@ -49,6 +48,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ ...result, ai: false });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     console.error('Evaluate API error:', error);
     return NextResponse.json(
       { error: 'Failed to evaluate job', details: error instanceof Error ? error.message : 'Unknown error' },

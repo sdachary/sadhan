@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from '@/lib/db/supabase';
+import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 
 export async function GET(
@@ -7,6 +8,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const user = await requireAuth(request);
     const { id } = await params;
 
     const supabase = getSupabase();
@@ -22,6 +24,7 @@ export async function GET(
       .from('applications')
       .select('*')
       .eq('id', id)
+      .eq('user_id', user.id)
       .single();
 
     if (error) {
@@ -34,6 +37,9 @@ export async function GET(
     return NextResponse.json({ data });
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     console.error("Application GET error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
@@ -44,6 +50,7 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const user = await requireAuth(request);
     const { id } = await params;
     const body = await request.json();
     const { status, cover_letter, notes, match_score, job_url, location, salary_range, source } = body;
@@ -74,6 +81,7 @@ export async function PUT(
       .from('applications')
       .update(updateData)
       .eq('id', id)
+      .eq('user_id', user.id)
       .select()
       .single();
 
@@ -87,6 +95,9 @@ export async function PUT(
     return NextResponse.json({ success: true, data });
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     console.error("Application PUT error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
@@ -97,6 +108,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const user = await requireAuth(request);
     const { id } = await params;
 
     const supabase = getSupabase();
@@ -111,7 +123,8 @@ export async function DELETE(
     const { error } = await supabase
       .from('applications')
       .delete()
-      .eq('id', id);
+      .eq('id', id)
+      .eq('user_id', user.id);
 
     if (error) {
       if (error.code === 'PGRST116') {
@@ -123,6 +136,9 @@ export async function DELETE(
     return NextResponse.json({ success: true });
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     console.error("Application DELETE error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

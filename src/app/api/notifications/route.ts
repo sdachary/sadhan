@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from '@/lib/db/supabase';
+import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 
 export type ActivityType = 'job_found' | 'match_ready' | 'needs_review' | 'applied' | 'interview' | 'offer' | 'rejected';
@@ -8,22 +9,19 @@ const VALID_ACTIVITY_TYPES: ActivityType[] = ['job_found', 'match_ready', 'needs
 
 export async function GET(request: Request) {
   try {
+    const user = await requireAuth(request);
     const { searchParams } = new URL(request.url);
     const unread_only = searchParams.get('unread_only') === 'true';
     const limit = parseInt(searchParams.get('limit') || '50');
     const offset = parseInt(searchParams.get('offset') || '0');
-    const userId = searchParams.get('user_id');
 
     const supabase = getSupabase();
   if (!supabase) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
 
-    let query = supabase.from('activities').select('*', { count: 'exact' });
-
-    if (userId) {
-      query = query.eq('user_id', userId);
-    }
+    let query = supabase.from('activities').select('*', { count: 'exact' })
+      .eq('user_id', user.id);
 
     if (unread_only) {
       query = query.eq('read', false);
@@ -39,7 +37,7 @@ export async function GET(request: Request) {
       .from('activities')
       .select('*', { count: 'exact', head: true })
       .eq('read', false)
-      .eq('user_id', userId || 'not-null');
+      .eq('user_id', user.id);
 
     return NextResponse.json({
       success: true,
@@ -49,6 +47,9 @@ export async function GET(request: Request) {
     });
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     console.error("Notifications GET error:", error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
@@ -56,16 +57,17 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const user = await requireAuth(request);
     const body = await request.json();
-    const { user_id, type, message, metadata } = body;
+    const { type, message, metadata } = body;
 
     const supabase = getSupabase();
   if (!supabase) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
 
-    if (!user_id || !type || !message) {
-      return NextResponse.json({ error: "user_id, type, and message are required" }, { status: 400 });
+    if (!type || !message) {
+      return NextResponse.json({ error: "type and message are required" }, { status: 400 });
     }
 
     if (!VALID_ACTIVITY_TYPES.includes(type)) {
@@ -75,7 +77,7 @@ export async function POST(request: Request) {
     const { data, error } = await supabase
       .from('activities')
       .insert({
-        user_id,
+        user_id: user.id,
         type,
         message,
         metadata: metadata || null,
@@ -89,6 +91,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, activity: data });
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     console.error("Notifications POST error:", error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }

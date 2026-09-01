@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { runAI, TaskType } from "@/lib/ai/orchestrator";
 import { getCache, setCache } from '@/lib/ai/ai-cache';
 import { requireConsent } from "@/lib/dpdp/consent-check";
+import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 
 const TIMEOUT_MS = 25000;
@@ -19,6 +20,8 @@ interface RequestBody {
 
 export async function POST(request: Request) {
   try {
+    const user = await requireAuth(request);
+
     let body: RequestBody;
     try {
       body = await request.json();
@@ -36,22 +39,20 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: `Invalid task. Must be one of: ${VALID_TASKS.join(', ')}` }, { status: 400 });
     }
 
-    const userId = request.headers.get("x-user-id") || "anonymous";
+    const userId = user.id;
 
-    if (userId !== "anonymous") {
-      const consent = await requireConsent(userId, 'ai_processing');
-      if (!consent.ok) {
-        return NextResponse.json({
-          success: false,
-          error: 'AI processing requires your consent. Go to Settings → Privacy & Consent to enable it.',
-          provider: 'consent-gate',
-        }, { status: 403 });
-      }
+    const consent = await requireConsent(userId, 'ai_processing');
+    if (!consent.ok) {
+      return NextResponse.json({
+        success: false,
+        error: 'AI processing requires your consent. Go to Settings → Privacy & Consent to enable it.',
+        provider: 'consent-gate',
+      }, { status: 403 });
     }
 
     const cacheKey = useCache ? `${task}:${Buffer.from(prompt).toString('base64').slice(0, 50)}` : null;
 
-    if (cacheKey && userId !== "anonymous") {
+    if (cacheKey) {
       const cached = await getCache(userId, cacheKey);
       if (cached) {
         return NextResponse.json({
@@ -85,7 +86,7 @@ export async function POST(request: Request) {
         }, { status: 500 });
       }
 
-      if (cacheKey && userId !== "anonymous" && result.content) {
+      if (cacheKey && result.content) {
         await setCache(userId, cacheKey, result.content, 24).catch(console.error);
       }
 
@@ -103,6 +104,9 @@ export async function POST(request: Request) {
     }
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     console.error("[AI] Route error:", error);
 
     if (error.name === 'AbortError') {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from '@/lib/db/supabase';
+import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 
 export async function POST(
@@ -7,6 +8,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const user = await requireAuth(request);
     const { id } = await params;
     const body = await request.json();
     const { status } = body;
@@ -24,6 +26,7 @@ export async function POST(
       .from('approval_queue')
       .select('job_id, user_id')
       .eq('id', id)
+      .eq('user_id', user.id)
       .single();
 
     if (fetchError || !approval) {
@@ -65,6 +68,9 @@ export async function POST(
     return NextResponse.json({ success: true });
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     console.error("Approvals POST error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

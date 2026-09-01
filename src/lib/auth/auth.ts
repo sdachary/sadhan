@@ -28,3 +28,18 @@ export async function getAuthUser(request: Request): Promise<{ id: string; email
   }
   return null;
 }
+
+export async function requireAuth(request: Request): Promise<{ id: string; email?: string }> {
+  const user = await getAuthUser(request);
+  if (!user) {
+    throw new AuthError();
+  }
+  return user;
+}
+
+export class AuthError extends Error {
+  constructor() {
+    super('Unauthorized');
+    this.name = 'AuthError';
+  }
+}

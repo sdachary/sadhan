@@ -1,15 +1,13 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from '@/lib/db/supabase';
+import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 
 export async function POST(request: Request) {
   try {
+    const user = await requireAuth(request);
     const body = await request.json();
-    const { user_id, preferences } = body;
-
-    if (!user_id) {
-      return NextResponse.json({ success: false, error: "user_id is required" }, { status: 400 });
-    }
+    const { preferences } = body;
 
     const supabase = getSupabase();
   if (!supabase) {
@@ -22,7 +20,7 @@ export async function POST(request: Request) {
         preferences: preferences || {},
         updated_at: new Date().toISOString()
       })
-      .eq('id', user_id)
+      .eq('id', user.id)
       .select()
       .single();
 
@@ -31,6 +29,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, profile: data });
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     console.error("Preferences POST error:", error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }

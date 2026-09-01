@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from '@/lib/db/supabase';
+import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 
 export async function GET(request: Request) {
   try {
+    const user = await requireAuth(request);
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status');
     const limit = parseInt(searchParams.get('limit') || '20');
@@ -14,7 +16,8 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
 
-    let query = supabase.from('applications').select('*', { count: 'exact' });
+    let query = supabase.from('applications').select('*', { count: 'exact' })
+      .eq('user_id', user.id);
 
     if (status) {
       query = query.eq('status', status);
@@ -34,6 +37,9 @@ export async function GET(request: Request) {
     });
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     console.error("Applications GET error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
@@ -41,6 +47,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const user = await requireAuth(request);
     const body = await request.json();
     const { job_id, company_name, job_title, job_url, documents } = body;
 
@@ -57,6 +64,7 @@ export async function POST(request: Request) {
     const { data, error } = await supabase
       .from('applications')
       .insert({
+        user_id: user.id,
         company_name,
         job_title,
         job_url: job_url || null,
@@ -74,6 +82,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, data }, { status: 201 });
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     console.error("Applications POST error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
@@ -81,6 +92,7 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
+    const user = await requireAuth(request);
     const body = await request.json();
     const { id, status, notes, cover_letter } = body;
 
@@ -102,6 +114,7 @@ export async function PATCH(request: Request) {
       .from('applications')
       .update(updates)
       .eq('id', id)
+      .eq('user_id', user.id)
       .select()
       .single();
 
@@ -110,6 +123,9 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ success: true, data });
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     console.error("Applications PATCH error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
@@ -117,6 +133,7 @@ export async function PATCH(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
+    const user = await requireAuth(request);
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
 
@@ -132,13 +149,17 @@ export async function DELETE(request: Request) {
     const { error } = await supabase
       .from('applications')
       .delete()
-      .eq('id', id);
+      .eq('id', id)
+      .eq('user_id', user.id);
 
     if (error) throw error;
 
     return NextResponse.json({ success: true });
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     console.error("Applications DELETE error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

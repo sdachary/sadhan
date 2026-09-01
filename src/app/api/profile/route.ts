@@ -87,12 +87,13 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
-    const body = await request.json();
-    const { user_id, email, name, preferred_roles, preferred_location, company_types, sectors, experience_level, current_ctc, expected_ctc, skills, match_threshold, preferences } = body;
-
-    if (!user_id) {
-      return NextResponse.json({ success: false, error: "user_id is required" }, { status: 400 });
+    const user = await getAuthUser(request);
+    if (!user) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
+
+    const body = await request.json();
+    const { email, name, preferred_roles, preferred_location, company_types, sectors, experience_level, current_ctc, expected_ctc, skills, match_threshold, preferences } = body;
 
     const supabase = getSupabase();
   if (!supabase) {
@@ -117,7 +118,7 @@ export async function PUT(request: Request) {
     const { data, error } = await supabase
       .from('user_profiles')
       .update(updateData)
-      .eq('id', user_id)
+      .eq('id', user.id)
       .select()
       .single();
 

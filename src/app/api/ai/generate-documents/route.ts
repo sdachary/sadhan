@@ -3,10 +3,10 @@ import { getSupabase } from '@/lib/db/supabase';
 import { requireConsent } from "@/lib/dpdp/consent-check";
 import { tailorResume } from "@/lib/ai/tailor-resume";
 import { generatePersonalizedCover } from "@/lib/ai/generate-cover";
+import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 
 interface GenerateDocumentsRequest {
-  userId: string;
   jobId?: string;
   jobDetails?: {
     title: string;
@@ -23,17 +23,11 @@ interface GenerateDocumentsRequest {
 
 export async function POST(request: Request) {
   try {
+    const user = await requireAuth(request);
     const body: GenerateDocumentsRequest = await request.json();
-    const { userId, jobId, jobDetails, options = {} } = body;
+    const { jobId, jobDetails, options = {} } = body;
 
-    if (!userId) {
-      return NextResponse.json(
-        { success: false, error: 'userId is required' },
-        { status: 400 }
-      );
-    }
-
-    const consent = await requireConsent(userId, 'ai_processing');
+    const consent = await requireConsent(user.id, 'ai_processing');
     if (!consent.ok) {
       return NextResponse.json({
         success: false, error: 'AI processing consent required',
@@ -83,7 +77,7 @@ export async function POST(request: Request) {
     const { data: profileData, error: profileError } = await supabase
       .from('user_profiles')
       .select('name, email, phone, preferences')
-      .eq('id', userId)
+      .eq('id', user.id)
       .single();
 
     if (profileError) {
@@ -96,7 +90,7 @@ export async function POST(request: Request) {
     const { data: applicationData } = await supabase
       .from('applications')
       .select('id, resume_url, documents')
-      .eq('user_id', userId)
+      .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .limit(1)
       .single();
@@ -117,7 +111,7 @@ export async function POST(request: Request) {
             resumeContent,
             resolvedJobDetails?.description ?? '',
             undefined,
-            userId
+            user.id
           );
 
           if (tailoredResult.success && tailoredResult.tailoredContent) {
@@ -149,7 +143,7 @@ export async function POST(request: Request) {
           tone: options.coverLetterTone || 'professional',
           length: options.coverLetterLength || 'medium',
         },
-        userId
+        user.id
       );
 
       if (coverResult.success && coverResult.content) {
@@ -189,6 +183,9 @@ export async function POST(request: Request) {
     });
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     console.error('[GenerateDocuments] Error:', error);
     return NextResponse.json(
       { success: false, error: error.message || 'Failed to generate documents' },

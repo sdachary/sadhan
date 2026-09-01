@@ -1,20 +1,21 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from '@/lib/db/supabase';
+import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 
 interface DisconnectRequest {
-  userId: string;
   portal: string;
 }
 
 export async function DELETE(request: Request) {
   try {
+    const user = await requireAuth(request);
     const body: DisconnectRequest = await request.json();
-    const { userId, portal } = body;
+    const { portal } = body;
 
-    if (!userId || !portal) {
+    if (!portal) {
       return NextResponse.json(
-        { success: false, error: 'userId and portal are required' },
+        { success: false, error: 'portal is required' },
         { status: 400 }
       );
     }
@@ -32,7 +33,7 @@ export async function DELETE(request: Request) {
     const { error: deleteError } = await supabase
       .from('portal_credentials')
       .delete()
-      .eq('user_id', userId)
+      .eq('user_id', user.id)
       .eq('portal', normalizedPortal);
 
     if (deleteError) {
@@ -42,7 +43,7 @@ export async function DELETE(request: Request) {
     const { data: profileData, error: profileError } = await supabase
       .from('user_profiles')
       .select('connected_portals')
-      .eq('id', userId)
+      .eq('id', user.id)
       .single();
 
     if (profileError && profileError.code !== 'PGRST116') {
@@ -59,7 +60,7 @@ export async function DELETE(request: Request) {
           connected_portals: updatedPortals,
           updated_at: new Date().toISOString(),
         })
-        .eq('id', userId);
+        .eq('id', user.id);
     }
 
     return NextResponse.json({
@@ -68,6 +69,9 @@ export async function DELETE(request: Request) {
     });
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     console.error('[PortalDisconnect] Error:', error);
     return NextResponse.json(
       { success: false, error: error.message || 'Failed to disconnect portal' },

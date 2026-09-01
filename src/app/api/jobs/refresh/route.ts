@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from '@/lib/db/supabase';
 import { searchAllPortals, deduplicateJobs, calculateMatchScore, PORTAL_CONFIGS } from "@/lib/jobs/aggregator";
+import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 
 async function generateJobHash(jobUrl: string | null, companyName: string, jobTitle: string): Promise<string> {
@@ -62,9 +63,9 @@ async function saveJobsToDatabase(supabase: any, jobs: any[], userId: string): P
 
 export async function POST(request: Request) {
   try {
+    const user = await requireAuth(request);
     const body = await request.json();
     const { 
-      user_id,
       keywords, 
       location, 
       portals = Object.keys(PORTAL_CONFIGS),
@@ -76,23 +77,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
 
-    let userId = user_id;
-    let userProfile = null;
+    const userId = user.id;
 
-    if (!userId) {
-      const { data: profile } = await supabase
-        .from('user_profiles')
-        .select('id, preferred_roles, preferred_location, skills, preferences')
-        .limit(1)
-        .single();
-      
-      if (!profile) {
-        return NextResponse.json({ error: "No user profile found" }, { status: 404 });
-      }
-      
-      userId = profile.id;
-      userProfile = profile;
-    }
+    const { data: userProfile } = await supabase
+      .from('user_profiles')
+      .select('preferred_roles, preferred_location, skills, preferences')
+      .eq('id', userId)
+      .single();
 
     const effectiveKeywords = keywords || userProfile?.preferred_roles?.join(' ') || "Software Engineer";
     const effectiveLocation = location || userProfile?.preferred_location || "";
@@ -111,10 +102,7 @@ export async function POST(request: Request) {
       match_score: calculateMatchScore(job, effectiveKeywords)
     }));
 
-    let saved = 0;
-    if (userId) {
-      saved = await saveJobsToDatabase(supabase, scoredJobs, userId);
-    }
+    const saved = await saveJobsToDatabase(supabase, scoredJobs, userId);
 
     await supabase
       .from('user_profiles')
@@ -129,6 +117,9 @@ export async function POST(request: Request) {
     });
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     console.error("Jobs refresh error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

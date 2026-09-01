@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 
 export async function POST(request: NextRequest) {
   try {
+    const user = await requireAuth(request);
     const body = await request.json();
-    const { keywords, portals, userId } = body;
+    const { keywords, portals } = body;
 
     if (!keywords || !Array.isArray(keywords) || keywords.length === 0) {
       return NextResponse.json(
@@ -14,7 +16,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { getCareerOpsConfig } = await import('@/lib/career-ops/config');
-    const config = getCareerOpsConfig(userId || 'default');
+    const config = getCareerOpsConfig(user.id);
     const portalsConfig = getDefaultPortals();
 
     const { scanPortals } = await import('@/lib/career-ops/scan');
@@ -24,6 +26,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(result);
   } catch (error) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     console.error('Scan API error:', error);
     return NextResponse.json(
       { error: 'Failed to scan portals', details: error instanceof Error ? error.message : 'Unknown error' },

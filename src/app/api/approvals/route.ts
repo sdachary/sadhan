@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from '@/lib/db/supabase';
+import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 
 interface ApprovalItem {
@@ -25,9 +26,9 @@ interface UpdateApprovalRequest {
 
 export async function GET(request: Request) {
   try {
+    const user = await requireAuth(request);
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status');
-    const userId = searchParams.get('userId');
     const limit = parseInt(searchParams.get('limit') || '20');
     const offset = parseInt(searchParams.get('offset') || '0');
 
@@ -55,14 +56,11 @@ export async function GET(request: Request) {
           location,
           url
         )
-      `, { count: 'exact' });
+      `, { count: 'exact' })
+      .eq('user_id', user.id);
 
     if (status) {
       query = query.eq('status', status);
-    }
-
-    if (userId) {
-      query = query.eq('user_id', userId);
     }
 
     const { data, error, count } = await query
@@ -95,6 +93,9 @@ export async function GET(request: Request) {
     });
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     console.error('[Approvals] GET error:', error);
     return NextResponse.json(
       { error: error.message },
@@ -105,6 +106,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const user = await requireAuth(request);
     const body: UpdateApprovalRequest = await request.json();
     const { id, status } = body;
 
@@ -137,6 +139,7 @@ export async function POST(request: Request) {
         resolved_at: new Date().toISOString(),
       })
       .eq('id', id)
+      .eq('user_id', user.id)
       .select()
       .single();
 
@@ -148,6 +151,9 @@ export async function POST(request: Request) {
     });
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     console.error('[Approvals] POST error:', error);
     return NextResponse.json(
       { success: false, error: error.message },
