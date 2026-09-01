@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabase } from '@/lib/db/supabase';
+import { getSupabaseForUser } from '@/lib/db/supabase';
 import { encryptPassword, EncryptedData } from "@/lib/security/credential-vault";
 import { requireAuth, AuthError } from '@/lib/auth/auth';
 
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     const encryptedData = await encryptPassword(password);
     const encryptedDataString = JSON.stringify(encryptedData);
 
-    const supabase = getSupabase();
+    const supabase = getSupabaseForUser(user.token);
     if (!supabase) {
       return NextResponse.json(
         { success: false, error: 'Supabase not initialized' },

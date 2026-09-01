@@ -1,7 +1,7 @@
 const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL || 'http://acharylab.140.245.227.176.nip.io/auth/v2';
 const APP_NAME = process.env.APP_NAME || 'sadhan';
 
-export async function getAuthUser(request: Request): Promise<{ id: string; email?: string } | null> {
+export async function getAuthUser(request: Request): Promise<{ id: string; email?: string; token: string } | null> {
   const authHeader = request.headers.get("authorization");
   let token: string | null = null;
   if (authHeader?.startsWith("Bearer ")) {
@@ -21,7 +21,7 @@ export async function getAuthUser(request: Request): Promise<{ id: string; email
       const data = await res.json();
       if (!data.valid) return null;
       if (data.user?.app && data.user.app !== APP_NAME) return null;
-      return { id: data.user.id, email: data.user.email };
+      return { id: data.user.id, email: data.user.email, token };
     } catch {
       return null;
     }
@@ -29,7 +29,7 @@ export async function getAuthUser(request: Request): Promise<{ id: string; email
   return null;
 }
 
-export async function requireAuth(request: Request): Promise<{ id: string; email?: string }> {
+export async function requireAuth(request: Request): Promise<{ id: string; email?: string; token: string }> {
   const user = await getAuthUser(request);
   if (!user) {
     throw new AuthError();

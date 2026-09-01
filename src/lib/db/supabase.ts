@@ -12,6 +12,18 @@ export function getSupabase() {
   });
 }
 
+export function getSupabaseForUser(accessToken: string) {
+  if (!supabaseUrl || !supabaseKey) {
+    return null;
+  }
+  return createClient(supabaseUrl, supabaseKey, {
+    db: { schema: 'sadhan' },
+    global: {
+      headers: { Authorization: `Bearer ${accessToken}` }
+    }
+  });
+}
+
 export const supabase = typeof window !== 'undefined' ? null : getSupabase();
 
 export function getAuthHeader(): HeadersInit {

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getSupabase } from '@/lib/db/supabase';
-import { getAuthUser } from '@/lib/auth/auth';
+import { getSupabaseForUser } from '@/lib/db/supabase';
+import { requireAuth, AuthError, getAuthUser } from '@/lib/auth/auth';
 
 
 // GET current profile for authenticated user
@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const resumeUrl = searchParams.get("resumeUrl");
 
-    const supabase = getSupabase();
+    const supabase = getSupabaseForUser(user.token);
     if (!supabase) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
@@ -45,6 +45,7 @@ export async function GET(request: Request) {
 // POST update profile preferences
 export async function POST(request: Request) {
   try {
+    const user = await requireAuth(request);
     const body = await request.json();
     const { 
       resumeUrl, 
@@ -54,8 +55,8 @@ export async function POST(request: Request) {
       expected_ctc 
     } = body;
 
-    const supabase = getSupabase();
-  if (!supabase) {
+    const supabase = getSupabaseForUser(user.token);
+    if (!supabase) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
 
@@ -80,6 +81,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, profile: data[0] });
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     console.error("Profile POST error:", error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
@@ -95,8 +99,8 @@ export async function PUT(request: Request) {
     const body = await request.json();
     const { email, name, preferred_roles, preferred_location, company_types, sectors, experience_level, current_ctc, expected_ctc, skills, match_threshold, preferences } = body;
 
-    const supabase = getSupabase();
-  if (!supabase) {
+    const supabase = getSupabaseForUser(user.token);
+    if (!supabase) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
 

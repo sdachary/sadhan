@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabase } from '@/lib/db/supabase';
+import { getSupabaseForUser } from '@/lib/db/supabase';
 import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 
@@ -9,8 +9,8 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { preferences } = body;
 
-    const supabase = getSupabase();
-  if (!supabase) {
+    const supabase = getSupabaseForUser(user.token);
+    if (!supabase) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
 

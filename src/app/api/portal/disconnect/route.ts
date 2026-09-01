@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabase } from '@/lib/db/supabase';
+import { getSupabaseForUser } from '@/lib/db/supabase';
 import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 
@@ -22,7 +22,7 @@ export async function DELETE(request: Request) {
 
     const normalizedPortal = portal.toLowerCase();
 
-    const supabase = getSupabase();
+    const supabase = getSupabaseForUser(user.token);
     if (!supabase) {
       return NextResponse.json(
         { success: false, error: 'Supabase not initialized' },

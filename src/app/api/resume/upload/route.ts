@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabase } from '@/lib/db/supabase';
+import { getSupabaseForUser } from '@/lib/db/supabase';
 import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 
@@ -9,9 +9,9 @@ const STORAGE_LIMIT_BYTES = STORAGE_LIMIT_MB * 1024 * 1024;
 export async function POST(request: Request) {
   try {
     const user = await requireAuth(request);
-    const supabase = getSupabase();
-  if (!supabase) {
-      return NextResponse.json({ error: "Supabase not initialized. Check your environment variables." }, { status: 500 });
+    const supabase = getSupabaseForUser(user.token);
+    if (!supabase) {
+      return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
 
     const formData = await request.formData();

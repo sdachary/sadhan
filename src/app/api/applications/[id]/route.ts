@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabase } from '@/lib/db/supabase';
+import { getSupabaseForUser } from '@/lib/db/supabase';
 import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 
@@ -11,7 +11,10 @@ export async function GET(
     const user = await requireAuth(request);
     const { id } = await params;
 
-    const supabase = getSupabase();
+    const supabase = getSupabaseForUser(user.token);
+    if (!supabase) {
+      return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
+    }
   if (!supabase) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
@@ -55,7 +58,10 @@ export async function PUT(
     const body = await request.json();
     const { status, cover_letter, notes, match_score, job_url, location, salary_range, source } = body;
 
-    const supabase = getSupabase();
+    const supabase = getSupabaseForUser(user.token);
+    if (!supabase) {
+      return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
+    }
   if (!supabase) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
@@ -111,7 +117,10 @@ export async function DELETE(
     const user = await requireAuth(request);
     const { id } = await params;
 
-    const supabase = getSupabase();
+    const supabase = getSupabaseForUser(user.token);
+    if (!supabase) {
+      return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
+    }
   if (!supabase) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
