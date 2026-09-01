@@ -35,7 +35,7 @@ TS='[0-9]{8}-[0-9]{6}'
 ALLOW=0
 
 grep -qxE "mkdir -p /opt/sadhan/releases/${TS}"      <<< "$N" && ALLOW=1
-RSYNC_RULE='rsync --server -[A-Za-z.]+ . /opt/sadhan/releases/'"${TS}"'(/static|/public)?/?$'
+RSYNC_RULE='rsync --server -[A-Za-z.]+ --delete . /opt/sadhan/releases/'"${TS}"'(/static|/public)?/?$'
 grep -qxE "$RSYNC_RULE" <<< "$N" && ALLOW=1
 grep -qxE "ln -sfn /opt/sadhan/.env.local /opt/sadhan/releases/${TS}/.env.local" <<< "$N" && ALLOW=1
 grep -qxE "ln -sfn /opt/sadhan/releases/${TS} /opt/sadhan/current" <<< "$N" && ALLOW=1
