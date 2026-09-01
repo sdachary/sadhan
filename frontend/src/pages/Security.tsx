@@ -3,7 +3,7 @@ export default function SecurityPage() {
     <div className="max-w-7xl mx-auto px-6 py-20">
       <div className="max-w-4xl mx-auto">
         <h1 className="text-3xl font-bold text-foreground tracking-tight mb-2">Security Policy — Sadhan</h1>
-        <p className="text-sm text-muted-foreground mb-12">Last updated: June 3, 2026</p>
+        <p className="text-sm text-muted-foreground mb-12">Last updated: September 1, 2026</p>
 
         <div className="space-y-10">
           <section>
@@ -42,7 +42,8 @@ export default function SecurityPage() {
             <h2 className="text-xl font-bold text-foreground tracking-tight mb-3">Security Practices</h2>
             <ul className="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
               <li>All traffic encrypted with TLS 1.3</li>
-              <li>Authentication via Supabase with PKCE flow</li>
+              <li>API keys encrypted at rest with AES-256-GCM</li>
+              <li>Authentication via Better-Auth with PKCE flow</li>
               <li>Row-Level Security (RLS) enforces data isolation</li>
               <li>Rate limiting on auth and API endpoints</li>
               <li>Regular dependency updates</li>

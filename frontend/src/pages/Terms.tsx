@@ -3,7 +3,7 @@ export default function TermsPage() {
     <div className="max-w-7xl mx-auto px-6 py-20">
       <div className="max-w-4xl mx-auto">
         <h1 className="text-3xl font-bold text-foreground tracking-tight mb-2">Terms of Service — Sadhan</h1>
-        <p className="text-sm text-muted-foreground mb-12">Last updated: June 3, 2026</p>
+        <p className="text-sm text-muted-foreground mb-12">Last updated: September 1, 2026</p>
 
         <div className="space-y-10">
           <section>
@@ -74,7 +74,7 @@ export default function TermsPage() {
 
           <section>
             <h2 className="text-xl font-bold text-foreground tracking-tight mb-3">11. Governing Law</h2>
-            <p className="text-muted-foreground leading-relaxed">These terms shall be governed by the laws of India. Any disputes shall be resolved in the courts of [City, State].</p>
+            <p className="text-muted-foreground leading-relaxed">These terms shall be governed by the laws of India. Any disputes shall be resolved in the courts of Bengaluru, Karnataka.</p>
           </section>
 
           <section>
