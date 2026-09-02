@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 const PUBLIC_PATH = '/';
 const PUBLIC_AUTH_PAGES = ['/login', '/register', '/reset-password'];
 const PUBLIC_CONTENT_PAGES = ['/privacy', '/terms', '/security', '/guide'];
-const PUBLIC_API = ['/api/auth', '/api/health'];
+const PUBLIC_API = ['/api/auth', '/api/health', '/api/scan'];
 
 const RATE_LIMIT = 60;
 const RATE_WINDOW = 60_000;
