@@ -19,6 +19,7 @@ import Guide from "@/pages/Guide";
 import Privacy from "@/pages/Privacy";
 import Terms from "@/pages/Terms";
 import Security from "@/pages/Security";
+import Session from "@/pages/Session";
 
 export default function App() {
   return (
@@ -43,6 +44,7 @@ export default function App() {
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/security" element={<Security />} />
+        <Route path="/auth/v2/session" element={<Session />} />
       </Routes>
     </RequireAuth>
   );

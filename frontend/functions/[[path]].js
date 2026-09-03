@@ -48,6 +48,11 @@ export async function onRequest(context) {
     })
   }
 
+  // ponytail: /auth/v2/session is a SPA page, not a Better-Auth endpoint — render via the SPA
+  if (reqPath === '/auth/v2/session' || reqPath.startsWith('/auth/v2/session/')) {
+    return context.next()
+  }
+
   // Better-Auth proxy — /auth/v2/*
   if (reqPath.startsWith('/auth/v2/')) {
     try {
