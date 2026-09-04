@@ -127,6 +127,12 @@ export function getEnv(): EnvConfig {
   return cachedConfig;
 }
 
+const DANGEROUS_VAULT_KEYS = new Set([
+  'default-vault-key-change-in-production',
+  'changeme',
+  '',
+]);
+
 export function validateEnvironment(): void {
   try {
     getEnv();
@@ -136,5 +142,12 @@ export function validateEnvironment(): void {
       console.error('[ENV] Please set all required environment variables in .env.local');
     }
     throw error;
+  }
+
+  const vaultKey = process.env.CREDENTIAL_VAULT_KEY;
+  if (!vaultKey || DANGEROUS_VAULT_KEYS.has(vaultKey.trim().toLowerCase())) {
+    console.error('[ENV] CREDENTIAL_VAULT_KEY is missing or set to a default placeholder.');
+    console.error('[ENV] Refusing to start — generate a real key: openssl rand -hex 32');
+    throw new Error('CREDENTIAL_VAULT_KEY must be a real secret, not a placeholder');
   }
 }

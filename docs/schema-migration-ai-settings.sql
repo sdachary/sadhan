@@ -10,4 +10,5 @@ CREATE TABLE unnati.user_ai_settings (
 );
 
 ALTER TABLE unnati.user_ai_settings ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "user_ai_settings_all" ON unnati.user_ai_settings FOR ALL USING (true);
+CREATE POLICY "user_ai_settings_self" ON unnati.user_ai_settings
+    FOR ALL USING (user_id = auth.uid());

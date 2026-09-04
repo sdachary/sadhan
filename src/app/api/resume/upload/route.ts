@@ -59,11 +59,17 @@ export async function POST(request: Request) {
       throw uploadError;
     }
 
-    const { data: { publicUrl } } = supabase.storage
+    // ponytail: resumes bucket is private (owner-only storage RLS); return a signed URL so
+    // the file is never exposed via a public, unauthenticated link.
+    const { data: signed, error: signedError } = await supabase.storage
       .from('resumes')
-      .getPublicUrl(fileName);
+      .createSignedUrl(fileName, 60 * 60 * 24);
 
-    return NextResponse.json({ url: publicUrl });
+    if (signedError || !signed?.signedUrl) {
+      throw signedError || new Error('Failed to generate signed URL');
+    }
+
+    return NextResponse.json({ url: signed.signedUrl });
 
   } catch (error: any) {
     if (error instanceof AuthError) {

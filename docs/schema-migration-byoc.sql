@@ -23,7 +23,9 @@ CREATE TABLE unnati.scan_jobs (
 );
 
 ALTER TABLE unnati.compute_runners ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "compute_runners_all" ON unnati.compute_runners FOR ALL USING (true);
+CREATE POLICY "compute_runners_self" ON unnati.compute_runners
+    FOR ALL USING (user_id = auth.uid());
 
 ALTER TABLE unnati.scan_jobs ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "scan_jobs_all" ON unnati.scan_jobs FOR ALL USING (true);
+CREATE POLICY "scan_jobs_self" ON unnati.scan_jobs
+    FOR ALL USING (user_id = auth.uid());

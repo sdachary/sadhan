@@ -110,6 +110,7 @@ CREATE TABLE unnati.job_listings (
 CREATE TABLE unnati.application_documents (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     application_id UUID REFERENCES unnati.applications(id) ON DELETE CASCADE,
+    user_id UUID REFERENCES unnati.user_profiles(id) ON DELETE CASCADE NOT NULL,
     resume_url TEXT,
     cover_letter TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
@@ -134,13 +135,13 @@ ALTER TABLE unnati.activities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE unnati.notifications ENABLE ROW LEVEL SECURITY;
 ALTER TABLE unnati.rate_limits ENABLE ROW LEVEL SECURITY;
 
--- Allow all policies
-CREATE POLICY "allow_all" ON unnati.user_profiles FOR ALL USING (true);
-CREATE POLICY "allow_all" ON unnati.applications FOR ALL USING (true);
-CREATE POLICY "allow_all" ON unnati.ai_cache FOR ALL USING (true);
-CREATE POLICY "allow_all" ON unnati.activities FOR ALL USING (true);
-CREATE POLICY "allow_all" ON unnati.notifications FOR ALL USING (true);
-CREATE POLICY "allow_all" ON unnati.rate_limits FOR ALL USING (true);
+-- User-scoped policies
+CREATE POLICY "user_self" ON unnati.user_profiles FOR ALL USING (id = auth.uid());
+CREATE POLICY "user_self" ON unnati.applications FOR ALL USING (user_id = auth.uid());
+CREATE POLICY "user_self" ON unnati.ai_cache FOR ALL USING (user_id = auth.uid());
+CREATE POLICY "user_self" ON unnati.activities FOR ALL USING (user_id = auth.uid());
+CREATE POLICY "user_self" ON unnati.notifications FOR ALL USING (user_id = auth.uid());
+CREATE POLICY "rate_limits_admin" ON unnati.rate_limits FOR ALL USING (true);
 
 -- Index for rate limit cleanup
 CREATE INDEX IF NOT EXISTS idx_rate_limits_reset_at ON unnati.rate_limits(reset_at);
@@ -164,10 +165,13 @@ ALTER TABLE unnati.application_documents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE unnati.approval_queue ENABLE ROW LEVEL SECURITY;
 
 -- RLS policies for new tables
-CREATE POLICY "portal_credentials_all" ON unnati.portal_credentials FOR ALL USING (true);
-CREATE POLICY "job_listings_all" ON unnati.job_listings FOR ALL USING (true);
-CREATE POLICY "application_documents_all" ON unnati.application_documents FOR ALL USING (true);
-CREATE POLICY "approval_queue_all" ON unnati.approval_queue FOR ALL USING (true);
+CREATE POLICY "portal_credentials_self" ON unnati.portal_credentials FOR ALL USING (user_id = auth.uid());
+CREATE POLICY "job_listings_read" ON unnati.job_listings FOR SELECT USING (true);
+CREATE POLICY "job_listings_write" ON unnati.job_listings FOR INSERT WITH CHECK (user_id = auth.uid());
+CREATE POLICY "job_listings_update" ON unnati.job_listings FOR UPDATE USING (user_id = auth.uid());
+CREATE POLICY "job_listings_delete" ON unnati.job_listings FOR DELETE USING (user_id = auth.uid());
+CREATE POLICY "application_documents_self" ON unnati.application_documents FOR ALL USING (user_id = auth.uid());
+CREATE POLICY "approval_queue_self" ON unnati.approval_queue FOR ALL USING (user_id = auth.uid());
 
 -- Indexes for new tables
 CREATE INDEX IF NOT EXISTS idx_job_listings_user_id ON unnati.job_listings(user_id);

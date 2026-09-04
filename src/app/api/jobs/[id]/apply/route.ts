@@ -81,7 +81,8 @@ export async function POST(
       await supabase
         .from('approval_queue')
         .delete()
-        .eq('job_id', id);
+        .eq('job_id', id)
+        .eq('user_id', user.id);
     }
 
     return NextResponse.json({ 

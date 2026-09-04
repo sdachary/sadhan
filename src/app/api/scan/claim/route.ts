@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabase } from '@/lib/db/supabase';
+import { getSupabaseServiceRole } from '@/lib/db/supabase';
 import { sha256Hex } from '@/lib/security/runner-token';
 
 export async function POST(request: Request) {
@@ -11,7 +11,7 @@ export async function POST(request: Request) {
     const token = authHeader.substring(7);
     const tokenHash = sha256Hex(token);
 
-    const supabase = getSupabase();
+    const supabase = getSupabaseServiceRole();
     if (!supabase) {
       return NextResponse.json({ error: 'Supabase not initialized' }, { status: 500 });
     }

@@ -22,7 +22,8 @@ CREATE TABLE IF NOT EXISTS unnati.verification_tokens (
 );
 
 ALTER TABLE unnati.verification_tokens ENABLE ROW LEVEL SECURITY;
-CREATE POLICY IF NOT EXISTS "verification_tokens_all" ON unnati.verification_tokens FOR ALL USING (true);
+CREATE POLICY IF NOT EXISTS "verification_tokens_self" ON unnati.verification_tokens
+    FOR ALL USING (user_id = auth.uid());
 
 CREATE INDEX IF NOT EXISTS idx_verification_tokens_user_id ON unnati.verification_tokens(user_id);
 CREATE INDEX IF NOT EXISTS idx_verification_tokens_expires ON unnati.verification_tokens(expires_at);

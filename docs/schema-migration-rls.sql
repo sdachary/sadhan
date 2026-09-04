@@ -12,6 +12,9 @@ DROP POLICY IF EXISTS "job_listings_all" ON unnati.job_listings;
 DROP POLICY IF EXISTS "application_documents_all" ON unnati.application_documents;
 DROP POLICY IF EXISTS "approval_queue_all" ON unnati.approval_queue;
 DROP POLICY IF EXISTS "user_ai_settings_all" ON unnati.user_ai_settings;
+DROP POLICY IF EXISTS "compute_runners_all" ON unnati.compute_runners;
+DROP POLICY IF EXISTS "scan_jobs_all" ON unnati.scan_jobs;
+DROP POLICY IF EXISTS "verification_tokens_all" ON unnati.verification_tokens;
 
 -- User-scoped policies: users can only access their own data
 CREATE POLICY "user_self" ON unnati.user_profiles
@@ -51,6 +54,23 @@ CREATE POLICY "job_listings_update" ON unnati.job_listings
     FOR UPDATE USING (user_id = auth.uid());
 CREATE POLICY "job_listings_delete" ON unnati.job_listings
     FOR DELETE USING (user_id = auth.uid());
+
+-- Add user_id to application_documents if missing (required for RLS)
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'unnati' AND table_name = 'application_documents' AND column_name = 'user_id'
+    ) THEN
+        ALTER TABLE unnati.application_documents
+            ADD COLUMN user_id UUID REFERENCES unnati.user_profiles(id) ON DELETE CASCADE;
+        UPDATE unnati.application_documents ad
+            SET user_id = a.user_id
+            FROM unnati.applications a
+            WHERE ad.application_id = a.id AND ad.user_id IS NULL;
+        ALTER TABLE unnati.application_documents ALTER COLUMN user_id SET NOT NULL;
+    END IF;
+END $$;
 
 -- Revoke dangerous anon permissions
 REVOKE ALL ON unnati.user_profiles FROM anon;

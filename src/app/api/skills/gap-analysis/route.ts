@@ -1,8 +1,14 @@
 import { NextResponse } from 'next/server';
 import { createLearningPlan } from '@/lib/career-ops/learning-plan';
+import { getAuthUser } from '@/lib/auth/auth';
 
 export async function POST(request: Request) {
   try {
+    const user = await getAuthUser(request);
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const body = await request.json();
     const { gapRequirements, missingSkills, experienceLevel, preferredRoles } = body;
 
