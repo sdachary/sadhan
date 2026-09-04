@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, lazy, Suspense } from "react";
 import { Search, Plus, X, Briefcase, MapPin, Filter, Eye, CheckCircle, XCircle, Clock, Columns3, List } from "lucide-react";
 import Link from "next/link";
 import { JobFilters, FilterState, JobStatus } from "@/components/jobs/JobFilters";
 import { JobCard, JobCardSkeleton, Job } from "@/components/jobs/JobCard";
-import KanbanBoard from "@/components/applications/KanbanBoard";
+
+const KanbanBoard = lazy(() => import("@/components/applications/KanbanBoard"));
 
 const STATUS_COLORS: Record<string, string> = {
   FOUND: "bg-amber-500/20 text-amber-400",
@@ -210,7 +211,13 @@ export default function ApplicationsPage() {
             </Link>
           </div>
         ) : viewMode === "board" ? (
-          <KanbanBoard applications={filteredApplications} onStatusChange={handleStatusChange} />
+          <Suspense fallback={
+            <div className="flex items-center justify-center py-16">
+              <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+            </div>
+          }>
+            <KanbanBoard applications={filteredApplications} onStatusChange={handleStatusChange} />
+          </Suspense>
         ) : (
           <div className="space-y-3">
             {filteredApplications.map((app) => (

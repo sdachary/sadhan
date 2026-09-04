@@ -156,7 +156,7 @@ export async function POST(request: Request) {
   } catch (error: any) {
     console.error('[ScanReport] POST error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to report job' },
+      { success: false, error: 'Internal server error' },
       { status: 500 }
     );
   }

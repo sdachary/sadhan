@@ -1,15 +1,16 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, Suspense, lazy } from "react";
 import { ChevronLeft, Check } from "lucide-react";
-import Step1Roles from "./Step1Roles";
-import Step2Location from "./Step2Location";
-import Step3Experience from "./Step3Experience";
-import Step4Portals from "./Step4Portals";
-import Step5Superpowers from "./Step5Superpowers";
-import Step6Compensation from "./Step6Compensation";
-import Step7GitHub from "./Step7GitHub";
-import Step8Launch from "./Step8Launch";
+
+const Step1Roles = lazy(() => import("./Step1Roles"));
+const Step2Location = lazy(() => import("./Step2Location"));
+const Step3Experience = lazy(() => import("./Step3Experience"));
+const Step4Portals = lazy(() => import("./Step4Portals"));
+const Step5Superpowers = lazy(() => import("./Step5Superpowers"));
+const Step6Compensation = lazy(() => import("./Step6Compensation"));
+const Step7GitHub = lazy(() => import("./Step7GitHub"));
+const Step8Launch = lazy(() => import("./Step8Launch"));
 
 interface OnboardingData {
   roles: string[];
@@ -206,7 +207,9 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
               {STEP_TITLES[currentStep - 1]}
             </h2>
           </div>
-          {renderStep()}
+          <Suspense fallback={<div className="text-center py-8 text-slate-500">Loading step...</div>}>
+            {renderStep()}
+          </Suspense>
         </div>
 
         <div className="flex items-center justify-between mt-6 text-slate-500 text-sm">

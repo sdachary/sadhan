@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     }
     console.error('CV Generate API error:', error);
     return NextResponse.json(
-      { error: 'Failed to generate CV', details: error instanceof Error ? error.message : 'Unknown error' },
+      { error: 'Failed to generate CV' },
       { status: 500 }
     );
   }

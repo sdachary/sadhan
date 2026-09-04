@@ -6,9 +6,6 @@ import Link from "next/link";
 import { Terminal, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 
-const TOKEN_KEY = 'sadhan_token';
-const USER_KEY = 'sadhan_user';
-
 export default function Register() {
   const router = useRouter();
   const { user } = useAuth();
@@ -35,8 +32,18 @@ export default function Register() {
       return;
     }
 
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters");
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters");
+      return;
+    }
+
+    if (!/[A-Z]/.test(password)) {
+      setError("Password must contain at least one uppercase letter");
+      return;
+    }
+
+    if (!/[0-9]/.test(password)) {
+      setError("Password must contain at least one number");
       return;
     }
 
@@ -59,11 +66,6 @@ export default function Register() {
         setLoading(false);
         return;
       }
-
-      localStorage.setItem(TOKEN_KEY, data.token);
-      localStorage.setItem(USER_KEY, JSON.stringify({ id: data.user.id, email: data.user.email, name: data.user.name }));
-
-      document.cookie = `sadhan_token=${data.token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
 
       router.push("/dashboard");
     } catch (err: any) {
@@ -141,8 +143,8 @@ export default function Register() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent text-foreground placeholder:text-muted-foreground"
-                placeholder="Min 6 characters"
-                minLength={6}
+                placeholder="Min 8 characters"
+                minLength={8}
                 required
               />
             </div>

@@ -35,7 +35,7 @@ export async function GET(
     return NextResponse.json({ success: true, data });
   } catch (error: any) {
     console.error("Learning plan GET error:", error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
 
@@ -87,7 +87,7 @@ export async function PUT(
     return NextResponse.json({ success: true, data });
   } catch (error: any) {
     console.error("Learning plan PUT error:", error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
 
@@ -123,6 +123,6 @@ export async function DELETE(
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error("Learning plan DELETE error:", error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

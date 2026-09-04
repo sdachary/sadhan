@@ -70,7 +70,7 @@ export interface CompanyResearchResult {
   tipsForApplicants: string[];
 }
 
-const TIMEOUT_MS = 30000;
+const TIMEOUT_MS = 15000;
 
 const TASK_PROVIDER_CHAIN: Record<TaskType, string[]> = {
   resume_parse: ['groq', 'openrouter'],

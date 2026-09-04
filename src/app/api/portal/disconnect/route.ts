@@ -74,7 +74,7 @@ export async function DELETE(request: Request) {
     }
     console.error('[PortalDisconnect] Error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to disconnect portal' },
+      { success: false, error: 'Internal server error' },
       { status: 500 }
     );
   }

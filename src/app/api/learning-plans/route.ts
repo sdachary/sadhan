@@ -31,7 +31,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ success: true, data: data || [] });
   } catch (error: any) {
     console.error("Learning plans GET error:", error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
 
@@ -104,6 +104,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, data }, { status: 201 });
   } catch (error: any) {
     console.error("Learning plans POST error:", error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

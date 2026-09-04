@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
     }
     console.error('Scan API error:', error);
     return NextResponse.json(
-      { error: 'Failed to scan portals', details: error instanceof Error ? error.message : 'Unknown error' },
+      { error: 'Failed to scan portals' },
       { status: 500 }
     );
   }

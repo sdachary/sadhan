@@ -27,7 +27,7 @@ export async function GET(request: Request) {
   } catch (error: any) {
     console.error('[ComputeRunners] GET error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to fetch runners' },
+      { success: false, error: 'Internal server error' },
       { status: 500 }
     );
   }
@@ -89,7 +89,7 @@ export async function POST(request: Request) {
   } catch (error: any) {
     console.error('[ComputeRunners] POST error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to create runner' },
+      { success: false, error: 'Internal server error' },
       { status: 500 }
     );
   }

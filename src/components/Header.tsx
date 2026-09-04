@@ -58,35 +58,41 @@ export const Header = () => {
             <span className="text-xl font-bold tracking-tight text-foreground">Sadhan</span>
           </Link>
           
-          <nav className="hidden md:flex items-center gap-2">
-            <Link href="/dashboard" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname === '/dashboard' ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
-              Dashboard
-            </Link>
-            <Link href="/jobs" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname === '/jobs' ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
-              Discovery
-            </Link>
-            <Link href="/cv" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname === '/cv' ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
-              Career Assets
-            </Link>
-            <Link href="/apply" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname === '/apply' ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
-              Apply
-            </Link>
-            <Link href="/learning-plans" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname?.startsWith('/learning-plans') ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
-              Learn
-            </Link>
-          </nav>
+          {isLoggedIn && (
+            <nav className="hidden md:flex items-center gap-2">
+              <Link href="/dashboard" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname === '/dashboard' ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
+                Dashboard
+              </Link>
+              <Link href="/jobs" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname === '/jobs' ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
+                Discovery
+              </Link>
+              <Link href="/cv" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname === '/cv' ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
+                Career Assets
+              </Link>
+              <Link href="/apply" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname === '/apply' ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
+                Apply
+              </Link>
+              <Link href="/learning-plans" className={`px-4 py-2 text-sm font-medium transition-colors ${pathname?.startsWith('/learning-plans') ? 'text-accent' : 'text-muted-foreground hover:text-foreground'}`}>
+                Learn
+              </Link>
+            </nav>
+          )}
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-accent/5 text-accent rounded-full border border-accent/10">
-            <Activity size={12} className="animate-pulse" />
-            <span className="text-[10px] font-bold uppercase tracking-wider">Hunt Active</span>
-          </div>
-          
-          <button className="p-2 text-muted-foreground hover:text-foreground transition-colors" aria-label="Notifications">
-            <Bell size={20} />
-          </button>
-          
+          {isLoggedIn && (
+            <>
+              <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-accent/5 text-accent rounded-full border border-accent/10">
+                <Activity size={12} className="animate-pulse" />
+                <span className="text-[10px] font-bold uppercase tracking-wider">Hunt Active</span>
+              </div>
+
+              <button className="p-2 text-muted-foreground hover:text-foreground transition-colors" aria-label="Notifications">
+                <Bell size={20} />
+              </button>
+            </>
+          )}
+
           {loading ? (
             <div className="w-8 h-8 rounded-full bg-muted animate-pulse" />
           ) : isLoggedIn ? (
@@ -118,7 +124,7 @@ export const Header = () => {
                     Profile
                   </Link>
                   <Link
-                    href="/onboarding"
+                    href="/settings"
                     className="flex items-center gap-3 px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                     onClick={() => setMenuOpen(false)}
                   >

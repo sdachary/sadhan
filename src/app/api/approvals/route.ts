@@ -98,7 +98,7 @@ export async function GET(request: Request) {
     }
     console.error('[Approvals] GET error:', error);
     return NextResponse.json(
-      { error: error.message },
+      { error: 'Internal server error' },
       { status: 500 }
     );
   }
@@ -156,7 +156,7 @@ export async function POST(request: Request) {
     }
     console.error('[Approvals] POST error:', error);
     return NextResponse.json(
-      { success: false, error: error.message },
+      { success: false, error: 'Internal server error' },
       { status: 500 }
     );
   }

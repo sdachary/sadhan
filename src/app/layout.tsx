@@ -6,6 +6,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { AuthProvider } from "@/components/providers/AuthProvider";
+import { CookieBanner } from "@/components/CookieBanner";
 import "./globals.css";
 
 const inter = Inter({
@@ -45,6 +46,7 @@ export default function RootLayout({
         <AuthProvider>
           <Header />
           <main className="flex-1 relative z-0">{children}</main>
+          <CookieBanner />
         </AuthProvider>
         
         <footer className="border-t border-border mt-20 py-12 bg-muted/50">
@@ -67,10 +69,10 @@ export default function RootLayout({
             </div>
 
             <nav className="flex items-center gap-6 text-xs font-medium text-muted-foreground">
-              <Link href="/terms" className="hover:text-foreground transition-colors">Terms</Link>
-              <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
-              <Link href="/guide" className="hover:text-foreground transition-colors">Guide</Link>
-              <Link href="/security" className="hover:text-foreground transition-colors">Security</Link>
+              <Link href="/terms" prefetch={false} className="hover:text-foreground transition-colors">Terms</Link>
+              <Link href="/privacy" prefetch={false} className="hover:text-foreground transition-colors">Privacy</Link>
+              <Link href="/guide" prefetch={false} className="hover:text-foreground transition-colors">Guide</Link>
+              <Link href="/security" prefetch={false} className="hover:text-foreground transition-colors">Security</Link>
             </nav>
           </div>
         </footer>

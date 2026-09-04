@@ -27,7 +27,7 @@ export async function GET(request: Request) {
   } catch (error: any) {
     console.error('[ScanJobs] GET error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to fetch scan jobs' },
+      { success: false, error: 'Internal server error' },
       { status: 500 }
     );
   }

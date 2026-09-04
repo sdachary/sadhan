@@ -188,7 +188,7 @@ export async function POST(request: Request) {
     }
     console.error('[GenerateDocuments] Error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to generate documents' },
+      { success: false, error: 'Internal server error' },
       { status: 500 }
     );
   }

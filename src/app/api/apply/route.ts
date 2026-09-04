@@ -7,12 +7,21 @@ import { tailorResume } from "@/lib/ai/tailor-resume";
 import { generatePersonalizedCover } from "@/lib/ai/generate-cover";
 import { analyzeSkillGap, generateWeeklyPlan } from "@/lib/career-ops/learning-plan";
 import { requireConsent } from "@/lib/dpdp/consent-check";
+import { checkRedisRateLimit } from '@/lib/rates/redis-rate-limit';
 
 export async function POST(request: Request) {
   try {
     const user = await getAuthUser(request);
     if (!user) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const rl = await checkRedisRateLimit(`apply:user:${user.id}`, 20, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { success: false, error: 'Too many apply requests. Try again shortly.' },
+        { status: 429, headers: { 'Retry-After': String(rl.retryAfter ?? 60) } }
+      );
     }
 
     const consent = await requireConsent(user.id, 'ai_processing', 'profile_enrichment');
@@ -47,13 +56,16 @@ export async function POST(request: Request) {
     }
 
     const config = getCareerOpsConfig(user.id);
-    const evaluation = config ? await evaluateJob(jobUrl || '', jobDescription, config) : null;
 
-    const { data: profileData } = await supabase
-      .from('user_profiles')
-      .select('name, email, phone, preferences, resume_url')
-      .eq('user_id', user.id)
-      .single();
+    const [evaluation, profileResult] = await Promise.all([
+      config ? evaluateJob(jobUrl || '', jobDescription, config) : Promise.resolve(null),
+      supabase
+        .from('user_profiles')
+        .select('name, email, phone, preferences, resume_url')
+        .eq('user_id', user.id)
+        .single(),
+    ]);
+    const { data: profileData } = profileResult;
 
     if (!profileData) {
       return NextResponse.json(
@@ -91,32 +103,39 @@ export async function POST(request: Request) {
     if (confirmGenerate) {
       const documents: any = {};
 
-      if (profileData.resume_url) {
-        try {
-          const resumeResponse = await fetch(profileData.resume_url);
-          const resumeContent = await resumeResponse.text();
-          const tailoredResult = await tailorResume(resumeContent, jobDescription, undefined, user.id);
-          if (tailoredResult.success && tailoredResult.tailoredContent) {
-            documents.resume = tailoredResult.tailoredContent;
+      const [tailoredResult, coverResult] = await Promise.all([
+        (async () => {
+          if (!profileData.resume_url) return null;
+          try {
+            const resumeResponse = await fetch(profileData.resume_url);
+            const resumeContent = await resumeResponse.text();
+            return await tailorResume(resumeContent, jobDescription, undefined, user.id);
+          } catch (err) {
+            console.error('[Apply] Resume tailoring error:', err);
+            return null;
           }
-        } catch (err) {
-          console.error('[Apply] Resume tailoring error:', err);
-        }
-      }
+        })(),
+        (async () => {
+          try {
+            return await generatePersonalizedCover(
+              { name: profileData.name || 'Candidate', email: profileData.email, phone: profileData.phone },
+              { title: jobTitle, company: jobCompany, description: jobDescription },
+              profileData.preferences?.resume_summary || '',
+              { tone: 'professional', length: 'medium' },
+              user.id
+            );
+          } catch (err) {
+            console.error('[Apply] Cover letter error:', err);
+            return null;
+          }
+        })(),
+      ]);
 
-      try {
-        const coverResult = await generatePersonalizedCover(
-          { name: profileData.name || 'Candidate', email: profileData.email, phone: profileData.phone },
-          { title: jobTitle, company: jobCompany, description: jobDescription },
-          profileData.preferences?.resume_summary || '',
-          { tone: 'professional', length: 'medium' },
-          user.id
-        );
-        if (coverResult.success && coverResult.content) {
-          documents.coverLetter = coverResult.content;
-        }
-      } catch (err) {
-        console.error('[Apply] Cover letter error:', err);
+      if (tailoredResult?.success && tailoredResult.tailoredContent) {
+        documents.resume = tailoredResult.tailoredContent;
+      }
+      if (coverResult?.success && coverResult.content) {
+        documents.coverLetter = coverResult.content;
       }
 
       result.documents = documents;
@@ -172,7 +191,7 @@ export async function POST(request: Request) {
   } catch (error: any) {
     console.error('[Apply] Error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to process application' },
+      { success: false, error: 'Internal server error' },
       { status: 500 }
     );
   }

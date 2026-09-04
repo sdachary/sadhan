@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { ApplicationRow, ApplicationStatus } from '@/lib/types/types';
-import { getAuthHeader } from '@/lib/db/supabase';
+import { useState, useEffect } from 'react';
+import { useFetch } from '@/lib/hooks/use-fetch';
 
 interface StatsData {
   totalApplications: number;
@@ -12,15 +11,6 @@ interface StatsData {
   offersReceived: number;
   activeDays: number;
 }
-
-const STATUS_ICONS = {
-  FOUND: '🔍',
-  APPLIED: '📤',
-  VIEWED: '👁️',
-  INTERVIEW: '📅',
-  OFFER: '🎉',
-  REJECTED: '❌',
-};
 
 interface StatCardProps {
   icon: string;
@@ -90,65 +80,9 @@ function SkeletonCard() {
 }
 
 export function StatsCards() {
-  const [stats, setStats] = useState<StatsData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { data: stats, isLoading, error } = useFetch<StatsData>('/api/stats');
 
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const headers = await getAuthHeader();
-        const [appsRes, profileRes] = await Promise.all([
-          fetch('/api/applications?limit=1000'),
-          fetch('/api/profile', { headers }),
-        ]);
-
-        if (!appsRes.ok || !profileRes.ok) {
-          throw new Error('Failed to fetch data');
-        }
-
-        const appsJson = await appsRes.json();
-        const profileJson = await profileRes.json();
-
-        const applications: ApplicationRow[] = appsJson.data || [];
-        const profile = profileJson.profile;
-
-        const today = new Date().toISOString().split('T')[0];
-        
-        const statsData: StatsData = {
-          totalApplications: applications.length,
-          jobsFoundToday: applications.filter(
-            (app: ApplicationRow) => 
-              app.status === ApplicationStatus.FOUND && 
-              app.applied_at.startsWith(today)
-          ).length,
-          pendingReview: applications.filter(
-            (app: ApplicationRow) => app.status === ApplicationStatus.FOUND
-          ).length,
-          interviewsScheduled: applications.filter(
-            (app: ApplicationRow) => app.status === ApplicationStatus.INTERVIEW
-          ).length,
-          offersReceived: applications.filter(
-            (app: ApplicationRow) => app.status === ApplicationStatus.OFFER
-          ).length,
-          activeDays: profile?.created_at 
-            ? Math.floor((Date.now() - new Date(profile.created_at).getTime()) / (1000 * 60 * 60 * 24))
-            : 0,
-        };
-
-        setStats(statsData);
-      } catch (err) {
-        setError('Failed to load stats');
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchStats();
-  }, []);
-
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         {Array.from({ length: 6 }).map((_, i) => (
@@ -162,7 +96,7 @@ export function StatsCards() {
     return (
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <StatCard key={i} icon="⚠️" label="Error" value={0} delay={i * 100} color="bg-slate-300" />
+          <StatCard key={i} icon="⚠️" label="Error" value={0} delay={i * 100} color="bg-muted" />
         ))}
       </div>
     );

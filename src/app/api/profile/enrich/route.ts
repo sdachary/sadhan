@@ -22,12 +22,10 @@ export async function POST(request: Request) {
     if (error instanceof AuthError) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
-    const message = error.message || 'Failed to enrich profile';
-    console.error('[ProfileEnrich] Error:', message);
-    const statusCode = message.includes('not found') ? 404 : message.includes('rate limit') ? 429 : 500;
+    console.error('[ProfileEnrich] Error:', error);
     return NextResponse.json(
-      { success: false, error: message },
-      { status: statusCode }
+      { success: false, error: 'Failed to enrich profile' },
+      { status: 500 }
     );
   }
 }

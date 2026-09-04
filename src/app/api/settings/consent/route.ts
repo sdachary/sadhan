@@ -29,7 +29,7 @@ export async function GET(request: Request) {
   } catch (error: any) {
     console.error('[Consent] GET error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to fetch consents' },
+      { success: false, error: 'Internal server error' },
       { status: 500 }
     );
   }
@@ -88,7 +88,7 @@ export async function POST(request: Request) {
   } catch (error: any) {
     console.error('[Consent] POST error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to save consent' },
+      { success: false, error: 'Internal server error' },
       { status: 500 }
     );
   }

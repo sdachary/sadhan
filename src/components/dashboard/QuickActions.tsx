@@ -2,34 +2,20 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { getAuthHeader } from '@/lib/db/supabase';
+import { useAuth } from '@/components/providers/AuthProvider';
 
 export function QuickActions() {
   const router = useRouter();
+  const { profile, loading: authLoading } = useAuth();
   const [isHuntActive, setIsHuntActive] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
   const [isToggling, setIsToggling] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
-  const [profile, setProfile] = useState<any>(null);
 
   useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        const headers = await getAuthHeader();
-        const res = await fetch('/api/profile', { headers });
-        const json = await res.json();
-        if (json.profile?.user_id) {
-          setProfile(json.profile);
-          setIsHuntActive(json.profile.is_active ?? false);
-        }
-      } catch (err) {
-        console.error('Failed to fetch profile:', err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchProfile();
-  }, []);
+    if (profile) {
+      setIsHuntActive(profile.is_active ?? false);
+    }
+  }, [profile]);
 
   const toggleHunt = useCallback(async () => {
     if (!profile?.resume_url || isToggling) return;
@@ -94,7 +80,7 @@ export function QuickActions() {
 
         <button
           onClick={toggleHunt}
-          disabled={isLoading || !profile?.resume_url || isToggling}
+          disabled={authLoading || !profile?.resume_url || isToggling}
           className={`flex flex-col items-center justify-center gap-2 p-4 rounded-xl transition-colors group ${
             isHuntActive 
               ? 'bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20' 

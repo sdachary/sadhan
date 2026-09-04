@@ -1,8 +1,19 @@
 import { NextResponse } from "next/server";
 import { signUp } from '@/lib/auth/better-auth';
+import { issueVerification } from '@/lib/email/verification';
+import { setAuthCookies } from '@/lib/auth/cookies';
+import { checkRedisRateLimit, getClientIp } from '@/lib/rates/redis-rate-limit';
 
 export async function POST(request: Request) {
   try {
+    const rl = await checkRedisRateLimit(`register:ip:${getClientIp(request)}`, 5, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "RATE_LIMITED", message: "Too many registrations. Try again shortly." },
+        { status: 429, headers: { 'Retry-After': String(rl.retryAfter ?? 60) } }
+      );
+    }
+
     const { email, password, name } = await request.json();
     if (!email || !password) {
       return NextResponse.json({ error: "Email and password required" }, { status: 400 });
@@ -29,20 +40,19 @@ export async function POST(request: Request) {
     }
 
     const response = NextResponse.json({
-      token,
       user: { id: user.id, email: user.email, name: user.name },
     });
 
-    response.cookies.set('sadhan_token', token, {
-      path: '/',
-      maxAge: 7 * 86400,
-      sameSite: 'lax',
-      secure: request.headers.get('x-forwarded-proto') === 'https',
+    setAuthCookies(response, token, { id: user.id, email: user.email, name: user.name }, request.headers.get('x-forwarded-proto') === 'https');
+
+    // Non-blocking: send verification email in background so registration isn't delayed
+    issueVerification({ id: user.id, email: user.email }).catch(err => {
+      console.error('[Register] Failed to send verification email:', err);
     });
 
     return response;
   } catch (error: any) {
     console.error("Register error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

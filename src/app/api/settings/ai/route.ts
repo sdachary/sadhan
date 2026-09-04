@@ -68,7 +68,7 @@ export async function GET(request: Request) {
   } catch (error: any) {
     console.error('[AISettings] GET error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to fetch settings' },
+      { success: false, error: 'Internal server error' },
       { status: 500 }
     );
   }
@@ -185,7 +185,7 @@ export async function POST(request: Request) {
   } catch (error: any) {
     console.error('[AISettings] POST error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to save settings' },
+      { success: false, error: 'Internal server error' },
       { status: 500 }
     );
   }

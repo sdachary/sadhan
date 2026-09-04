@@ -57,8 +57,26 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // ponytail: presence check only — real token validation happens in getAuthUser per API route
-  if (!request.cookies.get('sadhan_token')?.value) {
+  // Check token presence
+  const token = request.cookies.get('sadhan_token')?.value;
+  if (!token) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/login';
+    url.search = `?next=${encodeURIComponent(pathname)}`;
+    return NextResponse.redirect(url);
+  }
+
+  // Basic JWT expiry check (decode payload without verifying signature)
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) {
+      const url = request.nextUrl.clone();
+      url.pathname = '/login';
+      url.search = `?next=${encodeURIComponent(pathname)}`;
+      return NextResponse.redirect(url);
+    }
+  } catch {
+    // Malformed token — redirect to login
     const url = request.nextUrl.clone();
     url.pathname = '/login';
     url.search = `?next=${encodeURIComponent(pathname)}`;

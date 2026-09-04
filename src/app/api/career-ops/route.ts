@@ -70,6 +70,6 @@ export async function POST(request: Request) {
 
   } catch (error: any) {
     console.error("AI Analysis error:", error);
-    return NextResponse.json({ success: false, error: error.message || "Failed to analyze resume" }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

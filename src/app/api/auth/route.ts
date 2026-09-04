@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { signOut, getSession, isAllowedApp } from '@/lib/auth/better-auth';
+import { clearAuthCookies } from '@/lib/auth/cookies';
 
 export async function POST(request: Request) {
   try {
@@ -23,9 +24,11 @@ export async function POST(request: Request) {
     }
 
     if (action === "signOut") {
-      if (token) await signOut(token).catch(() => {});
+      const tokenFromCookie = request.headers.get('cookie')?.match(/sadhan_token=([^;]+)/)?.[1];
+      const t = token || tokenFromCookie;
+      if (t) await signOut(t).catch(() => {});
       const response = NextResponse.json({ success: true });
-      response.cookies.set('sadhan_token', '', { path: '/', expires: new Date(0) });
+      clearAuthCookies(response);
       return response;
     }
 
@@ -33,6 +36,6 @@ export async function POST(request: Request) {
 
   } catch (error: any) {
     console.error("Auth error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

@@ -135,7 +135,7 @@ export async function POST(request: Request) {
     }
     console.error('[PortalConnect] Error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to connect portal' },
+      { success: false, error: 'Internal server error' },
       { status: 500 }
     );
   }

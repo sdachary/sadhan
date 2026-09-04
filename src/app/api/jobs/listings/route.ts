@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from '@/lib/db/supabase';
+import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 
 export async function GET(request: Request) {
   try {
+    const user = await requireAuth(request);
+
     const { searchParams } = new URL(request.url);
     const limit = parseInt(searchParams.get('limit') || '10');
     const page = parseInt(searchParams.get('page') || '1');
@@ -15,7 +18,8 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Supabase not initialized" }, { status: 500 });
     }
 
-    let query = supabase.from('job_listings').select('*', { count: 'exact' });
+    let query = supabase.from('job_listings').select('*', { count: 'exact' })
+      .eq('user_id', user.id);
 
     if (minScore > 0) {
       query = query.or(`match_score.gte.${minScore},eval_score.gte.${minScore}`);
@@ -48,7 +52,10 @@ export async function GET(request: Request) {
     });
 
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     console.error("Jobs listings GET error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
   }
 }

@@ -1,11 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireConsent } from '@/lib/dpdp/consent-check';
 import { requireAuth, AuthError } from '@/lib/auth/auth';
+import { checkRedisRateLimit } from '@/lib/rates/redis-rate-limit';
 
 
 export async function POST(request: NextRequest) {
   try {
     const user = await requireAuth(request);
+    const rl = await checkRedisRateLimit(`evaluate:user:${user.id}`, 20, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { success: false, error: 'Too many evaluation requests. Try again shortly.' },
+        { status: 429, headers: { 'Retry-After': String(rl.retryAfter ?? 60) } }
+      );
+    }
     const body = await request.json();
     const { jobUrl, jobDescription } = body;
 
@@ -53,7 +61,7 @@ export async function POST(request: NextRequest) {
     }
     console.error('Evaluate API error:', error);
     return NextResponse.json(
-      { error: 'Failed to evaluate job', details: error instanceof Error ? error.message : 'Unknown error' },
+      { error: 'Failed to evaluate job' },
       { status: 500 }
     );
   }

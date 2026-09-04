@@ -24,6 +24,16 @@ export default function ResetPassword() {
       return;
     }
 
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters");
+      return;
+    }
+
+    if (!/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
+      setError("Password must contain at least one uppercase letter and one number");
+      return;
+    }
+
     if (!resetToken) {
       setError("Invalid or expired reset link. Please request a new one.");
       return;

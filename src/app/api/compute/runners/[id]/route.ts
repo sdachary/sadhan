@@ -91,7 +91,7 @@ export async function PATCH(
   } catch (error: any) {
     console.error('[ComputeRunners] PATCH error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to update runner' },
+      { success: false, error: 'Internal server error' },
       { status: 500 }
     );
   }
@@ -139,7 +139,7 @@ export async function DELETE(
   } catch (error: any) {
     console.error('[ComputeRunners] DELETE error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to delete runner' },
+      { success: false, error: 'Internal server error' },
       { status: 500 }
     );
   }

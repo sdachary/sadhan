@@ -11,53 +11,76 @@ async function generateJobHash(jobUrl: string | null, companyName: string, jobTi
 }
 
 async function saveJobsToDatabase(supabase: any, jobs: any[], userId: string): Promise<number> {
-  let saved = 0;
-  
-  for (const job of jobs) {
-    try {
-      const job_hash = await generateJobHash(job.url, job.company, job.title);
-      
-      const { data: existing } = await supabase
-        .from('job_listings')
-        .select('id')
-        .eq('job_hash', job_hash)
-        .eq('user_id', userId)
-        .limit(1);
-      
-      if (existing && existing.length > 0) {
-        await supabase
-          .from('job_listings')
-          .update({
-            match_score: Math.max(job.match_score || 0, existing[0].match_score || 0),
-            fetched_at: new Date().toISOString()
-          })
-          .eq('id', existing[0].id);
-        continue;
-      }
-      
-      const { error } = await supabase
-        .from('job_listings')
-        .insert({
-          user_id: userId,
-          job_title: job.title,
-          company_name: job.company,
-          job_url: job.url || null,
-          location: job.location || null,
-          description: job.description || null,
-          match_score: job.match_score || 0,
-          source: job.source,
-          source_id: job.source_id,
-          job_hash,
-          posted_at: job.posted_at || new Date().toISOString(),
-          fetched_at: new Date().toISOString()
-        });
-      
-      if (!error) saved++;
-    } catch (err) {
-      console.error('Error saving job:', err);
+  if (jobs.length === 0) return 0;
+
+  const now = new Date().toISOString();
+
+  const hashes = await Promise.all(
+    jobs.map(job => generateJobHash(job.url, job.company, job.title))
+  );
+
+  const jobsWithHash = jobs.map((job, i) => ({ ...job, job_hash: hashes[i] }));
+
+  const { data: existingRows } = await supabase
+    .from('job_listings')
+    .select('id, job_hash, match_score')
+    .eq('user_id', userId)
+    .in('job_hash', hashes);
+
+  const existingMap = new Map<string, { id: string; match_score: number }>();
+  for (const row of existingRows || []) {
+    existingMap.set(row.job_hash, { id: row.id, match_score: row.match_score || 0 });
+  }
+
+  const toUpdate: { id: string; match_score: number }[] = [];
+  const toInsert: any[] = [];
+
+  for (const job of jobsWithHash) {
+    const existing = existingMap.get(job.job_hash);
+    if (existing) {
+      toUpdate.push({
+        id: existing.id,
+        match_score: Math.max(job.match_score || 0, existing.match_score),
+      });
+    } else {
+      toInsert.push({
+        user_id: userId,
+        job_title: job.title,
+        company_name: job.company,
+        job_url: job.url || null,
+        location: job.location || null,
+        description: job.description || null,
+        match_score: job.match_score || 0,
+        source: job.source,
+        source_id: job.source_id,
+        job_hash: job.job_hash,
+        posted_at: job.posted_at || now,
+        fetched_at: now,
+      });
     }
   }
-  
+
+  let saved = 0;
+
+  if (toUpdate.length > 0) {
+    await Promise.all(
+      toUpdate.map(u =>
+        supabase
+          .from('job_listings')
+          .update({ match_score: u.match_score, fetched_at: now })
+          .eq('id', u.id)
+      )
+    );
+    saved += toUpdate.length;
+  }
+
+  if (toInsert.length > 0) {
+    const { error } = await supabase
+      .from('job_listings')
+      .insert(toInsert);
+    if (!error) saved += toInsert.length;
+  }
+
   return saved;
 }
 
@@ -121,6 +144,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     console.error("Jobs refresh error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

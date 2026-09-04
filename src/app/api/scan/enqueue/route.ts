@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   } catch (error: any) {
     console.error('[ScanEnqueue] POST error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to enqueue scan job' },
+      { success: false, error: 'Internal server error' },
       { status: 500 }
     );
   }

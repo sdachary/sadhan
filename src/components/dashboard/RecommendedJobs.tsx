@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Briefcase, MapPin, ArrowRight, Loader2, TrendingUp } from "lucide-react";
+import { Briefcase, MapPin, ArrowRight, Loader2 } from "lucide-react";
+import { useFetch } from '@/lib/hooks/use-fetch';
 
 interface Job {
   id: string;
@@ -15,30 +15,8 @@ interface Job {
 }
 
 export function RecommendedJobs() {
-  const [jobs, setJobs] = useState<Job[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchJobs = async () => {
-      try {
-        const res = await fetch("/api/jobs/listings?limit=5&sort=match_score");
-        if (res.ok) {
-          const data = await res.json();
-          setJobs(data.data || []);
-        } else {
-          setJobs([]);
-        }
-      } catch (err) {
-        setError("Failed to load jobs");
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchJobs();
-  }, []);
+  const { data, isLoading, error } = useFetch<{ data: Job[] }>('/api/jobs/listings?limit=5&sort=match_score');
+  const jobs = data?.data || [];
 
   const getScoreColor = (score: number) => {
     if (score >= 80) return "bg-green-100 text-green-700";
@@ -46,14 +24,12 @@ export function RecommendedJobs() {
     return "bg-slate-100 text-slate-700";
   };
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="bg-white rounded-lg p-6 shadow-sm">
         <div className="flex items-center gap-2 mb-6">
           <Briefcase className="w-5 h-5 text-slate-500" />
-          <h2 className="text-lg font-semibold text-slate-900">
-            Recommended Jobs
-          </h2>
+          <h2 className="text-lg font-semibold text-slate-900">Recommended Jobs</h2>
         </div>
         <div className="flex items-center justify-center py-12">
           <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
@@ -67,16 +43,12 @@ export function RecommendedJobs() {
       <div className="bg-white rounded-lg p-6 shadow-sm">
         <div className="flex items-center gap-2 mb-6">
           <Briefcase className="w-5 h-5 text-slate-500" />
-          <h2 className="text-lg font-semibold text-slate-900">
-            Recommended Jobs
-          </h2>
+          <h2 className="text-lg font-semibold text-slate-900">Recommended Jobs</h2>
         </div>
         <div className="text-center py-12">
           <Briefcase className="w-12 h-12 text-slate-300 mx-auto mb-4" />
           <p className="text-slate-900 mb-2 font-medium">No jobs found yet</p>
-          <p className="text-sm text-slate-500">
-            We will recommend jobs once we find matches for you
-          </p>
+          <p className="text-sm text-slate-500">We will recommend jobs once we find matches for you</p>
         </div>
       </div>
     );
@@ -87,14 +59,9 @@ export function RecommendedJobs() {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
           <Briefcase className="w-5 h-5 text-slate-500" />
-          <h2 className="text-lg font-semibold text-slate-900">
-            Recommended Jobs
-          </h2>
+          <h2 className="text-lg font-semibold text-slate-900">Recommended Jobs</h2>
         </div>
-        <Link
-          href="/jobs"
-          className="text-sm text-indigo-600 hover:text-indigo-700 font-medium"
-        >
+        <Link href="/jobs" className="text-sm text-indigo-600 hover:text-indigo-700 font-medium">
           View all
         </Link>
       </div>
@@ -126,11 +93,7 @@ export function RecommendedJobs() {
               </div>
               <div className="flex items-center gap-2">
                 {job.match_score && (
-                  <span
-                    className={`px-2 py-1 rounded-full text-xs font-medium ${getScoreColor(
-                      job.match_score
-                    )}`}
-                  >
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${getScoreColor(job.match_score)}`}>
                     {job.match_score}%
                   </span>
                 )}

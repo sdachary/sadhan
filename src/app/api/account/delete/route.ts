@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   } catch (error: any) {
     console.error("[Account Delete] Error:", error);
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to delete account" },
+      { success: false, error: 'Internal server error' },
       { status: 500 }
     );
   }
