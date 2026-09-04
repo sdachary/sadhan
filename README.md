@@ -29,6 +29,22 @@ npm run dev
 | `npm run lint` | Check code style |
 | `npm run dev` | Start dev server |
 
+## BYOC Runner
+
+Sadhan supports Bring Your Own Compute — run a scan worker on your own machine to power job scans.
+
+```bash
+# 1. Mint a runner token in Settings -> Compute (shown once)
+# 2. Create deploy/.env with:
+#    SADHAN_BASE_URL=http://127.0.0.1:9402
+#    RUNNER_TOKEN=<your-token>
+#    POLL_INTERVAL_SECONDS=30
+# 3. Start the worker:
+node deploy/scan-worker.mjs
+```
+
+The worker polls `POST /api/scan/claim` for queued jobs, scans via Remotive, and reports results to `POST /api/scan/report`. Use `--once` for a single poll cycle.
+
 ## Env Vars
 
 See `.env.example` for all required variables.

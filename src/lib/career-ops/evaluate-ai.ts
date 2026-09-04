@@ -27,7 +27,8 @@ export async function evaluateJobAI(
   jobDescription: string,
   companyName: string,
   jobTitle: string,
-  config: CareerOpsConfig
+  config: CareerOpsConfig,
+  userId?: string
 ): Promise<AIEvaluation> {
   const candidate = config.candidate;
   const narrative = config.narrative;
@@ -101,7 +102,7 @@ Return a JSON object exactly like this (no markdown, no code fences):
       task: 'job_match',
       prompt,
       systemPrompt: 'You are an expert career coach and job evaluator. Analyze jobs against candidate profiles honestly. Never fabricate experience.',
-    });
+    }, userId);
 
     if (!result.success || !result.content) throw new Error(result.error || 'AI failed');
     const jsonMatch = result.content.match(/\{[\s\S]*\}/);

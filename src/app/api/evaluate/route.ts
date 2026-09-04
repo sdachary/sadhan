@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
     const jobTitle = body.jobTitle || '';
 
     if (jobUrl && companyName && jobTitle) {
-      const aiResult = await evaluateJobAI(jobUrl, jobDescription, companyName, jobTitle, config);
+      const aiResult = await evaluateJobAI(jobUrl, jobDescription, companyName, jobTitle, config, user.id);
       return NextResponse.json({ ...aiResult, ai: true });
     }
 

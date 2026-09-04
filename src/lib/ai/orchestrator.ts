@@ -326,38 +326,46 @@ async function runProvider(
   }
 }
 
-async function loadUserSettings(userId: string): Promise<{ provider: string; apiKey: string } | null> {
+async function loadAllUserKeys(userId: string): Promise<Map<string, string>> {
   const { getSupabase } = await import('@/lib/db/supabase');
   const { decryptPassword, validateEncryptedData } = await import('@/lib/security/credential-vault');
 
   const supabase = getSupabase();
-  if (!supabase) return null;
+  if (!supabase) return new Map();
 
   const { data, error } = await supabase
     .from('user_ai_settings')
     .select('api_key_encrypted, provider')
-    .eq('user_id', userId)
-    .single();
+    .eq('user_id', userId);
 
-  if (error || !data) return null;
+  if (error || !data) return new Map();
 
-  try {
-    const encryptedData = JSON.parse(data.api_key_encrypted);
-    if (!validateEncryptedData(encryptedData)) return null;
-    const apiKey = await decryptPassword(encryptedData);
-    return { provider: data.provider, apiKey };
-  } catch {
-    return null;
+  const keys = new Map<string, string>();
+  for (const row of data) {
+    try {
+      const encryptedData = JSON.parse(row.api_key_encrypted);
+      if (!validateEncryptedData(encryptedData)) continue;
+      const apiKey = await decryptPassword(encryptedData);
+      keys.set(row.provider, apiKey);
+    } catch {
+      continue;
+    }
   }
+  return keys;
+}
+
+export async function getUserApiKey(userId: string, provider: string): Promise<string | null> {
+  const keys = await loadAllUserKeys(userId);
+  return keys.get(provider) || null;
 }
 
 export async function runAI(request: AIRequest, userId?: string): Promise<AIResponse> {
   const { task, prompt, systemPrompt, temperature, maxTokens } = request;
   const providers = TASK_PROVIDER_CHAIN[task] || ['groq', 'openrouter'];
 
-  let userKeyOverride: { provider: string; apiKey: string } | null = null;
+  let userKeys = new Map<string, string>();
   if (userId) {
-    userKeyOverride = await loadUserSettings(userId);
+    userKeys = await loadAllUserKeys(userId);
   }
 
   console.log(`[AI] Running task: ${task} with providers: ${providers.join(', ')}`);
@@ -374,8 +382,9 @@ export async function runAI(request: AIRequest, userId?: string): Promise<AIResp
       maxTokens,
     };
 
-    if (userKeyOverride && userKeyOverride.provider === provider) {
-      options.apiKey = userKeyOverride.apiKey;
+    const userKey = userKeys.get(provider);
+    if (userKey) {
+      options.apiKey = userKey;
     }
 
     const result = await runProvider(provider, prompt, options);
@@ -395,7 +404,7 @@ export async function runAI(request: AIRequest, userId?: string): Promise<AIResp
   };
 }
 
-export async function parseResume(resumeText: string): Promise<ResumeParseResult> {
+export async function parseResume(resumeText: string, userId?: string): Promise<ResumeParseResult> {
   const prompt = RESUME_PARSE_PROMPT.replace('{resumeText}', resumeText);
 
   const response = await runAI({
@@ -404,7 +413,7 @@ export async function parseResume(resumeText: string): Promise<ResumeParseResult
     systemPrompt: 'You are a JSON-only output assistant. Return only valid JSON, no explanations.',
     temperature: 0.3,
     maxTokens: 2048,
-  });
+  }, userId);
 
   if (!response.success || !response.content) {
     throw new Error(response.error || 'Failed to parse resume');
@@ -422,7 +431,7 @@ export async function parseResume(resumeText: string): Promise<ResumeParseResult
   }
 }
 
-export async function matchJob(resume: ResumeParseResult, jobDescription: string): Promise<JobMatchResult> {
+export async function matchJob(resume: ResumeParseResult, jobDescription: string, userId?: string): Promise<JobMatchResult> {
   const resumeJson = JSON.stringify(resume, null, 2);
   const prompt = JOB_MATCH_PROMPT
     .replace('{resumeJson}', resumeJson)
@@ -434,7 +443,7 @@ export async function matchJob(resume: ResumeParseResult, jobDescription: string
     systemPrompt: 'You are a JSON-only output assistant. Return only valid JSON, no explanations.',
     temperature: 0.5,
     maxTokens: 2048,
-  });
+  }, userId);
 
   if (!response.success || !response.content) {
     throw new Error(response.error || 'Failed to match job');
@@ -455,7 +464,8 @@ export async function matchJob(resume: ResumeParseResult, jobDescription: string
 export async function generateCoverLetter(
   resume: ResumeParseResult,
   job: { title: string; company: string; description: string },
-  company: { name: string; description?: string }
+  company: { name: string; description?: string },
+  userId?: string
 ): Promise<string> {
   const resumeJson = JSON.stringify(resume, null, 2);
   const prompt = COVER_LETTER_PROMPT
@@ -472,7 +482,7 @@ export async function generateCoverLetter(
     systemPrompt: 'You are a professional cover letter writer. Generate only the cover letter content.',
     temperature: 0.8,
     maxTokens: 2048,
-  });
+  }, userId);
 
   if (!response.success || !response.content) {
     throw new Error(response.error || 'Failed to generate cover letter');
@@ -483,7 +493,8 @@ export async function generateCoverLetter(
 
 export async function researchCompany(
   companyName: string,
-  companyInfo: string
+  companyInfo: string,
+  userId?: string
 ): Promise<CompanyResearchResult> {
   const prompt = COMPANY_RESEARCH_PROMPT
     .replace('{companyName}', companyName)
@@ -495,7 +506,7 @@ export async function researchCompany(
     systemPrompt: 'You are a JSON-only output assistant. Return only valid JSON, no explanations.',
     temperature: 0.5,
     maxTokens: 2048,
-  });
+  }, userId);
 
   if (!response.success || !response.content) {
     throw new Error(response.error || 'Failed to research company');
