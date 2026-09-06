@@ -8,7 +8,7 @@ Study `/home/deepak/Work/sampada/frontend/` first:
 - `vite.config.js` — Vite + @vitejs/plugin-react, dev proxy `/api` → localhost backend
 - `functions/[[path]].js` — CF Pages Functions same-origin proxy. For sadhan adapt:
   - `/api/*` → `http://sadhan.140.245.227.176.nip.io/api/*` (Next API routes on VM :4002 behind nginx)
-  - `/auth/v2/*` → `http://acharylab.140.245.227.176.nip.io/auth/v2/*` (shared BetterAuth; that vhost rewrites to oradb:4000/api/auth/)
+  - `/auth/v2/*` → `http://acharylab.140.245.227.176.nip.io/api/auth/*` (shared BetterAuth; browser path `/auth/v2` is SPA-convenience, proxied to canonical `/api/auth` upstream)
   - APP_NAME constant = `'sadhan'`
   - Keep sampada's security headers, OPTIONS preflight handling, Set-Cookie forwarding
 

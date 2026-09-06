@@ -1,4 +1,4 @@
-const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL || 'http://acharylab.140.245.227.176.nip.io/auth/v2';
+const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL || 'http://acharylab.140.245.227.176.nip.io/api/auth';
 const APP_NAME = process.env.APP_NAME || 'sadhan';
 const APP_ORIGIN = process.env.SADHAN_APP_URL?.replace(/\/+$/, '') || 'https://sadhan.pages.dev';
 

@@ -13,7 +13,7 @@ State when paused 2026-08-21: scaffold + components + lib copied. NOT building y
 2. Write app entry: src/main.jsx (BrowserRouter), src/App.jsx (Routes for all 17 paths), RequireAuth guard (localStorage sadhan_token → /login?next=)
 3. Port pages from _app_src → src/pages/: swap next/link→Link, useRouter→useNavigate, "use client" lines removed, convert applications/page.tsx (was server component)
 4. Copy _app_src/globals.css → src/index.css (Tailwind v4 @theme tokens); import in main
-5. functions/[[path]].js — EMPTY, write it: copy sampada/frontend/functions/[[path]].js, adapt: /api/* → http://sadhan.140.245.227.176.nip.io/api/*, /auth/v2/* → http://acharylab.140.245.227.176.nip.io/auth/v2/*, APP_NAME='sadhan'
+5. functions/[[path]].js — EMPTY, write it: copy sampada/frontend/functions/[[path]].js, adapt: /api/* → http://sadhan.140.245.227.176.nip.io/api/*, /auth/v2/* → http://acharylab.140.245.227.176.nip.io/api/auth/*, APP_NAME='sadhan'
 6. npm install && npm run build — fix until clean
 7. Verify dev proxy GET /api/health returns JSON
 8. Commit + push; opencode deploys dist/ to CF Pages project 'sadhan' (project already exists, placeholder live at sadhan.pages.dev; deploy via wrangler pages deploy or API direct upload)

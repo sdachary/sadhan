@@ -1,7 +1,7 @@
 /**
  * Sadhan — Cloudflare Pages Functions
  * Same-origin proxy: /api/* → Next.js API backend (oradb :4002 via nginx),
- * /auth/v2/* → shared Better-Auth (acharylab vhost, oradb:4000).
+ * /auth/v2/* → shared Better-Auth (mapped to /api/auth/* on oradb:4000).
  *
  * Cookies are first-party on sadhan.pages.dev this way; Set-Cookie is
  * forwarded so sessions stick. Non-API paths fall through to the SPA.
@@ -53,11 +53,12 @@ export async function onRequest(context) {
     return context.next()
   }
 
-  // Better-Auth proxy — /auth/v2/*
+  // Better-Auth proxy — /auth/v2/* (browser path) → /api/auth/* (oradb:4000)
   if (reqPath.startsWith('/auth/v2/')) {
     try {
       const ORADB = env.ORADB_URL || ORADB_FALLBACK
-      const proxyUrl = `${ORADB}${reqPath}${url.search}`
+      const baPath = reqPath.replace(/^\/auth\/v2/, '/api/auth')
+      const proxyUrl = `${ORADB}${baPath}${url.search}`
 
       const modifiedHeaders = new Headers(request.headers)
       modifiedHeaders.delete('host')
@@ -72,9 +73,9 @@ export async function onRequest(context) {
       const setCookies = cookiesFrom(response)
 
       // App isolation: only accounts registered for sadhan pass
-      const appCheckPaths = ['/auth/v2/sign-in/email', '/auth/v2/session', '/auth/v2/sign-up/email', '/auth/v2/verify']
+      const appCheckPaths = ['/api/auth/sign-in/email', '/api/auth/session', '/api/auth/sign-up/email', '/api/auth/verify']
       if (
-        appCheckPaths.some((p) => reqPath === p || reqPath.startsWith(p)) &&
+        appCheckPaths.some((p) => baPath === p || baPath.startsWith(p)) &&
         response.ok &&
         response.headers.get('content-type')?.includes('json')
       ) {
@@ -108,7 +109,7 @@ export async function onRequest(context) {
       headers.set('X-Request-Id', rid)
       setCookies.forEach((c) => headers.append('Set-Cookie', c))
 
-      if (reqPath === '/auth/v2/sign-out') {
+      if (baPath === '/api/auth/sign-out') {
         ;['better-auth.session_token', `${APP_NAME}-better-auth`].forEach((name) =>
           headers.append('Set-Cookie', `${name}=; Path=/; Max-Age=0; SameSite=Lax`),
         )
