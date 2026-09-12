@@ -7,7 +7,8 @@
 | Layer | Technology |
 |-------|-----------|
 | Runtime | Node.js (oradb VM) |
-| Framework | Next.js 15 |
+| Framework | Next.js 16 (API backend) |
+| Frontend | Vite+React SPA (`frontend/`, Cloudflare Pages) |
 | Database | Supabase (self-hosted PG 16, India VM) |
 | Auth | Better-Auth (oradb:4000) |
 | Deploy | SPA on sadhan.pages.dev (CF Pages); API on oradb :4002 |
@@ -19,6 +20,8 @@ cp .env.example .env
 npm install
 npm run dev
 ```
+
+The Next app in this repo is the API backend. The user-facing UI is the Vite SPA in `frontend/` — run `cd frontend && npm install && npm run dev` for local development (Vite proxies `/api/*` to the backend).
 
 ## Commands
 
@@ -47,7 +50,7 @@ The worker polls `POST /api/scan/claim` for queued jobs, scans via Remotive, and
 
 ## Env Vars
 
-See `.env.example` for all required variables.
+See `.env.example` for all required variables. Full deploy + env reference in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md); the BYOC runner contract in [docs/RUNNER.md](docs/RUNNER.md).
 
 ## License
 

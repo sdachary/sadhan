@@ -1,7 +1,7 @@
 # Architecture — Sadhan
 
 ## Key Decisions
-- Next.js 15 App Router (API only, node runtime — systemd `sadhan.service` on oradb :4002 behind nginx); frontend = Vite+React SPA on Cloudflare Pages
+- Next.js 16 App Router (API only, node runtime — systemd `sadhan.service` on oradb :4002 behind nginx); frontend = Vite+React SPA on Cloudflare Pages
 - Multi-AI-provider BYOK model (OpenRouter primary, Groq/Workers AI fallback)
 - Supabase self-hosted on India VM (Phase 19 DPDP migration)
 - Job aggregation from free APIs (Adzuna, Remotive, RemoteOK)
@@ -19,7 +19,7 @@ Consent check (`requireConsent()`) before AI/career-ops features
 - Beam.cloud (ephemeral PDF generation)
 
 ## Auth Architecture
-- Frontend: `/api/auth/*` Next.js API routes → Better-Auth HTTP API at `oradb:4000/api/auth/*`
-- Server-side: `jose.createRemoteJWKSet(new URL('...oradb:4000/api/auth/.well-known/jwks.json'))` for JWT verification in `getAuthUser()`
-- Session: localStorage (`sadhan_token`, `sadhan_user`), `Authorization: Bearer <token>` in `getAuthHeader()`
+- Frontend: `/api/auth/*` Next.js API routes → Better-Auth HTTP API at `oradb:4000/api/auth/*` (canonical path `/api/auth`)
+- Server-side: `getAuthUser()` (`src/lib/auth/auth.ts`) reads the `sadhan_token` cookie (or `Authorization: Bearer`) and verifies it against Better-Auth `POST /api/auth/verify` — no local JWT parsing
+- Session: HttpOnly cookie `sadhan_token` + non-HttpOnly indicator `sadhan_user` (set by `src/lib/auth/cookies.ts`); the SPA reads `sadhan_user` only
 - Reset-password: query-param `?token=xxx` flow via Better-Auth

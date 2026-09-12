@@ -109,7 +109,7 @@ DEPLOY_HOST=oradb NIP_IO_URL=http://sadhan.140.245.227.176.nip.io scripts/smoke.
 | `APP_URL` | `http://sadhan.140.245.227.176.nip.io` | API base URL used by frontend |
 | `CREDENTIAL_VAULT_KEY` | `<32-byte hex>` | Required for BYOK/BYOC (Phase 2, hardened tasks #164-#167) |
 | `SYNC_SCHEMA` | `sadhan` | Career-ops pipeline bridge schema (oradb cron → sadhan DB) |
-| `SCAN_RUNNER_TOKEN` | `<token>` | Bite 4: oradev engine auth for `POST /api/scan/results` |
+| `SCAN_RUNNER_TOKEN` | `<token>` | Bite 4: oradev engine auth for `POST /api/scan/report` |
 
 ### Optional (AI / Job APIs)
 
@@ -151,7 +151,7 @@ Jobs appear on dashboard sorted by `eval_score`. "Apply" saves to applications t
 | Component | Schedule | Notes |
 |-----------|----------|-------|
 | Scan engine | Own systemd timer on **oradev** | BYOC runner (separate VM) |
-| Ingest | `POST /api/scan/results` to oradb | Single-ingest rule: one scan/tenant/run (DB constraint) |
+| Ingest | `POST /api/scan/report` to oradb | Single-ingest rule: one scan/tenant/run (DB constraint) |
 | Auth | `SCAN_RUNNER_TOKEN` header | Bearer token, validated by API middleware |
 
 **Timeline**: Bite 4 moves engine to oradev. oradb timer disabled after cutover.

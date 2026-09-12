@@ -1,9 +1,9 @@
-# Terms of Service — Unnati
+# Terms of Service — Sadhan
 
 **Last updated:** June 3, 2026
 
 ## 1. Acceptance of Terms
-By accessing or using Unnati ("the Service"), you agree to be bound by these Terms. If you do not agree, do not use the Service.
+By accessing or using Sadhan ("the Service"), you agree to be bound by these Terms. If you do not agree, do not use the Service.
 
 ## 2. Description of Service
 AI-powered resume tailoring and job matching platform.
@@ -29,12 +29,12 @@ The Service is currently free. Future premium tiers may be introduced.
 Your use of the Service is governed by our Privacy Policy, which is incorporated by reference.
 
 ## 7. Intellectual Property
-- The Service and its content are owned by Unnati and its licensors
+- The Service and its content are owned by Sadhan and its licensors
 - You retain ownership of any data you submit
 - We claim no intellectual property rights over your data
 
 ## 8. Limitation of Liability
-The Service is provided "as is" without warranty of any kind. Unnati shall not be liable for any indirect, incidental, or consequential damages arising from your use of the Service.
+The Service is provided "as is" without warranty of any kind. Sadhan shall not be liable for any indirect, incidental, or consequential damages arising from your use of the Service.
 
 ## 9. Termination
 We may terminate or suspend your access at any time, with or without cause, with or without notice. Upon termination, your right to use the Service immediately ceases.

@@ -1,7 +1,7 @@
-# Security Policy — Unnati
+# Security Policy — Sadhan
 
 ## Supported Versions
-Only the latest deployed version of Unnati receives security updates.
+Only the latest deployed version of Sadhan receives security updates.
 
 ## Reporting a Vulnerability
 We take security seriously. If you discover a security vulnerability, please report it privately:
@@ -23,7 +23,7 @@ We take security seriously. If you discover a security vulnerability, please rep
 
 ## Security Practices
 - All traffic encrypted with TLS 1.3
-- Authentication via Supabase with PKCE flow
+- Authentication via Better-Auth (self-hosted on oradb:4000), sessions verified server-side
 - Row-Level Security (RLS) enforces data isolation
 - Rate limiting on auth and API endpoints
 - Regular dependency updates

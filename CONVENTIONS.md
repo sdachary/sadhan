@@ -1,4 +1,4 @@
-# Unnati — Coding Conventions
+# Sadhan — Coding Conventions
 
 > Auto-loaded by OpenCode at session start. Last updated: 2026-06-20
 
@@ -33,23 +33,21 @@ All business logic lives in `src/lib/` organized into subdirectory groups:
 
 | Subdirectory | Purpose |
 |-------------|---------|
-| `ai/` | AI provider clients (OpenRouter, Groq, Workers AI), orchestrator, prompts |
-| `analytics/` | Dashboard statistics computation |
-| `auth/` | Server-side JWT extraction from request headers |
-| `automation/` | Background workflows: cleanup, timeline, status state machine, notifications |
-| `career-ops/` | Career operations: evaluation, scanning, CV gen, learning plans |
-| `config/` | Environment variable validation and typed config |
-| `db/` | Supabase client creation and database access |
-| `dpdp/` | DPDP compliance: consent checking (server + browser) |
-| `errors/` | Centralized API error handling |
-| `interview/` | STAR story bank, interview question generator |
-| `jobs/` | Job aggregation (Adzuna, Remotive, Government), dedup, matcher, processor |
-| `pdf/` | PDF generation via Beam.cloud and browser-print templates |
+| `ai/` | AI orchestration (BYOK providers), cache, prompts, document generation |
+| `auth/` | Server-side session extraction from cookie/Bearer, Better-Auth client, cookie helpers |
+| `career-ops/` | Career operations: scanning, evaluation, CV gen, learning plans |
+| `config/` | Environment variable validation and typed config (`env.ts`) |
+| `db/` | Supabase client creation (schema `sadhan`) |
+| `dpdp/` | DPDP compliance: consent checking |
+| `email/` | Transactional email + verification tokens |
+| `hooks/` | Client-side data fetching hook (`use-fetch.ts`, SWR) |
+| `jobs/` | Job aggregation (Adzuna, Remotive, SerpAPI, Government), dedup, matcher |
 | `profile/` | Profile enrichment (GitHub data) |
-| `security/` | Credential vault, rate limiting |
-| `types/` | Shared TypeScript types and enums |
+| `rates/` | Rate limiting (Redis on Node routes, in-memory fallback) |
+| `security/` | Credential vault (AES-256-GCM), runner + verification tokens |
+| `types/` | Shared TypeScript types and enums (`types.ts`) |
 
-Import from subdirectories via the `@/lib/` alias: `@/lib/db/supabase`, `@/lib/jobs/matcher`, etc. No flat files at `src/lib/` root.
+Import from subdirectories via the `@/lib/` alias: `@/lib/db/supabase`, `@/lib/jobs/matcher`, etc. `src/lib/` root keeps only `fetch.ts` (retry wrapper).
 
 ---
 
@@ -89,9 +87,9 @@ Import from subdirectories via the `@/lib/` alias: `@/lib/db/supabase`, `@/lib/j
 
 - API routes: always return `Response.json({ error: string }, { status })` with proper HTTP codes
 - Try-catch all async handlers; log to console.error in development
-- No throw in Edge Runtime — use `NextResponse` error patterns
+- Reuse `requireAuth()` (`src/lib/auth/auth.ts`) for auth — it throws `AuthError`; catch it and return 401
+- No throw in middleware — use `NextResponse` redirect/response
 - Client: error boundaries at page level (`src/app/error.tsx` exists)
-- Use `@/lib/errors/handler.ts` for centralized error formatting
 
 ---
 
@@ -99,43 +97,31 @@ Import from subdirectories via the `@/lib/` alias: `@/lib/db/supabase`, `@/lib/j
 
 | Variable | Required? | Purpose |
 |----------|-----------|---------|
-| `SUPABASE_URL` | Yes | Self-hosted PostgREST endpoint |
+| `REDIS_URL` | Yes | Redis for rate limiting (`redis://127.0.0.1:6379/0` on oradb) |
+| `SUPABASE_URL` | Yes | Self-hosted PostgREST (use nginx port 80, not :3000) |
 | `SUPABASE_ANON_KEY` | Yes | PostgREST anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | For admin ops | Service role (admin API routes) |
-| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Client-side Supabase URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Client-side anon key |
-| `OPENROUTER_API_KEY` | User-provided | OpenRouter AI inference |
-| `GROQ_API_KEY` | User-provided | Groq AI inference |
-| `WORKERS_AI_*` | User-provided | Cloudflare Workers AI |
-| `ADZUNA_APP_ID`/`KEY` | For job search | Adzuna job listings API |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only | Service role (runner endpoints `scan/claim`, `scan/report`) |
+| `BETTER_AUTH_URL` | Yes | Better-Auth base (`http://140.245.227.176:4000/api/auth`) |
+| `SADHAN_APP_URL` / `SADHAN_ENVIRONMENT` | Yes | Canonical app URL + environment |
+| `CREDENTIAL_VAULT_KEY` | Yes | AES-256-GCM key for BYOK/BYOC secrets (app refuses to start without it) |
+| `GEMINI_API_KEY` / `OPENAI_API_KEY` | Optional | Additional AI providers |
+| `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` | For job search | Adzuna job listings API |
 | `SERPAPI_KEY` | For job search | Google Jobs via SerpAPI |
-| `BEAM_API_KEY` | For PDF gen | Ephemeral compute (Beam.cloud) |
 
 ---
 
-## Edge Runtime Notes
+## Runtime Notes
 
-- All files in `src/app/api/*` run on Edge Runtime via Cloudflare Pages
-- No `fs`, `stream`, `child_process`, or Node `crypto` in API routes
-- Use Web API `crypto.subtle` for hashing
-- Use `fetch()` for external HTTP calls
-- Rate limiting is in-memory (middleware) — resets per instance on Cloudflare
+- API runs as a **standalone Node.js server** (`next start --port 4002`, systemd `sadhan.service` on oradb behind nginx) — not Edge/Cloudflare.
+- Redis-backed fixed-window rate limiting on Node API routes (`src/lib/rates/redis-rate-limit.ts`, fail-open if Redis is down); `src/middleware.ts` keeps an in-memory limiter as a coarse first line.
+- Use `fetch()` for external HTTP calls; Node built-ins are available but keep handlers lightweight.
+- Frontend is a separate Vite SPA (`frontend/`) — client-side fetch goes through the CF Pages function proxy (`/api/*` → oradb:4002).
 
 ---
 
 ## AI Provider Pattern
 
-All AI providers implement the same interface:
-```ts
-interface AIProvider {
-  run(prompt: string, options?: { systemPrompt?, temperature?, maxTokens? }): Promise<{ success: boolean; content?: string; error?: string; usage?: { promptTokens; completionTokens; totalTokens } }>;
-}
-```
-
-Provider files in `src/lib/ai/`: `openrouter.ts`, `groq.ts`, `workers-ai.ts`, `client-provider.ts`
-Orchestrator at `src/lib/ai/orchestrator.ts` — selects provider based on availability.
-
----
+All AI calls route through the orchestrator (`src/lib/ai/orchestrator.ts`), which picks a provider per task: OpenRouter primary (incl. Gemini via router), Groq fallback, Workers AI for select tasks. Users bring their own keys (BYOK) — keys are AES-256-GCM encrypted per-user in the credential vault and decrypted only at call time via `options.apiKey`; providers with no user key are skipped.
 
 ## DPDP Consent Pattern
 

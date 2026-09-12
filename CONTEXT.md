@@ -9,10 +9,10 @@
 | Layer | Technology | Version |
 |-------|-----------|---------|
 | Runtime | Node.js 22 (full, oradb VM) |
-| Framework | Next.js | 15.5.2 |
+| Framework | Next.js | 16.3.1 |
 | Database | Supabase (Self-hosted PG 16, India VM) | 2.103.0 |
 | Frontend | Vite+React SPA on CF Pages (`sadhan.pages.dev`) + Functions proxy | react-router-dom 7 |
-| Backend/API | Next.js route handlers on oradb VM (systemd `sadhan.service` :4002), nginx nip.io | Next 15.5.2 |
+| Backend/API | Next.js route handlers on oradb VM (systemd `sadhan.service` :4002), nginx nip.io | Next 16.3.1 |
 | Auth | Better-Auth (oradb:4000) | — |
 
 ---
@@ -29,7 +29,7 @@ Career acceleration platform. Users build resumes, explore career paths, get AI-
 |----------|--------|-----------|
 | AI strategy | Multi-provider with BYOK | Users provide own API keys; no central AI cost. OpenRouter primary, Groq/Workers AI fallbacks |
 | Runtime | Node.js (full) — standalone build on oradb | Built on laptop (VM RAM too tight), rsync artifact to /opt/sadhan, systemd restart |
-| Auth | Better-Auth (oradb:4000) | Phase 54 migration from GoTrue to Better-Auth. JWKS verification via jose, localStorage session tokens |
+| Auth | Better-Auth (oradb:4000) | Phase 54 migration from GoTrue to Better-Auth. Session tokens in an HttpOnly cookie (`sadhan_token`), verified via Better-Auth `/verify` |
 | Job aggregation | Multi-source free APIs | Adzuna, Remotive, RemoteOK, We Work Remotely, Jooble — no paid feeds |
 | DPDP consent | Feature-level opt-in per first use | `consent_records` table checked via `requireConsent()` before AI/processing features |
 | PDF generation | Browser print via Puppeteer-like service | Beam.cloud for ephemeral compute; browser-print as fallback |
@@ -70,7 +70,7 @@ Career acceleration platform. Users build resumes, explore career paths, get AI-
 | Measure | Status |
 |---------|--------|
 | CSP headers | ✅ Set in layout |
-| Rate limiting | ✅ In-memory middleware (60 req/min) |
+| Rate limiting | ✅ Redis on Node API routes + in-memory middleware (60 req/min) |
 | Audit logging | ⚠️ Basic (consent records only) |
 | Encryption at rest | ✅ PG 16 (self-hosted, India VM) |
 | Encryption in transit | ✅ HTTPS via Cloudflare Tunnel |
@@ -85,4 +85,4 @@ Career acceleration platform. Users build resumes, explore career paths, get AI-
 - 2026-06-17: API routes updated for India VM backend URLs
 - 2026-06-20: DPDP consent system implemented (`consent-check.ts`, `consent_records` table). Privacy/Security/Terms pages added. BYOK AI model design finalized.
 - 2026-06-21: Phase 23 DPDP — RLS fixed (all tables switched from `FOR ALL USING (true)` to user-scoped), account deletion endpoint + settings UI added, consent gates added to 5 AI routes (generate-documents, career-ops, jobs/refine, evaluate, skills/gap), provider disclosure updated on privacy page (Gemini, Workers AI, OpenAI, Claude added), anon permissions revoked.
-- 2026-07-22: Phase 54 — GoTrue→Better-Auth migration. JWKS verification via jose, localStorage session tokens, Next.js API route proxies to oradb:4000.
+- 2026-07-22: Phase 54 — GoTrue→Better-Auth migration. Next.js API route proxies to oradb:4000; session tokens moved from localStorage to an HttpOnly cookie (`sadhan_token` + `sadhan_user`), verified against Better-Auth `/verify`.
