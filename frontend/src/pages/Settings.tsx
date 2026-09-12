@@ -360,7 +360,7 @@ export default function SettingsPage() {
                   Privacy Policy
                 </a>{' '}
                 for details. Contact our DPO at{' '}
-                <a href="mailto:dpo@kubera.app" className="text-indigo-500 hover:underline">dpo@kubera.app</a>.
+                <a href="mailto:dpo@sadhan.dev" className="text-indigo-500 hover:underline">dpo@sadhan.dev</a>.
               </p>
             </div>
           )}
@@ -448,7 +448,7 @@ export default function SettingsPage() {
 
           <p className="text-xs text-muted-foreground mt-3">
             For grievances, contact our DPO at{' '}
-            <a href="mailto:dpo@kubera.app" className="text-indigo-500 hover:underline">dpo@kubera.app</a>.
+            <a href="mailto:dpo@sadhan.dev" className="text-indigo-500 hover:underline">dpo@sadhan.dev</a>.
           </p>
         </div>
       </div>

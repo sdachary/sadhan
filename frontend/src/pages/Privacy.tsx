@@ -12,7 +12,7 @@ export default function PrivacyPage() {
               Sadhan (&quot;we&quot;, &quot;our&quot;, &quot;us&quot;) respects your privacy and is committed to protecting your personal data in compliance with the <strong>Digital Personal Data Protection Act, 2023 (DPDP Act)</strong> of India.
             </p>
             <p className="text-muted-foreground leading-relaxed">
-              <strong>DPO Contact:</strong> <a href="mailto:dpo@kubera.app" className="text-accent hover:underline">dpo@kubera.app</a><br />
+              <strong>DPO Contact:</strong> <a href="mailto:dpo@sadhan.dev" className="text-accent hover:underline">dpo@sadhan.dev</a><br />
               <strong>Response SLA:</strong> 72 hours acknowledgment, 90 days resolution
             </p>
           </section>
@@ -216,7 +216,7 @@ export default function PrivacyPage() {
             <p className="text-muted-foreground leading-relaxed mb-4">Request deletion of your data. Process: initiate in <strong>Settings → Delete Account</strong> → 48h cooling period → permanent deletion. Optional data export before deletion.</p>
 
             <h3 className="text-lg font-semibold text-foreground tracking-tight mb-2">Right to Grievance</h3>
-            <p className="text-muted-foreground leading-relaxed mb-4">File a complaint with our DPO at <a href="mailto:dpo@kubera.app" className="text-accent hover:underline">dpo@kubera.app</a>. Escalate to the <a href="https://www.dpbi.gov.in" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">Data Protection Board of India</a> if unsatisfied.</p>
+            <p className="text-muted-foreground leading-relaxed mb-4">File a complaint with our DPO at <a href="mailto:dpo@sadhan.dev" className="text-accent hover:underline">dpo@sadhan.dev</a>. Escalate to the <a href="https://www.dpbi.gov.in" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">Data Protection Board of India</a> if unsatisfied.</p>
 
             <h3 className="text-lg font-semibold text-foreground tracking-tight mb-2">Right to Withdraw Consent</h3>
             <p className="text-muted-foreground leading-relaxed">Withdraw consent for any feature in <strong>Settings → Privacy &amp; Consent</strong>. Processing stops within 24 hours.</p>
@@ -259,8 +259,8 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-xl font-bold text-foreground tracking-tight mb-4">13. Contact</h2>
             <p className="text-muted-foreground leading-relaxed">
-              <strong>Grievance Officer / DPO:</strong> <a href="mailto:dpo@kubera.app" className="text-accent hover:underline">dpo@kubera.app</a><br />
-              <strong>Breach reporting:</strong> <a href="mailto:security@kubera.app" className="text-accent hover:underline">security@kubera.app</a><br />
+              <strong>Grievance Officer / DPO:</strong> <a href="mailto:dpo@sadhan.dev" className="text-accent hover:underline">dpo@sadhan.dev</a><br />
+              <strong>Breach reporting:</strong> <a href="mailto:security@sadhan.dev" className="text-accent hover:underline">security@sadhan.dev</a><br />
               <strong>Response SLA:</strong> 72 hours
             </p>
           </section>
