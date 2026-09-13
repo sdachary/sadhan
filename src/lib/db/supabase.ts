@@ -1,4 +1,4 @@
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl = process.env.SUPABASE_URL || "";
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
@@ -22,8 +22,7 @@ export function createAdminClient() {
 }
 
 // ponytail: RLS bypass via service-role. Safe only because every caller scopes
-// by user.id (verified across all src/app/api routes). job_listings public read
-// goes through the anon client (getSupabasePublic()).
+// by user.id (verified across all src/app/api routes).
 export function getSupabase() {
   return createAdminClient();
 }
@@ -36,18 +35,6 @@ export function getSupabaseForUser(_accessToken: string) {
 
 export function getSupabaseServiceRole() {
   return createAdminClient();
-}
-
-// Public cache data only (job_listings). Uses the anon key; RLS allows anon
-// SELECT on job_listings (grant retained). Never used for user data.
-export function getSupabasePublic() {
-  const supabaseKey = process.env.SUPABASE_ANON_KEY || "";
-  if (!supabaseUrl || !supabaseKey) {
-    return null;
-  }
-  return createClient(supabaseUrl, supabaseKey, {
-    db: { schema: 'sadhan' }
-  });
 }
 
 export const supabase = typeof window !== 'undefined' ? null : getSupabase();
