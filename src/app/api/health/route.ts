@@ -3,7 +3,7 @@ export async function GET() {
   const envCheck = {
     SUPABASE_URL: process.env.SUPABASE_URL ? "set" : "missing",
     SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY ? "set" : "missing",
-    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL ? "set" : "missing",
+    SADHAN_APP_URL: process.env.SADHAN_APP_URL ? "set" : "missing",
   };
   
   return Response.json({
