@@ -10,15 +10,10 @@ export default function ResetPassword() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [resetToken, setResetToken] = useState<string | null>(null);
+  const [resetToken] = useState<string | null>(() => new URLSearchParams(window.location.search).get('token'));
   const [initialCheck, setInitialCheck] = useState(true);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const token = params.get('token');
-    if (token) {
-      setResetToken(token);
-    }
     setInitialCheck(false);
   }, []);
 

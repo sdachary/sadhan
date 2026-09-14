@@ -77,7 +77,7 @@ export default function ApplicationsPage() {
   }, []);
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { fetchApplications(); }, []);
+  useEffect(() => { fetchApplications(); }, [fetchApplications]);
 
   const filteredApplications = useMemo(() => {
     return applications.filter((app) => {

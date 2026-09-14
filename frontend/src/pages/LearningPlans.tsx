@@ -53,7 +53,7 @@ export default function LearningPlansPage() {
   }, []);
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { fetchPlans(); }, []);
+  useEffect(() => { fetchPlans(); }, [fetchPlans]);
 
   const handleCreate = async () => {
     if (!newTitle.trim() || !newSkills.trim()) return;

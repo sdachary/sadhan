@@ -64,7 +64,7 @@ export default function JobsPage() {
     }
   }, []);
 
-  useEffect(() => { fetchSaved(); }, []); // eslint-disable-line react-hooks/set-state-in-effect
+  useEffect(() => { fetchSaved(); }, [fetchSaved]); // eslint-disable-line react-hooks/set-state-in-effect
 
   const doSearch = useCallback(async (q: string, loc: string) => {
     if (!q.trim()) return;

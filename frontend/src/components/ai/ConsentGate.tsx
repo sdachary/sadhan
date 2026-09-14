@@ -43,7 +43,7 @@ export function ConsentGate({ feature = "ai_processing", children, onConsentGive
 
   return (
     <>
-      <div
+      <button
         onClick={() => setShowDialog(true)}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -51,8 +51,6 @@ export function ConsentGate({ feature = "ai_processing", children, onConsentGive
             setShowDialog(true);
           }
         }}
-        role="button"
-        tabIndex={0}
         aria-label="Open AI consent dialog"
         className="relative cursor-pointer"
       >
@@ -60,7 +58,7 @@ export function ConsentGate({ feature = "ai_processing", children, onConsentGive
         <div className="absolute inset-0 bg-white/60 rounded-lg flex items-center justify-center">
           <Shield className="w-5 h-5 text-indigo-600" />
         </div>
-      </div>
+      </button>
 
       {showDialog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">

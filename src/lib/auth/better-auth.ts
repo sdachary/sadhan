@@ -16,7 +16,7 @@ export async function baFetch(path: string, opts: { method?: string; headers?: R
       'Content-Type': 'application/json',
       // Node fetch adds sec-fetch-mode: cors → Better-Auth forces origin validation; send our trusted origin
       'Origin': APP_ORIGIN,
-      ...(opts.headers || {}),
+      ...opts.headers,
     },
     body: opts.body ? JSON.stringify(opts.body) : undefined,
   });

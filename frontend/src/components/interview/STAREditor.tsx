@@ -200,6 +200,7 @@ export function STAREditor({ story, onSave }: STAREditorProps) {
               <button
                 type="button"
                 onClick={() => handleRemoveTag(tag)}
+                aria-label={`Remove tag ${tag}`}
                 className="ml-1.5 text-gray-500 hover:text-gray-700"
               >
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">

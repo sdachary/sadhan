@@ -177,26 +177,53 @@ export default function Step3Experience({ data, onUpdate, onNext, onBack }: Step
         </p>
         
         {!file ? (
-          <div
-            onDrop={handleDrop}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onClick={() => inputRef.current?.click()}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                inputRef.current?.click();
-              }
-            }}
-            role="button"
-            tabIndex={0}
-            aria-label="Upload resume"
-            className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all ${
-              isDragging
-                ? "border-indigo-600 bg-indigo-50"
-                : "border-slate-200 hover:border-indigo-300 bg-slate-50"
-            } ${isUploading ? "pointer-events-none opacity-60" : ""}`}
-          >
+          <>
+            <button
+              onDrop={handleDrop}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onClick={() => inputRef.current?.click()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  inputRef.current?.click();
+                }
+              }}
+              tabIndex={0}
+              aria-label="Upload resume"
+              className={`w-full border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all ${
+                isDragging
+                  ? "border-indigo-600 bg-indigo-50"
+                  : "border-slate-200 hover:border-indigo-300 bg-slate-50"
+              } ${isUploading ? "pointer-events-none opacity-60" : ""}`}
+            >
+              {isUploading ? (
+                <div className="flex flex-col items-center">
+                  <Loader2 className="w-10 h-10 text-indigo-600 animate-spin mb-3" />
+                  <p className="text-slate-900 font-medium">Uploading...</p>
+                  {uploadProgress !== null && (
+                    <div className="w-48 h-2 bg-slate-200 rounded-full mt-3 overflow-hidden">
+                      <div
+                        className="h-full bg-indigo-600 transition-all duration-300"
+                        style={{ width: `${uploadProgress}%` }}
+                      />
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <div className="w-14 h-14 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <Upload className="w-7 h-7 text-indigo-600" />
+                  </div>
+                  <p className="text-slate-900 font-medium mb-1">
+                    Drag and drop your resume here
+                  </p>
+                  <p className="text-slate-500 text-sm">
+                    PDF, DOC, DOCX up to 5MB
+                  </p>
+                </>
+              )}
+            </button>
             <input
               ref={inputRef}
               type="file"
@@ -205,34 +232,7 @@ export default function Step3Experience({ data, onUpdate, onNext, onBack }: Step
               className="hidden"
               disabled={isUploading}
             />
-            
-            {isUploading ? (
-              <div className="flex flex-col items-center">
-                <Loader2 className="w-10 h-10 text-indigo-600 animate-spin mb-3" />
-                <p className="text-slate-900 font-medium">Uploading...</p>
-                {uploadProgress !== null && (
-                  <div className="w-48 h-2 bg-slate-200 rounded-full mt-3 overflow-hidden">
-                    <div
-                      className="h-full bg-indigo-600 transition-all duration-300"
-                      style={{ width: `${uploadProgress}%` }}
-                    />
-                  </div>
-                )}
-              </div>
-            ) : (
-              <>
-                <div className="w-14 h-14 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <Upload className="w-7 h-7 text-indigo-600" />
-                </div>
-                <p className="text-slate-900 font-medium mb-1">
-                  Drag and drop your resume here
-                </p>
-                <p className="text-slate-500 text-sm">
-                  PDF, DOC, DOCX up to 5MB
-                </p>
-              </>
-            )}
-          </div>
+          </>
         ) : (
           <div className="bg-slate-50 rounded-lg p-4">
             <div className="flex items-center gap-4">

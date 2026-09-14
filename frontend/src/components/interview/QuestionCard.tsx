@@ -50,6 +50,7 @@ export function QuestionCard({ question, type, onStartAnswer }: QuestionCardProp
         </div>
         <button
           onClick={() => setIsExpanded(!isExpanded)}
+          aria-label={isExpanded ? "Collapse question" : "Expand question"}
           className="p-1 rounded hover:bg-white/50 transition-colors"
         >
           <svg

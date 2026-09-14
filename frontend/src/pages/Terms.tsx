@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export default function TermsPage() {
   return (
     <div className="max-w-7xl mx-auto px-6 py-20">
@@ -45,7 +47,7 @@ export default function TermsPage() {
 
           <section>
             <h2 className="text-xl font-bold text-foreground tracking-tight mb-3">6. Data &amp; Privacy</h2>
-            <p className="text-muted-foreground leading-relaxed">Your use of the Service is governed by our <a href="/privacy" className="text-accent hover:underline">Privacy Policy</a>, which is incorporated by reference.</p>
+            <p className="text-muted-foreground leading-relaxed">Your use of the Service is governed by our <Link to="/privacy" className="text-accent hover:underline">Privacy Policy</Link>, which is incorporated by reference.</p>
           </section>
 
           <section>

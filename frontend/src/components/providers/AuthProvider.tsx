@@ -78,7 +78,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const storedUser = getStoredUser();
 
     if (token && storedUser) {
-      setUser(storedUser);
       updateCookie(token);
       fetchProfile().then((ok) => {
         if (!ok) {

@@ -339,6 +339,7 @@ export default function SettingsPage() {
                     <button
                       onClick={() => handleConsentToggle(feature.id, status !== true)}
                       disabled={saving}
+                      aria-label={`Toggle ${feature.label}`}
                       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/50 ${
                         saving ? 'opacity-50' : ''
                       } ${

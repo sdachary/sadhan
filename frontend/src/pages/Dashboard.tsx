@@ -46,6 +46,7 @@ export default function DashboardPage() {
   const [showCoverLetter, setShowCoverLetter] = useState(false);
   const [applying, setApplying] = useState<string | null>(null);
   const [engineStatus, setEngineStatus] = useState<ScanJob | null>(null);
+  const [lastScanAgo, setLastScanAgo] = useState("");
 
   useEffect(() => {
     fetch("/api/jobs/listings?limit=20&sort=eval_score")
@@ -57,7 +58,10 @@ export default function DashboardPage() {
       .then(r => r.json())
       .then(d => {
         const jobs = d.jobs || [];
-        if (jobs.length > 0) setEngineStatus(jobs[0]);
+        if (jobs.length > 0) {
+          setEngineStatus(jobs[0]);
+          setLastScanAgo(`${Math.round((Date.now() - new Date(jobs[0].created_at).getTime()) / 60000)}m ago`);
+        }
       })
       .catch(() => {});
   }, []);
@@ -122,9 +126,7 @@ export default function DashboardPage() {
     };
 
     const cfg = statusConfig[engineStatus.status] || statusConfig.queued;
-    const timeAgo = engineStatus.created_at
-      ? `${Math.round((Date.now() - new Date(engineStatus.created_at).getTime()) / 60000)}m ago`
-      : "";
+    const timeAgo = lastScanAgo;
 
     return (
       <div className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm mb-6 ${cfg.color}`}>

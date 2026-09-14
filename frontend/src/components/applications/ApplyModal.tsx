@@ -67,10 +67,9 @@ export function ApplyModal({ isOpen, onClose, job }: ApplyModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div
+      <button
         className="absolute inset-0 bg-black/50"
         onClick={handleClose}
-        role="button"
         tabIndex={0}
         aria-label="Close apply dialog"
         onKeyDown={(e) => {

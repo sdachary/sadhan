@@ -77,6 +77,7 @@ export default function Step2Location({ data, onUpdate, onNext, onBack }: StepPr
         </div>
         <button
           onClick={toggleRemoteOnly}
+          aria-label="Toggle remote only"
           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
             remoteOnly ? "bg-indigo-600" : "bg-slate-300"
           }`}

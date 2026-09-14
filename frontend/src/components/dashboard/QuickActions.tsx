@@ -57,7 +57,7 @@ export function QuickActions() {
 
   const handleRefreshJobs = useCallback(() => {
     window.location.reload();
-  }, [navigate]);
+  }, []);
 
   const handleAddJob = useCallback(() => {
     navigate('/applications/new');
