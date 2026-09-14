@@ -2,17 +2,6 @@ import { NextResponse } from "next/server";
 import { getSupabaseServiceRole } from '@/lib/db/supabase';
 import { sha256Hex } from '@/lib/security/runner-token';
 
-interface JobPayload {
-  link: string;
-  title: string;
-  company: string;
-  location?: string;
-  description?: string;
-  skills?: string[];
-  matchScore?: number;
-  postedAt?: string;
-}
-
 export async function POST(request: Request) {
   try {
     const contentLength = request.headers.get('content-length');

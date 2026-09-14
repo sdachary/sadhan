@@ -4,7 +4,7 @@ import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 export async function POST(request: Request) {
   try {
-    const user = await requireAuth(request);
+    await requireAuth(request);
     const body = await request.json();
     const { githubUsername, githubToken } = body;
 

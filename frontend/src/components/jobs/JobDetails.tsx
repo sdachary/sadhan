@@ -59,7 +59,6 @@ function CircularProgress({ score }: { score: number }) {
 
 function MatchBreakdown({ score }: { score: number }) {
   const matchedPercentage = Math.round((score / 100) * 10);
-  const gapPercentage = 10 - matchedPercentage;
   
   const mockMatchedSkills = ['React', 'TypeScript', 'Node.js', 'GraphQL', 'AWS'];
   const mockMissingSkills = ['Kubernetes', 'Docker', 'System Design'];

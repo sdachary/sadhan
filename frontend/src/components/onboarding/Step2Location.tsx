@@ -112,9 +112,9 @@ export default function Step2Location({ data, onUpdate, onNext, onBack }: StepPr
           )}
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-3">
+            <p className="block text-sm font-medium text-slate-700 mb-3">
               Popular Cities
-            </label>
+            </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {POPULAR_CITIES.map((city) => (
                 <button
@@ -134,10 +134,11 @@ export default function Step2Location({ data, onUpdate, onNext, onBack }: StepPr
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
+            <label htmlFor="customCity" className="block text-sm font-medium text-slate-700 mb-2">
               Add Custom Location
             </label>
             <input
+              id="customCity"
               type="text"
               value={customCity}
               onChange={(e) => setCustomCity(e.target.value)}

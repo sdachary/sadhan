@@ -8,8 +8,6 @@ const supabase = createClient(
 );
 
 async function runWorker() {
-  console.log("🚀 Unnati Auto-Apply Worker Started...");
-
   while (true) {
     try {
       // 1. Fetch pending jobs (Found status)
@@ -20,13 +18,10 @@ async function runWorker() {
         .limit(1)
         .single();
 
-      if (error && error.code === 'PGRST116') {
-        console.log("💤 No jobs to apply. Sleeping for 1 minute...");
+if (error && error.code === 'PGRST116') {
         await new Promise(r => setTimeout(r, 60000));
         continue;
       }
-
-      console.log(`🤖 Processing Job: ${job.job_title} at ${job.company_name}`);
 
       // 2. Update status to 'Applying'
       await supabase.from('applications').update({ status: 'Applying' }).eq('id', job.id);
@@ -37,13 +32,11 @@ async function runWorker() {
       const page = await context.newPage();
 
       try {
-        console.log(`🌐 Navigating to: ${job.job_url}`);
         await page.goto(job.job_url, { waitUntil: 'networkidle' });
 
         // Simple 'Apply' Automation Logic
         // In reality, this needs to be more complex to handle different job boards
         // For now, it's a template that you can refine for your favorite boards
-        console.log("📝 Filling form...");
         
         // Example: Try to find common application fields
         // This is a generic 'Lazy' filler - you can refine per site
@@ -61,7 +54,7 @@ async function runWorker() {
           }
         }
 
-        console.log("✅ Application form filled. (Submit clicked in demo mode)");
+        // Application form filled. (Submit is left commented — no auto-submit.)
         // await page.click('button[type="submit"]'); // Careful with auto-clicking!
 
         // 4. Update status to 'Applied'

@@ -81,8 +81,6 @@ export async function generateCoverLetter(
   options: CoverLetterOptions = {},
   userId?: string
 ): Promise<GenerateCoverResult> {
-  const timeoutMs = 60000;
-
   try {
     const prompt = buildCoverLetterPrompt(userProfile, jobDetails, resumeSummary || '', options);
 

@@ -76,11 +76,12 @@ export default function Step1Roles({ data, onUpdate, onNext, onBack }: StepProps
       )}
 
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-2">
+        <label htmlFor="customRole" className="block text-sm font-medium text-slate-700 mb-2">
           Add Custom Role
         </label>
         <div className="relative">
           <input
+            id="customRole"
             type="text"
             value={customRole}
             onChange={(e) => setCustomRole(e.target.value)}
@@ -99,9 +100,9 @@ export default function Step1Roles({ data, onUpdate, onNext, onBack }: StepProps
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-3">
+        <p className="block text-sm font-medium text-slate-700 mb-3">
           Popular Roles
-        </label>
+        </p>
         <div className="flex flex-wrap gap-2">
           {POPULAR_ROLES.map((role) => (
             <button
@@ -117,9 +118,9 @@ export default function Step1Roles({ data, onUpdate, onNext, onBack }: StepProps
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-3">
+        <p className="block text-sm font-medium text-slate-700 mb-3">
           Predefined Roles
-        </label>
+        </p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {PREDEFINED_ROLES.map((role) => (
             <button

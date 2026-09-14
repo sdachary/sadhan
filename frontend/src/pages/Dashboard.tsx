@@ -39,7 +39,6 @@ interface ScanJob {
 
 export default function DashboardPage() {
   const [evaluating, setEvaluating] = useState(false);
-  const [scanning, setScanning] = useState(false);
   const [jobUrl, setJobUrl] = useState("");
   const [result, setResult] = useState<AIEval | null>(null);
   const [listings, setListings] = useState<Listing[]>([]);

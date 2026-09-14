@@ -2,9 +2,9 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { Eye, EyeOff, CheckCircle2, XCircle, Loader2, Save, FlaskConical, Shield, Trash2, AlertTriangle, Play } from "lucide-react";
+import { Eye, EyeOff, CheckCircle2, XCircle, Loader2, Save, FlaskConical, Shield, Trash2, AlertTriangle } from "lucide-react";
 import { ComputeSettings } from "@/components/settings/ComputeSettings";
-import { CONSENT_FEATURES, fetchConsents, setConsent, getConsentStatus, type ConsentRecord } from '@/lib/dpdp/consent';
+import { CONSENT_FEATURES, fetchConsents, setConsent, getConsentStatus, type ConsentFeature, type ConsentRecord } from '@/lib/dpdp/consent';
 
 const PROVIDERS = [
   { id: 'groq', name: 'Groq', models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'mixtral-8x7b-32768', 'gemma2-9b-it'] },
@@ -80,7 +80,7 @@ export default function SettingsPage() {
       });
       const json = await res.json();
       setTestResult({ success: json.success, message: json.message });
-    } catch (err) {
+    } catch {
       setTestResult({ success: false, message: 'Network error' });
     } finally {
       setTesting(false);
@@ -104,7 +104,7 @@ export default function SettingsPage() {
         setHasStoredKey(true);
         setTimeout(() => setSaveResult(null), 3000);
       }
-    } catch (err) {
+    } catch {
       setSaveResult({ success: false, message: 'Network error' });
     } finally {
       setSaving(false);
@@ -113,7 +113,7 @@ export default function SettingsPage() {
 
   const handleConsentToggle = async (feature: string, granted: boolean) => {
     setConsentSaving(feature);
-    const ok = await setConsent(feature as any, granted);
+    const ok = await setConsent(feature as ConsentFeature, granted);
     if (ok) {
       const data = await fetchConsents();
       setConsents(data);
@@ -136,7 +136,7 @@ export default function SettingsPage() {
       if (json.success) {
         setTimeout(() => window.location.href = '/', 2000);
       }
-    } catch (err) {
+    } catch {
       setDeleteResult({ success: false, message: 'Network error' });
     } finally {
       setDeleting(false);
@@ -184,7 +184,7 @@ export default function SettingsPage() {
 
         <div className="space-y-6">
           <div>
-            <label className="block text-sm font-medium text-foreground mb-2">Provider</label>
+            <p className="block text-sm font-medium text-foreground mb-2">Provider</p>
             <div className="grid grid-cols-5 gap-2">
               {PROVIDERS.map(p => (
                 <button
@@ -203,9 +203,10 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-foreground mb-2">API Key</label>
+            <label htmlFor="apiKey" className="block text-sm font-medium text-foreground mb-2">API Key</label>
             <div className="relative">
               <input
+                id="apiKey"
                 type={showKey ? "text" : "password"}
                 value={apiKey}
                 onChange={e => { setApiKey(e.target.value); setTestResult(null); }}
@@ -225,8 +226,9 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-foreground mb-2">Model</label>
+            <label htmlFor="model" className="block text-sm font-medium text-foreground mb-2">Model</label>
             <select
+              id="model"
               value={model}
               onChange={e => setModel(e.target.value)}
               className="w-full px-4 py-2.5 rounded-xl bg-muted border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50"

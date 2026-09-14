@@ -4,7 +4,7 @@ import type { StepProps } from "./types";
 import { GitHubEnrich } from "@/components/profile/GitHubEnrich";
 import { Sparkles } from "lucide-react";
 
-export default function Step7GitHub({ data, onUpdate, onNext, onBack }: StepProps) {
+export default function Step7GitHub({ data: _data, onUpdate, onNext, onBack }: StepProps) {
   const [imported, setImported] = useState(false);
 
   const handleEnriched = (skills: string[], roles: string[]) => {

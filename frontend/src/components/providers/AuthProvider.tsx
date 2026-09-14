@@ -45,7 +45,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchProfile = async (userId: string): Promise<boolean> => {
+  const fetchProfile = async (): Promise<boolean> => {
     try {
       const token = getStoredToken();
       const res = await fetch("/api/profile", {
@@ -80,7 +80,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (token && storedUser) {
       setUser(storedUser);
       updateCookie(token);
-      fetchProfile(storedUser.id).then((ok) => {
+      fetchProfile().then((ok) => {
         if (!ok) {
           localStorage.removeItem(TOKEN_KEY);
           localStorage.removeItem(USER_KEY);
@@ -115,7 +115,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       profile,
       loading,
       signOut,
-      refreshProfile: () => user ? fetchProfile(user.id) : Promise.resolve(false)
+      refreshProfile: () => user ? fetchProfile() : Promise.resolve(false)
     }}>
       {children}
     </AuthContext.Provider>

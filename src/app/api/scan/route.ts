@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { getCareerOpsConfig } = await import('@/lib/career-ops/config');
-    const config = getCareerOpsConfig(user.id);
+    getCareerOpsConfig(user.id);
     const portalsConfig = getDefaultPortals();
 
     const { scanPortals } = await import('@/lib/career-ops/scan');

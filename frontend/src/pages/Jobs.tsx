@@ -1,6 +1,6 @@
 
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { Search, Filter, Briefcase, BookmarkCheck, Loader2 } from "lucide-react";
+import { Search, Briefcase, BookmarkCheck, Loader2 } from "lucide-react";
 import { JobCardSimple } from "@/components/jobs/JobCardSimple";
 import { AISettingsBanner } from "@/components/settings/AISettingsBanner";
 

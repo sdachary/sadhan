@@ -9,7 +9,7 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { AISettingsBanner } from "@/components/settings/AISettingsBanner";
 
 export default function Home() {
-  const { user, profile, loading } = useAuth();
+  const { user, profile } = useAuth();
   const isLoggedIn = !!user;
   const isActive = profile?.is_active || false;
 

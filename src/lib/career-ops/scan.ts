@@ -43,9 +43,7 @@ async function scanPortal(
   keywords: string[]
 ): Promise<ScannedJob[]> {
   const query = keywords.join(' ');
-  const url = portal.searchUrl.replace('{query}', encodeURIComponent(query));
-  
-  console.log(`Scanning ${portal.name}: ${url}`);
+  const _url = portal.searchUrl.replace('{query}', encodeURIComponent(query));
   
   return [];
 }

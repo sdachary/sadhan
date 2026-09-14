@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { MapPin, DollarSign, Eye, Bookmark, Send, Building2, Calendar, Target, Globe } from "lucide-react";
+import { MapPin, DollarSign, Building2, Calendar, Target } from "lucide-react";
 
 export interface Job {
   id: string;
@@ -45,7 +45,7 @@ function formatDate(dateStr?: string): string {
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric" }).toUpperCase();
 }
 
-export function JobCard({ job, onView, onShortlist, onApply }: JobCardProps) {
+export function JobCard({ job, onView, onShortlist: _onShortlist, onApply }: JobCardProps) {
   const [isShortlisted, setIsShortlisted] = useState(false);
   // eslint-disable-next-line react-hooks/purity
   const matchScore = job.match_score ?? Math.floor(Math.random() * 40 + 60);

@@ -1,9 +1,7 @@
 
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { Search, Plus, X, Briefcase, MapPin, Filter, Eye, CheckCircle, XCircle, Clock, Columns3, List } from "lucide-react";
+import { Search, Plus, Briefcase, MapPin, Eye, CheckCircle, XCircle, Clock, Columns3, List } from "lucide-react";
 import { Link } from "react-router-dom";
-import { JobFilters, FilterState, JobStatus } from "@/components/jobs/JobFilters";
-import { JobCard, JobCardSkeleton, Job } from "@/components/jobs/JobCard";
 import KanbanBoard from "@/components/applications/KanbanBoard";
 
 const STATUS_COLORS: Record<string, string> = {

@@ -88,30 +88,6 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
     setData((prev) => ({ ...prev, ...update }));
   }, []);
 
-  const canProceed = () => {
-    if (currentStep === 0) return !!data.rung;
-    switch (currentStep) {
-      case 1:
-        return data.roles.length > 0;
-      case 2:
-        return data.locations.length > 0;
-      case 3:
-        return !!data.experience;
-      case 4:
-        return true;
-      case 5:
-        return data.superpowers.length >= 2;
-      case 6:
-        return true;
-      case 7:
-        return true;
-      case 8:
-        return true;
-      default:
-        return false;
-    }
-  };
-
   const handleNext = () => {
     if (currentStep === 0) {
       setCurrentStep(1);

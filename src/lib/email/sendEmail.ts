@@ -34,8 +34,6 @@ export async function sendEmail(message: EmailMessage): Promise<boolean> {
     }
     case "console":
     default:
-      console.log("[sendEmail:console] to=%s subject=%s", message.to, message.subject);
-      console.log(message.text);
       return true;
   }
 }

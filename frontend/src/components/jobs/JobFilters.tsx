@@ -1,6 +1,6 @@
 
 import { useState, useMemo } from "react";
-import { X, SlidersHorizontal, Target, CheckCircle, Search, Filter } from "lucide-react";
+import { X, SlidersHorizontal } from "lucide-react";
 
 export type JobStatus = "FOUND" | "APPLIED" | "VIEWED" | "INTERVIEW" | "OFFER" | "REJECTED";
 
@@ -31,7 +31,6 @@ const LOCATIONS = ["Remote", "London", "New York", "San Francisco", "Austin", "S
 const SKILLS = ["React", "TypeScript", "Node.js", "Python", "Go", "AWS", "Machine Learning"];
 
 export function JobFilters({ onFilterChange }: JobFiltersProps) {
-  const [isOpen, setIsOpen] = useState(true);
   const [filters, setFilters] = useState<FilterState>({
     status: [],
     minMatchScore: 0,
@@ -41,10 +40,10 @@ export function JobFilters({ onFilterChange }: JobFiltersProps) {
     skills: [],
   });
 
-  const handleToggle = (key: keyof FilterState, value: any) => {
-    const current = filters[key] as any[];
+  const handleToggle = (key: keyof FilterState, value: string) => {
+    const current = filters[key] as Array<string | JobStatus>;
     const next = current.includes(value) ? current.filter(v => v !== value) : [...current, value];
-    const newFilters = { ...filters, [key]: next };
+    const newFilters = { ...filters, [key]: next } as FilterState;
     setFilters(newFilters);
     onFilterChange?.(newFilters);
   };
@@ -77,7 +76,7 @@ export function JobFilters({ onFilterChange }: JobFiltersProps) {
         {/* Status */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Vector Status</label>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Vector Status</span>
           </div>
           <div className="flex flex-wrap gap-2">
             {STATUS_OPTIONS.map((opt) => (
@@ -99,10 +98,11 @@ export function JobFilters({ onFilterChange }: JobFiltersProps) {
         {/* Match Score */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Relevance Threshold</label>
+            <label htmlFor="minMatchScore" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Relevance Threshold</label>
             <span className="text-[10px] font-mono text-accent">{filters.minMatchScore}%+</span>
           </div>
           <input
+            id="minMatchScore"
             type="range"
             min="0"
             max="100"

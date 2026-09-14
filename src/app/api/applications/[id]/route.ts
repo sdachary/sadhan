@@ -70,18 +70,18 @@ export async function PUT(
       return NextResponse.json({ error: "Application ID is required" }, { status: 400 });
     }
 
-    const updateData = {
+    const updateData: Record<string, unknown> = {
       updated_at: new Date().toISOString()
     };
 
-    if (status !== undefined) (updateData as any).status = status;
-    if (cover_letter !== undefined) (updateData as any).cover_letter = cover_letter;
-    if (notes !== undefined) (updateData as any).notes = notes;
-    if (match_score !== undefined) (updateData as any).match_score = match_score;
-    if (job_url !== undefined) (updateData as any).job_url = job_url;
-    if (location !== undefined) (updateData as any).location = location;
-    if (salary_range !== undefined) (updateData as any).salary_range = salary_range;
-    if (source !== undefined) (updateData as any).source = source;
+    if (status !== undefined) updateData.status = status;
+    if (cover_letter !== undefined) updateData.cover_letter = cover_letter;
+    if (notes !== undefined) updateData.notes = notes;
+    if (match_score !== undefined) updateData.match_score = match_score;
+    if (job_url !== undefined) updateData.job_url = job_url;
+    if (location !== undefined) updateData.location = location;
+    if (salary_range !== undefined) updateData.salary_range = salary_range;
+    if (source !== undefined) updateData.source = source;
 
     const { data, error } = await supabase
       .from('applications')

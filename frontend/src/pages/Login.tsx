@@ -1,7 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 
@@ -15,7 +14,7 @@ function useUrlParams() {
 }
 
 export default function LoginPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const init = useUrlParams();
   const [email, setEmail] = useState(init.email);

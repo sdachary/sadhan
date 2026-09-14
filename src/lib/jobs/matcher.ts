@@ -52,7 +52,6 @@ export function fuzzyMatch(a: string, b: string, threshold = 0.7): boolean {
   if (na.includes(nb) || nb.includes(na)) return true;
 
   const longer = na.length > nb.length ? na : nb;
-  const shorter = na.length > nb.length ? nb : na;
   if (longer.length === 0) return true;
 
   const editDistance = (s1: string, s2: string): number => {

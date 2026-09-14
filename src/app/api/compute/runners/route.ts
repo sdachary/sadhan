@@ -58,14 +58,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Supabase not initialized' }, { status: 500 });
     }
 
-    const { data: profileData } = await supabase
-      .from('user_profiles')
-      .select('id')
-      .eq('id', user.id)
-      .single();
-
-    const profileId = profileData?.id || user.id;
-
     const { data, error } = await supabase
       .from('compute_runners')
       .insert({

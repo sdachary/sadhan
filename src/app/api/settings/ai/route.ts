@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from '@/lib/db/supabase';
 import { getAuthUser } from '@/lib/auth/auth';
-import { encryptPassword, decryptPassword, validateEncryptedData } from "@/lib/security/credential-vault";
+import { encryptPassword, validateEncryptedData } from "@/lib/security/credential-vault";
 
 const VALID_PROVIDERS = ['groq', 'openrouter', 'gemini', 'openai', 'claude'] as const;
 
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!VALID_PROVIDERS.includes(provider as any)) {
+    if (!VALID_PROVIDERS.includes(provider as (typeof VALID_PROVIDERS)[number])) {
       return NextResponse.json(
         { success: false, error: `Invalid provider. Must be one of: ${VALID_PROVIDERS.join(', ')}` },
         { status: 400 }
@@ -138,9 +138,8 @@ export async function POST(request: Request) {
       );
     }
 
-    let result;
     if (existing) {
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('user_ai_settings')
         .update({
           provider,
@@ -153,17 +152,8 @@ export async function POST(request: Request) {
         .single();
 
       if (error) throw error;
-      result = data;
     } else {
-      const { data: profileData } = await supabase
-        .from('user_profiles')
-        .select('id')
-        .eq('id', user.id)
-        .single();
-
-      const profileId = profileData?.id || user.id;
-
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('user_ai_settings')
         .insert({
           user_id: user.id,
@@ -175,7 +165,6 @@ export async function POST(request: Request) {
         .single();
 
       if (error) throw error;
-      result = data;
     }
 
     return NextResponse.json({

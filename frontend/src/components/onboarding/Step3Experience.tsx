@@ -1,6 +1,6 @@
 
 import { useState, useRef } from "react";
-import { Upload, FileText, X, CheckCircle, AlertCircle, Loader2, ChevronRight } from "lucide-react";
+import { Upload, X, CheckCircle, AlertCircle, Loader2, ChevronRight } from "lucide-react";
 
 const experienceOptions = [
   { value: "fresher", label: "Fresher", description: "Just starting out (0-1 years)" },
@@ -24,7 +24,6 @@ interface UploadedFile {
   url?: string;
 }
 
-const ALLOWED_TYPES = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
 const MAX_SIZE = 5 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = [".pdf", ".doc", ".docx"];
 
@@ -149,9 +148,9 @@ export default function Step3Experience({ data, onUpdate, onNext, onBack }: Step
   return (
     <div className="space-y-8">
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-3">
+        <p className="block text-sm font-medium text-slate-700 mb-3">
           What&apos;s your experience level?
-        </label>
+        </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {experienceOptions.map((option) => (
             <button
@@ -173,9 +172,9 @@ export default function Step3Experience({ data, onUpdate, onNext, onBack }: Step
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-3">
+        <p className="block text-sm font-medium text-slate-700 mb-3">
           Upload your resume (optional)
-        </label>
+        </p>
         
         {!file ? (
           <div
@@ -183,6 +182,15 @@ export default function Step3Experience({ data, onUpdate, onNext, onBack }: Step
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onClick={() => inputRef.current?.click()}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                inputRef.current?.click();
+              }
+            }}
+            role="button"
+            tabIndex={0}
+            aria-label="Upload resume"
             className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all ${
               isDragging
                 ? "border-indigo-600 bg-indigo-50"

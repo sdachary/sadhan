@@ -1,20 +1,11 @@
 
 import { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
-import { useNavigate, useLocation } from "react-router-dom";
-import { Sparkles, Terminal, Activity, Bell, User, Settings, LogOut, ChevronDown } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { Activity, Bell, User, Settings, LogOut, ChevronDown } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
-
-interface ProfileData {
-  id?: string;
-  name?: string;
-  email?: string;
-  resume_url?: string;
-}
 
 export const Header = () => {
   const pathname = useLocation().pathname;
-  const navigate = useNavigate();
   const { user, profile, loading, signOut: handleSignOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);

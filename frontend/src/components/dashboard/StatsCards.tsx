@@ -12,15 +12,6 @@ interface StatsData {
   activeDays: number;
 }
 
-const STATUS_ICONS = {
-  FOUND: '🔍',
-  APPLIED: '📤',
-  VIEWED: '👁️',
-  INTERVIEW: '📅',
-  OFFER: '🎉',
-  REJECTED: '❌',
-};
-
 interface StatCardProps {
   icon: string;
   label: string;

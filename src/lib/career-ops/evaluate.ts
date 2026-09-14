@@ -104,7 +104,7 @@ function extractRequirements(text: string): string[] {
   return requirements.slice(0, 10);
 }
 
-function generateMitigation(requirement: string): string {
+function generateMitigation(_requirement: string): string {
   return `Highlight adjacent experience and demonstrate quick learning capability`;
 }
 
@@ -121,7 +121,7 @@ function findMatchedRequirements(jobDescription: string, config: CareerOpsConfig
   return matched;
 }
 
-function generateStories(archetype: TargetRole, jobDescription: string): Story[] {
+function generateStories(_archetype: TargetRole, _jobDescription: string): Story[] {
   return [
     {
       id: '1',

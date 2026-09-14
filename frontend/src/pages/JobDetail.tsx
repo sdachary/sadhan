@@ -1,8 +1,8 @@
 
 
-import { useState, useEffect, use } from "react";
+import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import { MapPin, Building2, DollarSign, Calendar, ArrowLeft, Send } from "lucide-react";
+import { MapPin, DollarSign, Calendar, ArrowLeft, Send } from "lucide-react";
 import { ApplyModal } from "@/components/applications/ApplyModal";
 
 interface Job {

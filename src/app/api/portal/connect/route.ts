@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseForUser } from '@/lib/db/supabase';
-import { encryptPassword, EncryptedData } from "@/lib/security/credential-vault";
+import { encryptPassword } from "@/lib/security/credential-vault";
 import { requireAuth, AuthError } from '@/lib/auth/auth';
 
 

@@ -189,7 +189,7 @@ export async function searchJobs(params: SearchParams): Promise<UnifiedJob[]> {
   const activeSources = sources.includes('all')
     ? [...JOB_SOURCES]
     : sources.filter((s): s is typeof JOB_SOURCES[number] => 
-        JOB_SOURCES.includes(s as any)
+        JOB_SOURCES.includes(s as typeof JOB_SOURCES[number])
       );
   
   const searchPromises: Promise<UnifiedJob[]>[] = [];

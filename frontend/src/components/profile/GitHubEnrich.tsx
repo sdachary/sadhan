@@ -12,7 +12,7 @@ export function GitHubEnrich({ onEnriched }: Props) {
   const [loading, setLoading] = useState(false);
   const [profile, setProfile] = useState<GitHubProfile | null>(null);
   const [error, setError] = useState('');
-  const [selectedSkills, setSelectedSkills] = useState<Set<string>>(new Set());
+  const [_selectedSkills, setSelectedSkills] = useState<Set<string>>(new Set());
 
   const handleEnrich = async () => {
     if (!username.trim()) return;

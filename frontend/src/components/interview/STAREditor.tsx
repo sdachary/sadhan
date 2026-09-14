@@ -95,10 +95,11 @@ export function STAREditor({ story, onSave }: STAREditorProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label htmlFor="star-category" className="block text-sm font-medium text-gray-700 mb-2">
           Category
         </label>
         <select
+          id="star-category"
           value={category}
           onChange={(e) => setCategory(e.target.value)}
           className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
@@ -114,13 +115,14 @@ export function STAREditor({ story, onSave }: STAREditorProps) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label htmlFor="star-situation" className="block text-sm font-medium text-gray-700 mb-2">
           Situation <span className="text-red-500">*</span>
         </label>
         <p className="text-xs text-gray-500 mb-2">
           Describe the context and background of the situation.
         </p>
         <textarea
+          id="star-situation"
           value={situation}
           onChange={(e) => setSituation(e.target.value)}
           rows={3}
@@ -131,13 +133,14 @@ export function STAREditor({ story, onSave }: STAREditorProps) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label htmlFor="star-task" className="block text-sm font-medium text-gray-700 mb-2">
           Task <span className="text-red-500">*</span>
         </label>
         <p className="text-xs text-gray-500 mb-2">
           What was your specific responsibility or goal?
         </p>
         <textarea
+          id="star-task"
           value={task}
           onChange={(e) => setTask(e.target.value)}
           rows={3}
@@ -148,13 +151,14 @@ export function STAREditor({ story, onSave }: STAREditorProps) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label htmlFor="star-action" className="block text-sm font-medium text-gray-700 mb-2">
           Action <span className="text-red-500">*</span>
         </label>
         <p className="text-xs text-gray-500 mb-2">
           What specific steps did you take to address the situation?
         </p>
         <textarea
+          id="star-action"
           value={action}
           onChange={(e) => setAction(e.target.value)}
           rows={4}
@@ -165,13 +169,14 @@ export function STAREditor({ story, onSave }: STAREditorProps) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label htmlFor="star-result" className="block text-sm font-medium text-gray-700 mb-2">
           Result <span className="text-red-500">*</span>
         </label>
         <p className="text-xs text-gray-500 mb-2">
           What was the outcome? Include metrics if possible.
         </p>
         <textarea
+          id="star-result"
           value={result}
           onChange={(e) => setResult(e.target.value)}
           rows={3}
@@ -182,7 +187,7 @@ export function STAREditor({ story, onSave }: STAREditorProps) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label htmlFor="star-tags" className="block text-sm font-medium text-gray-700 mb-2">
           Tags
         </label>
         <div className="flex flex-wrap gap-2 mb-2">
@@ -210,6 +215,7 @@ export function STAREditor({ story, onSave }: STAREditorProps) {
         </div>
         <div className="flex gap-2">
           <input
+            id="star-tags"
             type="text"
             value={tagInput}
             onChange={(e) => setTagInput(e.target.value)}

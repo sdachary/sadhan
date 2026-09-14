@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
-import { Loader2, Plus, Trash2, RotateCcw, Play, Pause, Copy, Check, AlertTriangle, Clock, ChevronDown, ChevronUp, RefreshCw, XCircle, CheckCircle2 } from "lucide-react";
+import { Loader2, Plus, Trash2, RotateCcw, Play, Pause, Copy, AlertTriangle, Clock, ChevronDown, ChevronUp, RefreshCw, XCircle, CheckCircle2 } from "lucide-react";
 
 interface Runner {
   id: string;
@@ -81,7 +81,7 @@ export function ComputeSettings() {
       } else {
         setCreatingError(json.error || 'Failed to create runner');
       }
-    } catch (err) {
+    } catch {
       setCreatingError('Network error');
     } finally {
       setCreating(false);
@@ -105,7 +105,7 @@ export function ComputeSettings() {
       } else {
         alert(json.error || 'Failed to update runner');
       }
-    } catch (err) {
+    } catch {
       alert('Network error');
     } finally {
       setUpdating(null);
@@ -125,7 +125,7 @@ export function ComputeSettings() {
       } else {
         alert(json.error || 'Failed to delete runner');
       }
-    } catch (err) {
+    } catch {
       alert('Network error');
     } finally {
       setDeleting(null);
@@ -148,7 +148,7 @@ export function ComputeSettings() {
       } else {
         alert(json.error || 'Failed to retry job');
       }
-    } catch (err) {
+    } catch {
       alert('Network error');
     } finally {
       setRetrying(null);

@@ -4,7 +4,7 @@ const configStore = new Map<string, string>();
 const CONFIG_PREFIX = 'career_ops_config_';
 
 function getStore(): { get(key: string): string | null; put(key: string, value: string): void } {
-  const CAREEROPS_KV = (globalThis as any).CAREEROPS;
+  const CAREEROPS_KV = (globalThis as { CAREEROPS?: { get(key: string): string | null; put(key: string, value: string): void } }).CAREEROPS;
   if (CAREEROPS_KV && typeof CAREEROPS_KV.get === 'function') {
     return CAREEROPS_KV;
   }
@@ -16,7 +16,7 @@ function getStore(): { get(key: string): string | null; put(key: string, value: 
 
 export function getCareerOpsConfig(userId: string): CareerOpsConfig | null {
   try {
-    const cached = (global as any).__careerOpsConfig;
+    const cached = (global as { __careerOpsConfig?: CareerOpsConfig }).__careerOpsConfig;
     if (cached) return cached;
 
     const store = getStore();
@@ -28,7 +28,7 @@ export function getCareerOpsConfig(userId: string): CareerOpsConfig | null {
     }
 
     const config = JSON.parse(configStr);
-    (global as any).__careerOpsConfig = config;
+    (global as { __careerOpsConfig?: CareerOpsConfig }).__careerOpsConfig = config;
     return config;
   } catch (error) {
     console.error('Failed to load career-ops config:', error);
@@ -84,7 +84,7 @@ export async function setCareerOpsConfig(userId: string, config: CareerOpsConfig
   const store = getStore();
   const key = `${CONFIG_PREFIX}${userId || 'default'}`;
   store.put(key, JSON.stringify(config));
-  (global as any).__careerOpsConfig = config;
+  (global as { __careerOpsConfig?: CareerOpsConfig }).__careerOpsConfig = config;
 }
 
 export function getPortalsConfig(): any {

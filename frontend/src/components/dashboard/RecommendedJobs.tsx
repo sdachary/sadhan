@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Briefcase, MapPin, ArrowRight, Loader2, TrendingUp } from "lucide-react";
+import { Briefcase, MapPin, ArrowRight, Loader2 } from "lucide-react";
 
 interface Job {
   id: string;

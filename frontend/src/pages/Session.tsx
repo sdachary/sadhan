@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ShieldCheck, User, LogOut, ArrowLeft } from "lucide-react";
+import { ShieldCheck, LogOut, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 
 export default function SessionPage() {

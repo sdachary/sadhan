@@ -48,7 +48,7 @@ export async function POST(request: Request) {
     const fileName = `${user.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
     const fileBuffer = await file.arrayBuffer();
 
-    const { data: uploadData, error: uploadError } = await supabase.storage
+    const { error: uploadError } = await supabase.storage
       .from('resumes')
       .upload(fileName, fileBuffer, {
         contentType: file.type,

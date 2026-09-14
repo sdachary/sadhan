@@ -1,7 +1,6 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { useNavigate } from "react-router-dom";
 import { getAuthHeader } from '@/lib/db/supabase';
 import { ShieldAlert } from 'lucide-react';
 
@@ -10,7 +9,6 @@ interface DashboardLayoutProps {
 }
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
-  const navigate = useNavigate();
   const [isHuntActive, setIsHuntActive] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -126,6 +124,15 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       <div
         className={`fixed inset-0 z-30 bg-black/50 transition-opacity lg:hidden ${sidebarOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
         onClick={() => setSidebarOpen(false)}
+        role="button"
+        tabIndex={0}
+        aria-label="Close sidebar"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setSidebarOpen(false);
+          }
+        }}
       />
 
       <aside

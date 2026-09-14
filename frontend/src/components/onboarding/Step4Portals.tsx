@@ -131,10 +131,11 @@ export default function Step4Portals({ data, onUpdate, onNext, onBack }: StepPro
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">
+          <label htmlFor="portalEmail" className="block text-sm font-medium text-slate-700 mb-2">
             Email
           </label>
           <input
+            id="portalEmail"
             type="email"
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -144,11 +145,12 @@ export default function Step4Portals({ data, onUpdate, onNext, onBack }: StepPro
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">
+          <label htmlFor="portalPassword" className="block text-sm font-medium text-slate-700 mb-2">
             Password
           </label>
           <div className="relative">
             <input
+              id="portalPassword"
               type={showPassword ? "text" : "password"}
               value={formData.password}
               onChange={(e) => setFormData({ ...formData, password: e.target.value })}

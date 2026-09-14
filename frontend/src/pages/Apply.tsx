@@ -1,11 +1,10 @@
 
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
-  ArrowLeft, Sparkles, FileText, Send, Check, Loader2,
+  ArrowLeft, Sparkles, FileText, Check, Loader2,
   AlertTriangle, BookOpen, Target, TrendingUp, Briefcase
 } from "lucide-react";
-import { Link } from "react-router-dom";
 
 type Step = "input" | "evaluating" | "results" | "generating" | "preview" | "submitted";
 
@@ -181,8 +180,9 @@ export default function ApplyPage() {
         <div className="bg-white rounded-xl border border-border p-6 space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-foreground mb-1.5">Job Title *</label>
+              <label htmlFor="applyJobTitle" className="block text-sm font-medium text-foreground mb-1.5">Job Title *</label>
               <input
+                id="applyJobTitle"
                 type="text"
                 value={jobTitle}
                 onChange={(e) => setJobTitle(e.target.value)}
@@ -191,8 +191,9 @@ export default function ApplyPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1.5">Company *</label>
+              <label htmlFor="applyCompany" className="block text-sm font-medium text-foreground mb-1.5">Company *</label>
               <input
+                id="applyCompany"
                 type="text"
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
@@ -203,10 +204,11 @@ export default function ApplyPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1.5">
+            <label htmlFor="applyJobUrl" className="block text-sm font-medium text-foreground mb-1.5">
               Job URL <span className="text-muted-foreground font-normal">(optional)</span>
             </label>
             <input
+              id="applyJobUrl"
               type="url"
               value={jobUrl}
               onChange={(e) => setJobUrl(e.target.value)}
@@ -216,8 +218,9 @@ export default function ApplyPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1.5">Job Description *</label>
+            <label htmlFor="applyJobDescription" className="block text-sm font-medium text-foreground mb-1.5">Job Description *</label>
             <textarea
+              id="applyJobDescription"
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
               placeholder="Paste the full job description here..."

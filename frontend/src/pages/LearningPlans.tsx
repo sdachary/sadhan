@@ -139,8 +139,9 @@ export default function LearningPlansPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">Plan Title *</label>
+            <label htmlFor="planTitle" className="block text-sm font-medium text-foreground mb-1">Plan Title *</label>
             <input
+              id="planTitle"
               type="text"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
@@ -150,10 +151,11 @@ export default function LearningPlansPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">
+            <label htmlFor="planTargetRole" className="block text-sm font-medium text-foreground mb-1">
               Target Role <span className="text-muted-foreground font-normal">(optional)</span>
             </label>
             <input
+              id="planTargetRole"
               type="text"
               value={newTargetRole}
               onChange={(e) => setNewTargetRole(e.target.value)}
@@ -163,10 +165,11 @@ export default function LearningPlansPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">
+            <label htmlFor="planSkills" className="block text-sm font-medium text-foreground mb-1">
               Skills to Learn * <span className="text-muted-foreground font-normal">(comma-separated)</span>
             </label>
             <textarea
+              id="planSkills"
               value={newSkills}
               onChange={(e) => setNewSkills(e.target.value)}
               placeholder="e.g. React, TypeScript, Docker, Kubernetes, AWS"

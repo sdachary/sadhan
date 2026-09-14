@@ -1,5 +1,3 @@
-import type { Gap } from './types';
-
 export interface LearningResource {
   title: string;
   url: string;
@@ -150,7 +148,7 @@ function assessImportance(skill: string, requirements: string[]): 'critical' | '
 export function analyzeSkillGap(
   gapRequirements: string[],
   missingSkills: string[],
-  config?: { experienceLevel?: string; preferredRoles?: string[] }
+  _config?: { experienceLevel?: string; preferredRoles?: string[] }
 ): GapAnalysis[] {
   const allSkills = missingSkills.length > 0 ? missingSkills : gapRequirements;
   const unique = [...new Set(allSkills)];

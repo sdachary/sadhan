@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Shield, X } from "lucide-react";
-import { CONSENT_FEATURES, fetchConsents, setConsent, getConsentStatus } from "@/lib/dpdp/consent";
+import { CONSENT_FEATURES, fetchConsents, setConsent, getConsentStatus, ConsentFeature } from "@/lib/dpdp/consent";
 
 interface ConsentGateProps {
   feature?: string;
@@ -16,7 +16,7 @@ export function ConsentGate({ feature = "ai_processing", children, onConsentGive
   useEffect(() => {
     fetchConsents()
       .then((consents) => {
-        const status = getConsentStatus(consents as any, feature as any);
+        const status = getConsentStatus(consents, feature as ConsentFeature);
         setConsented(status === true);
         setLoading(false);
       })
@@ -27,7 +27,7 @@ export function ConsentGate({ feature = "ai_processing", children, onConsentGive
   }, [feature]);
 
   const handleGrant = async () => {
-    await setConsent(feature as any, true);
+    await setConsent(feature as ConsentFeature, true);
     setConsented(true);
     setShowDialog(false);
     onConsentGiven?.();
@@ -45,6 +45,15 @@ export function ConsentGate({ feature = "ai_processing", children, onConsentGive
     <>
       <div
         onClick={() => setShowDialog(true)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setShowDialog(true);
+          }
+        }}
+        role="button"
+        tabIndex={0}
+        aria-label="Open AI consent dialog"
         className="relative cursor-pointer"
       >
         {children}

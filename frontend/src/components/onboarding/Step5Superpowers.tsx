@@ -44,9 +44,9 @@ export default function Step5Superpowers({ data, onUpdate, onNext, onBack }: Ste
   return (
     <div className="space-y-6">
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-2">
+        <p className="block text-sm font-medium text-slate-700 mb-2">
           Primary Archetype <span className="text-red-500">*</span>
-        </label>
+        </p>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {ARCHETYPES.map(a => (
             <button
@@ -65,10 +65,11 @@ export default function Step5Superpowers({ data, onUpdate, onNext, onBack }: Ste
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-2">
+        <label htmlFor="headline" className="block text-sm font-medium text-slate-700 mb-2">
           Professional Headline
         </label>
         <input
+          id="headline"
           type="text"
           value={headline}
           onChange={e => onUpdate({ headline: e.target.value })}
@@ -78,10 +79,10 @@ export default function Step5Superpowers({ data, onUpdate, onNext, onBack }: Ste
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-2">
+        <p className="block text-sm font-medium text-slate-700 mb-2">
           Superpowers <span className="text-red-500">*</span>
           <span className="text-xs text-slate-400 font-normal ml-2">(at least 2)</span>
-        </label>
+        </p>
 
         <div className="flex flex-wrap gap-2 mb-3">
           {superpowers.map((s: string) => (

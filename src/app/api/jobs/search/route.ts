@@ -5,7 +5,7 @@ import { checkRedisRateLimit, getClientIp } from '@/lib/rates/redis-rate-limit';
 
 export async function GET(request: Request) {
   try {
-    const user = await requireAuth(request);
+    await requireAuth(request);
 
     const rl = await checkRedisRateLimit(`jobs-search:ip:${getClientIp(request)}`, 20, 60_000);
     if (!rl.allowed) {

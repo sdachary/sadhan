@@ -1,6 +1,6 @@
 
 import type { StepProps } from "./types";
-import { DollarSign, ChevronDown } from "lucide-react";
+import { DollarSign } from "lucide-react";
 
 const CURRENCIES = ['USD', 'INR', 'EUR', 'GBP', 'CAD', 'AUD', 'SGD'];
 const FLEXIBILITY = ['On-site', 'Hybrid', 'Full Remote', 'Flexible'];
@@ -14,13 +14,14 @@ export default function Step6Compensation({ data, onUpdate, onNext, onBack }: St
   return (
     <div className="space-y-6">
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-2">
+        <label htmlFor="targetRange" className="block text-sm font-medium text-slate-700 mb-2">
           Target Salary Range
         </label>
         <div className="flex gap-3">
           <div className="flex-1 relative">
             <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
+              id="targetRange"
               type="text"
               value={targetRange}
               onChange={e => onUpdate({ targetRange: e.target.value })}
@@ -39,12 +40,13 @@ export default function Step6Compensation({ data, onUpdate, onNext, onBack }: St
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-2">
+        <label htmlFor="minimum" className="block text-sm font-medium text-slate-700 mb-2">
           Minimum Acceptable
         </label>
         <div className="relative">
           <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
+            id="minimum"
             type="text"
             value={minimum}
             onChange={e => onUpdate({ minimum: e.target.value })}
@@ -55,9 +57,9 @@ export default function Step6Compensation({ data, onUpdate, onNext, onBack }: St
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-2">
+        <p className="block text-sm font-medium text-slate-700 mb-2">
           Location Flexibility
-        </label>
+        </p>
         <div className="grid grid-cols-2 gap-2">
           {FLEXIBILITY.map(f => (
             <button

@@ -91,7 +91,6 @@ export function calculateMatchScore(job: ParsedJob, keywords: string): number {
   const title = job.title.toLowerCase();
   const company = job.company?.toLowerCase() || '';
   const description = job.description?.toLowerCase() || '';
-  const location = job.location?.toLowerCase() || '';
   
   const titleKw = kw.split(/\s+/);
   for (const word of titleKw) {
