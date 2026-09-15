@@ -31,6 +31,29 @@ interface StepProps {
   onBack: () => void;
 }
 
+function RoleTag({ role, onRemove }: { role: string; onRemove: () => void }) {
+  return (
+    <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700">
+      <span className="text-sm font-medium">{role}</span>
+      <button onClick={onRemove} className="p-0.5 rounded-full hover:bg-indigo-100 transition-colors">
+        <X className="w-3.5 h-3.5" />
+      </button>
+    </span>
+  );
+}
+
+function RoleButton({ role, selected, onSelect }: { role: string; selected: boolean; onSelect: () => void }) {
+  return (
+    <button
+      onClick={onSelect}
+      disabled={selected}
+      className="px-4 py-2 rounded-lg bg-slate-50 text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-sm font-medium"
+    >
+      {role}
+    </button>
+  );
+}
+
 export default function Step1Roles({ data, onUpdate, onNext, onBack }: StepProps) {
   const [customRole, setCustomRole] = useState("");
   const roles = data.roles || [];
@@ -59,18 +82,7 @@ export default function Step1Roles({ data, onUpdate, onNext, onBack }: StepProps
       {roles.length > 0 && (
         <div className="flex flex-wrap gap-2 p-4 bg-slate-50 rounded-lg">
           {roles.map((role) => (
-            <span
-              key={role}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700"
-            >
-              <span className="text-sm font-medium">{role}</span>
-              <button
-                onClick={() => removeRole(role)}
-                className="p-0.5 rounded-full hover:bg-indigo-100 transition-colors"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </span>
+            <RoleTag key={role} role={role} onRemove={() => removeRole(role)} />
           ))}
         </div>
       )}
@@ -105,14 +117,7 @@ export default function Step1Roles({ data, onUpdate, onNext, onBack }: StepProps
         </p>
         <div className="flex flex-wrap gap-2">
           {POPULAR_ROLES.map((role) => (
-            <button
-              key={role}
-              onClick={() => addRole(role)}
-              disabled={roles.includes(role)}
-              className="px-4 py-2 rounded-lg bg-slate-50 text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-sm font-medium"
-            >
-              {role}
-            </button>
+            <RoleButton key={role} role={role} selected={roles.includes(role)} onSelect={() => addRole(role)} />
           ))}
         </div>
       </div>
@@ -123,14 +128,7 @@ export default function Step1Roles({ data, onUpdate, onNext, onBack }: StepProps
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {PREDEFINED_ROLES.map((role) => (
-            <button
-              key={role}
-              onClick={() => addRole(role)}
-              disabled={roles.includes(role)}
-              className="px-3 py-3 rounded-lg bg-slate-50 text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-sm font-medium text-center"
-            >
-              {role}
-            </button>
+            <RoleButton key={role} role={role} selected={roles.includes(role)} onSelect={() => addRole(role)} />
           ))}
         </div>
       </div>

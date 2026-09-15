@@ -16,6 +16,130 @@ interface ApplyModalProps {
   };
 }
 
+type ApplyJob = ApplyModalProps['job'];
+
+function EvaluateStep({ job }: { job: ApplyJob }) {
+  return (
+    <div className="space-y-6">
+      <div className="bg-slate-50 rounded-xl p-4">
+        <h3 className="font-medium text-slate-900 mb-2">Application Details</h3>
+        <div className="space-y-2 text-sm text-slate-600">
+          <p><span className="font-medium">Position:</span> {job.job_title}</p>
+          <p><span className="font-medium">Company:</span> {job.company_name}</p>
+          {job.location && <p><span className="font-medium">Location:</span> {job.location}</p>}
+        </div>
+      </div>
+
+      <div className="bg-indigo-50 rounded-xl p-4 border border-indigo-200">
+        <div className="flex items-start gap-3">
+          <Sparkles className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+          <div>
+            <h4 className="font-medium text-slate-900">AI-Powered Application</h4>
+            <p className="text-sm text-slate-600 mt-1">
+              Evaluate fit, then generate tailored resume + cover letter. All in one step.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function GeneratingState() {
+  return (
+    <div className="flex flex-col items-center justify-center py-12">
+      <Loader2 size={48} className="animate-spin text-indigo-600 mb-4" />
+      <p className="text-slate-600">Analyzing job and generating documents...</p>
+      <p className="text-sm text-slate-400 mt-2">This may take 30-60 seconds</p>
+    </div>
+  );
+}
+
+function PreviewStep({ evaluation, documents }: { evaluation: any; documents: any }) {
+  return (
+    <div className="space-y-6">
+      {evaluation && (
+        <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
+          <h3 className="font-medium text-slate-900 mb-3 flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-indigo-600" />
+            Job Fit Analysis
+          </h3>
+          <div className="flex items-center gap-3 mb-3">
+            <span className={`text-2xl font-bold ${
+              evaluation.matchScore >= 70 ? 'text-green-600' : evaluation.matchScore >= 50 ? 'text-amber-600' : 'text-red-600'
+            }`}>
+              {evaluation.matchScore}%
+            </span>
+            <span className="text-sm text-slate-500">{evaluation.tldr}</span>
+          </div>
+          {evaluation.matched?.length > 0 && (
+            <div className="mb-2">
+              <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">Matched Skills</p>
+              <div className="flex flex-wrap gap-1">
+                {evaluation.matched.map((s: string, i: number) => (
+                  <span key={i} className="px-2 py-0.5 rounded bg-green-100 text-green-700 text-xs">{s}</span>
+                ))}
+              </div>
+            </div>
+          )}
+          {evaluation.gaps?.length > 0 && (
+            <div>
+              <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">Gaps</p>
+              <div className="flex flex-wrap gap-1">
+                {evaluation.gaps.map((g: any, i: number) => (
+                  <span key={i} className="px-2 py-0.5 rounded bg-amber-100 text-amber-700 text-xs">{g.requirement}</span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {documents?.resume && (
+        <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-medium text-slate-900 flex items-center gap-2">
+              <FileText size={18} />
+              Tailored Resume
+            </h3>
+          </div>
+          <div className="bg-white border border-slate-200 rounded-lg p-4 text-sm text-slate-700 max-h-40 overflow-y-auto shadow-sm whitespace-pre-wrap">
+            {documents.resume}
+          </div>
+        </div>
+      )}
+
+      {documents?.coverLetter && (
+        <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-medium text-slate-900 flex items-center gap-2">
+              <FileText size={18} />
+              Cover Letter
+            </h3>
+          </div>
+          <div className="bg-white border border-slate-200 rounded-lg p-4 text-sm text-slate-700 max-h-40 overflow-y-auto shadow-sm whitespace-pre-wrap">
+            {documents.coverLetter}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SubmittedState({ job }: { job: ApplyJob }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-12">
+      <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-4">
+        <Check size={32} className="text-green-600" />
+      </div>
+      <h3 className="text-xl font-semibold text-slate-900 mb-2">Application Submitted!</h3>
+      <p className="text-slate-600 text-center">
+        Your application for {job.job_title} at {job.company_name} has been submitted.
+      </p>
+    </div>
+  );
+}
+
 export function ApplyModal({ isOpen, onClose, job }: ApplyModalProps) {
   const [step, setStep] = useState<"evaluate" | "generating" | "preview" | "submitted">("evaluate");
   const [evaluation, setEvaluation] = useState<any>(null);
@@ -100,119 +224,10 @@ export function ApplyModal({ isOpen, onClose, job }: ApplyModalProps) {
             </div>
           )}
 
-          {step === "evaluate" && (
-            <div className="space-y-6">
-              <div className="bg-slate-50 rounded-xl p-4">
-                <h3 className="font-medium text-slate-900 mb-2">Application Details</h3>
-                <div className="space-y-2 text-sm text-slate-600">
-                  <p><span className="font-medium">Position:</span> {job.job_title}</p>
-                  <p><span className="font-medium">Company:</span> {job.company_name}</p>
-                  {job.location && <p><span className="font-medium">Location:</span> {job.location}</p>}
-                </div>
-              </div>
-
-              <div className="bg-indigo-50 rounded-xl p-4 border border-indigo-200">
-                <div className="flex items-start gap-3">
-                  <Sparkles className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
-                  <div>
-                    <h4 className="font-medium text-slate-900">AI-Powered Application</h4>
-                    <p className="text-sm text-slate-600 mt-1">
-                      Evaluate fit, then generate tailored resume + cover letter. All in one step.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {step === "generating" && (
-            <div className="flex flex-col items-center justify-center py-12">
-              <Loader2 size={48} className="animate-spin text-indigo-600 mb-4" />
-              <p className="text-slate-600">Analyzing job and generating documents...</p>
-              <p className="text-sm text-slate-400 mt-2">This may take 30-60 seconds</p>
-            </div>
-          )}
-
-          {step === "preview" && (
-            <div className="space-y-6">
-              {evaluation && (
-                <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                  <h3 className="font-medium text-slate-900 mb-3 flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-indigo-600" />
-                    Job Fit Analysis
-                  </h3>
-                  <div className="flex items-center gap-3 mb-3">
-                    <span className={`text-2xl font-bold ${
-                      evaluation.matchScore >= 70 ? 'text-green-600' : evaluation.matchScore >= 50 ? 'text-amber-600' : 'text-red-600'
-                    }`}>
-                      {evaluation.matchScore}%
-                    </span>
-                    <span className="text-sm text-slate-500">{evaluation.tldr}</span>
-                  </div>
-                  {evaluation.matched?.length > 0 && (
-                    <div className="mb-2">
-                      <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">Matched Skills</p>
-                      <div className="flex flex-wrap gap-1">
-                        {evaluation.matched.map((s: string, i: number) => (
-                          <span key={i} className="px-2 py-0.5 rounded bg-green-100 text-green-700 text-xs">{s}</span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  {evaluation.gaps?.length > 0 && (
-                    <div>
-                      <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">Gaps</p>
-                      <div className="flex flex-wrap gap-1">
-                        {evaluation.gaps.map((g: any, i: number) => (
-                          <span key={i} className="px-2 py-0.5 rounded bg-amber-100 text-amber-700 text-xs">{g.requirement}</span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {documents?.resume && (
-                <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="font-medium text-slate-900 flex items-center gap-2">
-                      <FileText size={18} />
-                      Tailored Resume
-                    </h3>
-                  </div>
-                  <div className="bg-white border border-slate-200 rounded-lg p-4 text-sm text-slate-700 max-h-40 overflow-y-auto shadow-sm whitespace-pre-wrap">
-                    {documents.resume}
-                  </div>
-                </div>
-              )}
-
-              {documents?.coverLetter && (
-                <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="font-medium text-slate-900 flex items-center gap-2">
-                      <FileText size={18} />
-                      Cover Letter
-                    </h3>
-                  </div>
-                  <div className="bg-white border border-slate-200 rounded-lg p-4 text-sm text-slate-700 max-h-40 overflow-y-auto shadow-sm whitespace-pre-wrap">
-                    {documents.coverLetter}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {step === "submitted" && (
-            <div className="flex flex-col items-center justify-center py-12">
-              <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-4">
-                <Check size={32} className="text-green-600" />
-              </div>
-              <h3 className="text-xl font-semibold text-slate-900 mb-2">Application Submitted!</h3>
-              <p className="text-slate-600 text-center">
-                Your application for {job.job_title} at {job.company_name} has been submitted.
-              </p>
-            </div>
-          )}
+          {step === "evaluate" && <EvaluateStep job={job} />}
+          {step === "generating" && <GeneratingState />}
+          {step === "preview" && <PreviewStep evaluation={evaluation} documents={documents} />}
+          {step === "submitted" && <SubmittedState job={job} />}
         </div>
 
         <div className="p-6 border-t border-slate-100 flex gap-3">

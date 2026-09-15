@@ -4,11 +4,74 @@ import { getAuthUser } from '@/lib/auth/auth';
 import { encryptPassword, validateEncryptedData } from "@/lib/security/credential-vault";
 
 const VALID_PROVIDERS = ['groq', 'openrouter', 'gemini', 'openai', 'claude'] as const;
+const DEFAULT_MODEL = 'llama-3.3-70b-versatile';
 
 interface AISettingsBody {
   provider: string;
   apiKey?: string;
   model: string;
+}
+
+class BadRequestError extends Error {}
+
+async function resolveEncryptedDataString(apiKey: string | undefined, existing: any): Promise<string> {
+  if (apiKey && apiKey.trim().length > 0) {
+    const encryptedData = await encryptPassword(apiKey.trim());
+    return JSON.stringify(encryptedData);
+  }
+
+  if (existing) {
+    try {
+      const encryptedData = JSON.parse(existing.api_key_encrypted);
+      if (!validateEncryptedData(encryptedData)) {
+        throw new BadRequestError('No API key stored and none provided');
+      }
+      return existing.api_key_encrypted;
+    } catch (error) {
+      if (error instanceof BadRequestError) throw error;
+      throw new BadRequestError('No API key stored and none provided');
+    }
+  }
+
+  throw new BadRequestError('API key is required for first-time setup');
+}
+
+async function saveAISettings(
+  supabase: any,
+  userId: string,
+  existing: any,
+  provider: string,
+  encryptedDataString: string,
+  model: string
+): Promise<void> {
+  if (existing) {
+    const { error } = await supabase
+      .from('user_ai_settings')
+      .update({
+        provider,
+        api_key_encrypted: encryptedDataString,
+        model: model || DEFAULT_MODEL,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', existing.id)
+      .select()
+      .single();
+
+    if (error) throw error;
+  } else {
+    const { error } = await supabase
+      .from('user_ai_settings')
+      .insert({
+        user_id: userId,
+        provider,
+        api_key_encrypted: encryptedDataString,
+        model: model || DEFAULT_MODEL,
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+  }
 }
 
 export async function GET(request: Request) {
@@ -109,69 +172,17 @@ export async function POST(request: Request) {
       .eq('user_id', user.id)
       .single();
 
-    let encryptedDataString: string;
-    const hasApiKey = apiKey && apiKey.trim().length > 0;
-
-    if (hasApiKey) {
-      const encryptedData = await encryptPassword(apiKey.trim());
-      encryptedDataString = JSON.stringify(encryptedData);
-    } else if (existing) {
-      try {
-        const encryptedData = JSON.parse(existing.api_key_encrypted);
-        if (!validateEncryptedData(encryptedData)) {
-          return NextResponse.json(
-            { success: false, error: 'No API key stored and none provided' },
-            { status: 400 }
-          );
-        }
-        encryptedDataString = existing.api_key_encrypted;
-      } catch {
-        return NextResponse.json(
-          { success: false, error: 'No API key stored and none provided' },
-          { status: 400 }
-        );
-      }
-    } else {
-      return NextResponse.json(
-        { success: false, error: 'API key is required for first-time setup' },
-        { status: 400 }
-      );
-    }
-
-    if (existing) {
-      const { error } = await supabase
-        .from('user_ai_settings')
-        .update({
-          provider,
-          api_key_encrypted: encryptedDataString,
-          model: model || 'llama-3.3-70b-versatile',
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', existing.id)
-        .select()
-        .single();
-
-      if (error) throw error;
-    } else {
-      const { error } = await supabase
-        .from('user_ai_settings')
-        .insert({
-          user_id: user.id,
-          provider,
-          api_key_encrypted: encryptedDataString,
-          model: model || 'llama-3.3-70b-versatile',
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-    }
+    const encryptedDataString = await resolveEncryptedDataString(apiKey, existing);
+    await saveAISettings(supabase, user.id, existing, provider, encryptedDataString, model);
 
     return NextResponse.json({
       success: true,
       message: `AI settings saved for ${provider}`,
     });
   } catch (error: any) {
+    if (error instanceof BadRequestError) {
+      return NextResponse.json({ success: false, error: error.message }, { status: 400 });
+    }
     console.error('[AISettings] POST error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },

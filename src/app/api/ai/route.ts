@@ -18,6 +18,44 @@ interface RequestBody {
   useCache?: boolean;
 }
 
+async function runAiWithTimeout(
+  options: Omit<RequestBody, 'useCache'>,
+  userId: string,
+  cacheKey: string | null
+): Promise<NextResponse> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+  try {
+    const result = await runAI(options, userId);
+
+    clearTimeout(timeoutId);
+
+    if (!result.success) {
+      return NextResponse.json({
+        success: false,
+        error: result.error || "AI request failed",
+        provider: result.provider
+      }, { status: 500 });
+    }
+
+    if (cacheKey && result.content) {
+      await setCache(userId, cacheKey, result.content, 24).catch(console.error);
+    }
+
+    return NextResponse.json({
+      success: true,
+      content: result.content,
+      usage: result.usage,
+      provider: result.provider,
+      cached: false
+    });
+  } catch (fetchError) {
+    clearTimeout(timeoutId);
+    throw fetchError;
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const user = await requireAuth(request);
@@ -64,44 +102,7 @@ export async function POST(request: Request) {
       }
     }
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
-
-    try {
-      const result = await runAI({
-        task,
-        prompt,
-        systemPrompt,
-        temperature,
-        maxTokens,
-      }, userId);
-
-      clearTimeout(timeoutId);
-
-      if (!result.success) {
-        return NextResponse.json({
-          success: false,
-          error: result.error || "AI request failed",
-          provider: result.provider
-        }, { status: 500 });
-      }
-
-      if (cacheKey && result.content) {
-        await setCache(userId, cacheKey, result.content, 24).catch(console.error);
-      }
-
-      return NextResponse.json({
-        success: true,
-        content: result.content,
-        usage: result.usage,
-        provider: result.provider,
-        cached: false
-      });
-
-    } catch (fetchError) {
-      clearTimeout(timeoutId);
-      throw fetchError;
-    }
+    return await runAiWithTimeout({ task, prompt, systemPrompt, temperature, maxTokens }, userId, cacheKey);
 
   } catch (error: any) {
     if (error instanceof AuthError) {

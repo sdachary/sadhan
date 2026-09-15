@@ -17,6 +17,80 @@ function isValidPortal(portal: string): portal is PortalType {
   return VALID_PORTALS.includes(portal as PortalType);
 }
 
+async function upsertPortalCredential(
+  supabase: any,
+  userId: string,
+  normalizedPortal: PortalType,
+  email: string,
+  encryptedDataString: string
+): Promise<any> {
+  const { data: existingData, error: fetchError } = await supabase
+    .from('portal_credentials')
+    .select('id')
+    .eq('user_id', userId)
+    .eq('portal', normalizedPortal)
+    .single();
+
+  if (fetchError && fetchError.code !== 'PGRST116') {
+    throw fetchError;
+  }
+
+  if (existingData) {
+    const { data, error } = await supabase
+      .from('portal_credentials')
+      .update({
+        email,
+        password_encrypted: encryptedDataString,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', existingData.id)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  }
+
+  const { data, error } = await supabase
+    .from('portal_credentials')
+    .insert({
+      user_id: userId,
+      portal: normalizedPortal,
+      email,
+      password_encrypted: encryptedDataString,
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+async function addPortalToProfile(supabase: any, userId: string, portal: PortalType): Promise<void> {
+  const { data: profileData, error: profileError } = await supabase
+    .from('user_profiles')
+    .select('connected_portals')
+    .eq('id', userId)
+    .single();
+
+  if (profileError && profileError.code !== 'PGRST116') {
+    console.error('[PortalConnect] Profile fetch error:', profileError);
+  }
+
+  const currentPortals: string[] = profileData?.connected_portals || [];
+  if (!currentPortals.includes(portal)) {
+    currentPortals.push(portal);
+  }
+
+  await supabase
+    .from('user_profiles')
+    .update({
+      connected_portals: currentPortals,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', userId);
+}
+
 export async function POST(request: Request) {
   try {
     const user = await requireAuth(request);
@@ -32,9 +106,9 @@ export async function POST(request: Request) {
 
     if (!isValidPortal(portal.toLowerCase())) {
       return NextResponse.json(
-        { 
-          success: false, 
-          error: `Invalid portal. Must be one of: ${VALID_PORTALS.join(', ')}` 
+        {
+          success: false,
+          error: `Invalid portal. Must be one of: ${VALID_PORTALS.join(', ')}`
         },
         { status: 400 }
       );
@@ -53,70 +127,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data: existingData, error: fetchError } = await supabase
-      .from('portal_credentials')
-      .select('id')
-      .eq('user_id', user.id)
-      .eq('portal', normalizedPortal)
-      .single();
-
-    if (fetchError && fetchError.code !== 'PGRST116') {
-      throw fetchError;
-    }
-
-    let result;
-    if (existingData) {
-      const { data, error } = await supabase
-        .from('portal_credentials')
-        .update({
-          email,
-          password_encrypted: encryptedDataString,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', existingData.id)
-        .select()
-        .single();
-
-      if (error) throw error;
-      result = data;
-    } else {
-      const { data, error } = await supabase
-        .from('portal_credentials')
-        .insert({
-          user_id: user.id,
-          portal: normalizedPortal,
-          email,
-          password_encrypted: encryptedDataString,
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-      result = data;
-    }
-
-    const { data: profileData, error: profileError } = await supabase
-      .from('user_profiles')
-      .select('connected_portals')
-      .eq('id', user.id)
-      .single();
-
-    if (profileError && profileError.code !== 'PGRST116') {
-      console.error('[PortalConnect] Profile fetch error:', profileError);
-    }
-
-    const currentPortals: string[] = profileData?.connected_portals || [];
-    if (!currentPortals.includes(normalizedPortal)) {
-      currentPortals.push(normalizedPortal);
-    }
-
-    await supabase
-      .from('user_profiles')
-      .update({ 
-        connected_portals: currentPortals,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', user.id);
+    const result = await upsertPortalCredential(supabase, user.id, normalizedPortal, email, encryptedDataString);
+    await addPortalToProfile(supabase, user.id, normalizedPortal);
 
     return NextResponse.json({
       success: true,

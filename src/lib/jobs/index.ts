@@ -80,107 +80,82 @@ async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null
   }
 }
 
-async function searchRemotiveJobs(params: SearchParams): Promise<UnifiedJob[]> {
+async function searchWithTimeout<T, U>(
+  label: string,
+  fn: () => Promise<T[] | null>,
+  map: (job: T) => U
+): Promise<U[]> {
   try {
-    const jobs = await withTimeout(
-      searchRemotive({ keyword: params.keywords }),
-      DEFAULT_TIMEOUT
-    );
-    
-    if (!jobs) return [];
-    
-    return jobs.map((job: any) => ({
-      id: `remotive-${job.id}`,
-      source: 'remotive',
-      source_id: String(job.id),
-      title: job.title,
-      company: job.company_name,
-      location: job.location || 'Remote',
-      description: job.description,
-      url: job.url,
-      posted_at: job.posted_at,
-      salary_range: job.salary,
-      remote: job.remote,
-    }));
+    const jobs = await withTimeout(fn(), DEFAULT_TIMEOUT);
+    return (jobs || []).map(map);
   } catch (error) {
-    console.error('Remotive search error:', error);
+    console.error(`${label} search error:`, error);
     return [];
   }
+}
+
+async function searchRemotiveJobs(params: SearchParams): Promise<UnifiedJob[]> {
+  return searchWithTimeout('Remotive', () => searchRemotive({ keyword: params.keywords }), (job: any) => ({
+    id: `remotive-${job.id}`,
+    source: 'remotive',
+    source_id: String(job.id),
+    title: job.title,
+    company: job.company_name,
+    location: job.location || 'Remote',
+    description: job.description,
+    url: job.url,
+    posted_at: job.posted_at,
+    salary_range: job.salary,
+    remote: job.remote,
+  }));
 }
 
 async function searchAdzunaJobs(params: SearchParams): Promise<UnifiedJob[]> {
-  try {
-    const jobs = await withTimeout(
-      searchAdzuna({ keywords: params.keywords, location: params.location }),
-      DEFAULT_TIMEOUT
-    );
-    
-    if (!jobs) return [];
-    
-    return jobs.map((job) => ({
-      id: `adzuna-${job.id}`,
-      source: 'adzuna',
-      source_id: job.id,
-      title: job.title,
-      company: job.company,
-      location: job.location,
-      description: job.description,
-      url: job.url,
-      posted_at: job.posted_at,
-      salary_range: job.salary_min && job.salary_max
-        ? `₹${job.salary_min.toLocaleString('en-IN')} - ₹${job.salary_max.toLocaleString('en-IN')}`
-        : undefined,
-    }));
-  } catch (error) {
-    console.error('Adzuna search error:', error);
-    return [];
-  }
+  return searchWithTimeout('Adzuna', () => searchAdzuna({ keywords: params.keywords, location: params.location }), (job) => ({
+    id: `adzuna-${job.id}`,
+    source: 'adzuna',
+    source_id: job.id,
+    title: job.title,
+    company: job.company,
+    location: job.location,
+    description: job.description,
+    url: job.url,
+    posted_at: job.posted_at,
+    salary_range: job.salary_min && job.salary_max
+      ? `₹${job.salary_min.toLocaleString('en-IN')} - ₹${job.salary_max.toLocaleString('en-IN')}`
+      : undefined,
+  }));
 }
 
 async function searchSerpapiJobs(params: SearchParams): Promise<UnifiedJob[]> {
-  try {
-    const query = [params.keywords, params.location].filter(Boolean).join(" ");
-    const jobs = await withTimeout(searchGoogleJobs(query), DEFAULT_TIMEOUT);
-    if (!jobs) return [];
-    return jobs.map((job) => ({
-      id: `serp-${job.id}`,
-      source: "serpapi",
-      source_id: job.id,
-      title: job.title,
-      company: job.company,
-      location: job.location,
-      description: job.description,
-      url: job.url,
-      posted_at: job.posted_at,
-      salary_range: job.salary_range,
-    }));
-  } catch (error) {
-    console.error("SerpAPI search error:", error);
-    return [];
-  }
+  const query = [params.keywords, params.location].filter(Boolean).join(" ");
+  return searchWithTimeout('SerpAPI', () => searchGoogleJobs(query), (job) => ({
+    id: `serp-${job.id}`,
+    source: "serpapi",
+    source_id: job.id,
+    title: job.title,
+    company: job.company,
+    location: job.location,
+    description: job.description,
+    url: job.url,
+    posted_at: job.posted_at,
+    salary_range: job.salary_range,
+  }));
 }
 
 async function searchGovernmentJobs(): Promise<UnifiedJob[]> {
-  try {
-    const jobs = await withTimeout(searchGovernment(), DEFAULT_TIMEOUT);
-    if (!jobs) return [];
-
-    return jobs.map((job) => ({
-      id: `govt-${job.id}`,
-      source: 'government',
-      source_id: job.id,
-      title: job.title,
-      company: job.organization,
-      location: job.location,
-      description: job.description,
-      url: job.url,
-      posted_at: job.posted_at,
-      salary_range: job.salary_range,
-    }));
-  } catch (error) {
-    console.error('Government search error:', error);
-    return [];
-  }
+  return searchWithTimeout('Government', () => searchGovernment(), (job) => ({
+    id: `govt-${job.id}`,
+    source: 'government',
+    source_id: job.id,
+    title: job.title,
+    company: job.organization,
+    location: job.location,
+    description: job.description,
+    url: job.url,
+    posted_at: job.posted_at,
+    salary_range: job.salary_range,
+  }));
 }
 
 export async function searchJobs(params: SearchParams): Promise<UnifiedJob[]> {

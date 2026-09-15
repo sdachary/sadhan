@@ -2,6 +2,20 @@ import { Link } from "react-router-dom";
 import { ShieldCheck, LogOut, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 
+function SessionShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-background px-6">
+      <div className="w-full max-w-md">
+        <Link to="/" className="inline-flex items-center gap-2 text-muted-foreground hover:text-accent mb-8 transition-colors">
+          <ArrowLeft size={16} />
+          <span className="text-sm font-mono uppercase tracking-widest">Back</span>
+        </Link>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export default function SessionPage() {
   const { user, profile, loading, signOut } = useAuth();
 
@@ -15,44 +29,27 @@ export default function SessionPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background px-6">
-        <div className="w-full max-w-md">
+      <SessionShell>
+        <div className="bg-muted border border-border rounded-xl p-8">
+          <ShieldCheck className="w-8 h-8 text-muted-foreground mb-4" />
+          <h1 className="text-2xl font-bold text-foreground mb-2">No active session</h1>
+          <p className="text-muted-foreground mb-6">You are not signed in. Sign in to continue.</p>
           <Link
-            to="/"
-            className="inline-flex items-center gap-2 text-muted-foreground hover:text-accent mb-8 transition-colors"
+            to="/login"
+            className="inline-block w-full text-center bg-accent text-accent-foreground py-3 rounded-lg font-medium hover:bg-accent/90 transition-colors"
           >
-            <ArrowLeft size={16} />
-            <span className="text-sm font-mono uppercase tracking-widest">Back</span>
+            Sign In
           </Link>
-          <div className="bg-muted border border-border rounded-xl p-8">
-            <ShieldCheck className="w-8 h-8 text-muted-foreground mb-4" />
-            <h1 className="text-2xl font-bold text-foreground mb-2">No active session</h1>
-            <p className="text-muted-foreground mb-6">You are not signed in. Sign in to continue.</p>
-            <Link
-              to="/login"
-              className="inline-block w-full text-center bg-accent text-accent-foreground py-3 rounded-lg font-medium hover:bg-accent/90 transition-colors"
-            >
-              Sign In
-            </Link>
-          </div>
         </div>
-      </div>
+      </SessionShell>
     );
   }
 
   const displayName = profile?.name || user.name || user.email?.split('@')[0] || 'User';
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-6">
-      <div className="w-full max-w-md">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-muted-foreground hover:text-accent mb-8 transition-colors"
-        >
-          <ArrowLeft size={16} />
-          <span className="text-sm font-mono uppercase tracking-widest">Back</span>
-        </Link>
-        <div className="bg-muted border border-border rounded-xl p-8">
+    <SessionShell>
+      <div className="bg-muted border border-border rounded-xl p-8">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent font-bold">
               {displayName.charAt(0).toUpperCase()}
@@ -81,7 +78,6 @@ export default function SessionPage() {
             Sign Out
           </button>
         </div>
-      </div>
-    </div>
+    </SessionShell>
   );
 }
