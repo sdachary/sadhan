@@ -86,7 +86,7 @@ export default function Register() {
             <div className="w-9 h-9 rounded-xl bg-accent flex items-center justify-center text-white font-bold shadow-sm">
               U
             </div>
-            <span className="text-2xl text-display font-bold text-foreground">Sadhan</span>
+            <h1 className="text-2xl text-display font-bold text-foreground">Sadhan</h1>
           </div>
           <p className="text-muted-foreground">Create your account</p>
         </div>
