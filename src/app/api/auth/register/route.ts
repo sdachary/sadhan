@@ -6,6 +6,12 @@ import { checkRedisRateLimit, getClientIp } from '@/lib/rates/redis-rate-limit';
 
 export async function POST(request: Request) {
   try {
+    const body = await request.json().catch(() => ({}));
+    // Honeypot: bots submit the hidden #website field — swallow without acting.
+    if (typeof body.website === 'string' && body.website.length > 0) {
+      return NextResponse.json({ user: { id: 'honeypot' }, message: 'Registered' });
+    }
+
     const rl = await checkRedisRateLimit(`register:ip:${getClientIp(request)}`, 5, 60_000);
     if (!rl.allowed) {
       return NextResponse.json(
@@ -14,7 +20,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { email, password, name } = await request.json();
+    const { email, password, name } = body;
     if (!email || !password) {
       return NextResponse.json({ error: "Email and password required" }, { status: 400 });
     }

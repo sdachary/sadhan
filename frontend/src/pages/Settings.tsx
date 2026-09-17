@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { Eye, EyeOff, CheckCircle2, XCircle, Loader2, Save, FlaskConical, Shield, Trash2, AlertTriangle } from "lucide-react";
+import { Eye, EyeOff, CheckCircle2, XCircle, Loader2, Save, FlaskConical, Shield, Trash2, AlertTriangle, Download } from "lucide-react";
 import { ComputeSettings } from "@/components/settings/ComputeSettings";
 import { CONSENT_FEATURES, fetchConsents, setConsent, getConsentStatus, type ConsentFeature, type ConsentRecord } from '@/lib/dpdp/consent';
 
@@ -34,6 +34,8 @@ export default function SettingsPage() {
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [deleteResult, setDeleteResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -119,6 +121,33 @@ export default function SettingsPage() {
       setConsents(data);
     }
     setConsentSaving(null);
+  };
+
+  const handleExportData = async () => {
+    setExporting(true);
+    try {
+      const res = await fetch('/api/account/export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      if (!res.ok) {
+        setExportError('Export failed — please try again.');
+        return;
+      }
+      const json = await res.json();
+      const blob = new Blob([JSON.stringify(json.data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sadhan-data-export-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setExportError('Network error — please try again.');
+    } finally {
+      setExporting(false);
+    }
   };
 
   const handleDeleteAccount = async () => {
@@ -372,6 +401,35 @@ export default function SettingsPage() {
         {/* Compute Runners (BYOC) Section */}
         <div className="pt-8 border-t border-border">
           <ComputeSettings />
+        </div>
+
+        {/* Data Export Section */}
+        <div className="pt-8 border-t border-border">
+          <div className="flex items-center gap-2 mb-4">
+            <Download className="w-5 h-5 text-accent" />
+            <h2 className="text-xl font-semibold text-foreground">Export My Data</h2>
+          </div>
+          <p className="text-sm text-muted-foreground mb-4">
+            Download a machine-readable copy of all your personal data stored with sadhan
+            (per DPDP Act 2023 right to data portability).
+          </p>
+          {exportError && (
+            <div className="mb-3 p-3 rounded-xl bg-red-500/5 border border-red-500/20 text-red-600 text-sm">
+              {exportError}
+            </div>
+          )}
+          <button
+            onClick={handleExportData}
+            disabled={exporting}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-accent/10 text-accent border border-accent/20 font-medium hover:bg-accent/20 transition-colors"
+          >
+            {exporting ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Download className="w-4 h-4" />
+            )}
+            {exporting ? 'Preparing...' : 'Download Export'}
+          </button>
         </div>
 
         {/* Account Deletion Section */}

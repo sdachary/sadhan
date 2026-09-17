@@ -38,6 +38,13 @@ export default function LoginPage() {
     setError("");
     setLoading(true);
 
+    // Honeypot: bots fill the hidden #website field — fake success, no API call.
+    if ((e.target as HTMLFormElement).website?.value) {
+      setSuccessMsg("You are logged in.");
+      setLoading(false);
+      return;
+    }
+
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
@@ -70,6 +77,13 @@ export default function LoginPage() {
     setError("");
     setSuccessMsg("");
     setLoading(true);
+
+    // Honeypot: bots fill the hidden #website field — fake success, no API call.
+    if ((e.target as HTMLFormElement).website?.value) {
+      setSuccessMsg("Reset link sent if account exists.");
+      setLoading(false);
+      return;
+    }
 
     try {
       const res = await fetch("/api/auth/forgot-password", {
@@ -128,6 +142,14 @@ export default function LoginPage() {
           )}
 
           <form onSubmit={mode === "login" ? handleLogin : handleResetRequest}>
+            <input
+              type="text"
+              name="website"
+              autoComplete="off"
+              tabIndex={-1}
+              aria-hidden="true"
+              className="opacity-0 absolute h-1 w-1 left-[-9999px]"
+            />
             <div className="mb-4">
               <label htmlFor="email" className="block text-sm font-mono uppercase tracking-widest text-muted-foreground mb-2">Email</label>
               <input

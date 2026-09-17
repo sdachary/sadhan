@@ -28,6 +28,12 @@ export default function Register() {
     e.preventDefault();
     setError("");
 
+    // Honeypot: bots fill the hidden #website field — fake success, no API call.
+    if ((e.target as HTMLFormElement).website?.value) {
+      navigate("/verify-email");
+      return;
+    }
+
     if (password !== confirmPassword) {
       setError("Passwords do not match");
       return;
@@ -105,6 +111,14 @@ export default function Register() {
           )}
 
           <form onSubmit={handleRegister}>
+            <input
+              type="text"
+              name="website"
+              autoComplete="off"
+              tabIndex={-1}
+              aria-hidden="true"
+              className="opacity-0 absolute h-1 w-1 left-[-9999px]"
+            />
             <div className="mb-4">
               <label htmlFor="name" className="block text-sm font-mono uppercase tracking-widest text-muted-foreground mb-2">Full Name</label>
               <input

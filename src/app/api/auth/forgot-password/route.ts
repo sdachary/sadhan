@@ -3,7 +3,12 @@ import { forgotPassword } from '@/lib/auth/better-auth';
 
 export async function POST(request: Request) {
   try {
-    const { email } = await request.json();
+    const body = await request.json().catch(() => ({}));
+    // Honeypot: bots submit the hidden #website field — swallow without acting.
+    if (typeof body.website === 'string' && body.website.length > 0) {
+      return NextResponse.json({ success: true, message: "Reset link sent if account exists" });
+    }
+    const { email } = body;
     if (!email) {
       return NextResponse.json({ error: "Email required" }, { status: 400 });
     }
