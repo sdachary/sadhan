@@ -7,7 +7,7 @@
  * forwarded so sessions stick. Non-API paths fall through to the SPA.
  */
 
-const ORADB_FALLBACK = 'http://acharylab.140.245.227.176.nip.io'
+const ORADB_FALLBACK = 'https://api.vayalabs.in'
 const API_FALLBACK = 'http://sadhan.140.245.227.176.nip.io'
 const APP_NAME = 'sadhan'
 
