@@ -9,7 +9,7 @@ CYAN='\033[0;36m'
 NC='\033[0m'
 
 DEPLOY_HOST="${DEPLOY_HOST:-oradb}"
-NIP_IO_URL="${NIP_IO_URL:-http://sadhan.140.245.227.176.nip.io}"
+NIP_IO_URL="${NIP_IO_URL:-https://api-sadhan.vayalabs.in}"
 LOCAL_HEALTH_URL="http://127.0.0.1:4002/api/health"
 NIP_IO_HEALTH_URL="${NIP_IO_URL}/api/health"
 JOBS_LISTINGS_URL="${NIP_IO_URL}/api/jobs/listings"

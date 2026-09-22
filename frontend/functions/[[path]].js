@@ -3,7 +3,7 @@
  * Same-origin proxy: /api/* → Next.js API backend (oradb :4002 via nginx),
  * /auth/v2/* → shared Better-Auth (mapped to /api/auth/* on oradb:4000).
  *
- * Cookies are first-party on sadhan.pages.dev this way; Set-Cookie is
+ * Cookies are first-party on sadhan.vayalabs.in this way; Set-Cookie is
  * forwarded so sessions stick. Non-API paths fall through to the SPA.
  */
 

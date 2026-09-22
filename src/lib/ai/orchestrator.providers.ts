@@ -133,7 +133,7 @@ export async function runOpenRouter(
     'OpenRouter',
     'https://openrouter.ai/api/v1/chat/completions',
     {
-      'HTTP-Referer': 'https://sadhan.pages.dev',
+      'HTTP-Referer': 'https://sadhan.vayalabs.in',
       'X-Title': 'SADHAN',
     },
     'google/gemini-2.0-flash-lite:free',

@@ -2,7 +2,7 @@ import { getSupabase } from '@/lib/db/supabase';
 import { sendEmail } from '@/lib/email/sendEmail';
 import { generateVerificationToken, sha256Hex } from '@/lib/security/verification-token';
 
-const APP_ORIGIN = process.env.SADHAN_APP_URL?.replace(/\/+$/, '') || 'https://sadhan.pages.dev';
+const APP_ORIGIN = process.env.SADHAN_APP_URL?.replace(/\/+$/, '') || 'https://sadhan.vayalabs.in';
 
 export async function issueVerification(user: { id: string; email: string }): Promise<{ ok: boolean; error?: string }> {
   const supabase = getSupabase();

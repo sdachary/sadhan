@@ -11,7 +11,7 @@
 | Frontend | Vite+React SPA (`frontend/`, Cloudflare Pages) |
 | Database | Supabase (self-hosted PG 16, India VM) |
 | Auth | Better-Auth (oradb:4000) |
-| Deploy | SPA on sadhan.pages.dev (CF Pages); API on oradb :4002 |
+| Deploy | SPA on sadhan.vayalabs.in (CF Pages); API on oradb :4002 → https://api-sadhan.vayalabs.in |
 
 ## Quick Start
 

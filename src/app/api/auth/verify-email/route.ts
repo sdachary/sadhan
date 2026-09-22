@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabase } from '@/lib/db/supabase';
 import { sha256Hex } from '@/lib/security/verification-token';
 
-const APP_ORIGIN = process.env.SADHAN_APP_URL?.replace(/\/+$/, '') || 'https://sadhan.pages.dev';
+const APP_ORIGIN = process.env.SADHAN_APP_URL?.replace(/\/+$/, '') || 'https://sadhan.vayalabs.in';
 
 export async function GET(request: Request) {
   try {

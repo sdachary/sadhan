@@ -10,7 +10,8 @@ Two independent surfaces:
 | **Next.js API** | Standalone Next.js server (port 4002) | `oradb` VM (Ubuntu) | `scripts/deploy.sh` (health-gated, rsync + systemd) |
 
 **Live URLs**
-- SPA: `https://sadhan.pages.dev` (or custom domain)
+- SPA: `https://sadhan.vayalabs.in`
+- API (public TLS): `https://api-sadhan.vayalabs.in`
 - API (nip.io): `http://sadhan.140.245.227.176.nip.io`
 - API (direct): `http://140.245.227.176:4002` (internal only)
 
@@ -106,7 +107,7 @@ DEPLOY_HOST=oradb NIP_IO_URL=http://sadhan.140.245.227.176.nip.io scripts/smoke.
 | `SUPABASE_URL` | `http://127.0.0.1` | Nginx port 80 rewrites `/rest/v1/` → PostgREST. **Do NOT use direct PostgREST :3000** (supabase-js appends `/rest/v1/`). |
 | `SUPABASE_ANON_KEY` | `<anon-jwt>` | From Supabase project settings |
 | `BETTER_AUTH_URL` | `http://140.245.227.176:4000/api/auth` | Better-Auth base (replaces GoTrue) |
-| `APP_URL` | `http://sadhan.140.245.227.176.nip.io` | API base URL used by frontend |
+| `APP_URL` | `https://api-sadhan.vayalabs.in` | API base URL used by frontend |
 | `CREDENTIAL_VAULT_KEY` | `<32-byte hex>` | Required for BYOK/BYOC (Phase 2, hardened tasks #164-#167) |
 | `SYNC_SCHEMA` | `sadhan` | Career-ops pipeline bridge schema (oradb cron → sadhan DB) |
 | `SCAN_RUNNER_TOKEN` | `<token>` | Bite 4: oradev engine auth for `POST /api/scan/report` |
@@ -131,7 +132,7 @@ DEPLOY_HOST=oradb NIP_IO_URL=http://sadhan.140.245.227.176.nip.io scripts/smoke.
 ### Frontend (CF Pages)
 
 Set in Cloudflare Pages dashboard → Settings → Environment variables:
-- `VITE_API_URL` = `http://sadhan.140.245.227.176.nip.io` (or custom domain)
+- `VITE_API_URL` = `https://api-sadhan.vayalabs.in`
 
 ---
 
