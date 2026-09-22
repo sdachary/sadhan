@@ -3,7 +3,9 @@ import { NextRequest, NextResponse } from 'next/server';
 const PUBLIC_PATH = '/';
 const PUBLIC_AUTH_PAGES = ['/login', '/register', '/reset-password'];
 const PUBLIC_CONTENT_PAGES = ['/privacy', '/terms', '/security', '/guide'];
-const PUBLIC_API = ['/api/auth', '/api/health', '/api/scan'];
+const PUBLIC_API = ['/api/auth', '/api/health', '/api/scan', '/api/account/purge'];
+// NOTE: /api/account/purge is public to the middleware ONLY so the systemd
+// timer (cookieless) can reach it — the route itself requires x-cron-secret.
 
 const RATE_LIMIT = 60;
 const RATE_WINDOW = 60_000;
