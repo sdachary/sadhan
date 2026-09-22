@@ -73,6 +73,7 @@ export async function POST(request: Request) {
         feature,
         granted,
         granted_at: new Date().toISOString(),
+        revoked_at: granted ? null : new Date().toISOString(),
       });
 
     if (error) {
