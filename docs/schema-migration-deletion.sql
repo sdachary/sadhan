@@ -1,4 +1,7 @@
 -- Phase 23 DPDP: Account deletion function
+-- SUPERSEDED 2026-09-22: wrong schema (unnati vs live sadhan), instant delete,
+-- and destroys consent_records (DPDP evidence). Do NOT apply. Replaced by
+-- schema-migration-deletion-requests.sql (48h cancellable workflow).
 -- Call via: supabase.rpc('delete_user_account', { p_user_id: '...' })
 
 CREATE OR REPLACE FUNCTION unnati.delete_user_account(p_user_id UUID)

@@ -34,6 +34,8 @@ export default function SettingsPage() {
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [deleteResult, setDeleteResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [deletionPending, setDeletionPending] = useState<{ scheduled_for: string; requested_at: string } | null>(null);
+  const [cancelling, setCancelling] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
 
@@ -68,6 +70,15 @@ export default function SettingsPage() {
 
     fetchSettings();
     loadConsents();
+    (async () => {
+      try {
+        const res = await fetch('/api/account/delete');
+        const json = await res.json();
+        if (json.success) setDeletionPending(json.request);
+      } catch {
+        // No pending request (or backend unreachable) — deletion section stays default.
+      }
+    })();
   }, [user, authLoading]);
 
   const handleTest = async () => {
@@ -161,14 +172,30 @@ export default function SettingsPage() {
         body: JSON.stringify({ confirmed: true }),
       });
       const json = await res.json();
-      setDeleteResult({ success: json.success, message: json.message || 'Account deleted' });
+      setDeleteResult({ success: json.success, message: json.message || 'Account scheduled for deletion' });
       if (json.success) {
-        setTimeout(() => window.location.href = '/', 2000);
+        setDeletionPending(json.request || null);
+        setShowDeleteConfirm(false);
+        setDeleteConfirmText('');
       }
     } catch {
       setDeleteResult({ success: false, message: 'Network error' });
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const handleCancelDeletion = async () => {
+    setCancelling(true);
+    try {
+      const res = await fetch('/api/account/delete', { method: 'DELETE' });
+      const json = await res.json();
+      setDeleteResult({ success: json.success, message: json.message || 'Deletion request cancelled' });
+      if (json.success) setDeletionPending(null);
+    } catch {
+      setDeleteResult({ success: false, message: 'Network error' });
+    } finally {
+      setCancelling(false);
     }
   };
 
@@ -439,11 +466,25 @@ export default function SettingsPage() {
             <h2 className="text-xl font-semibold text-foreground">Delete Account</h2>
           </div>
           <p className="text-sm text-muted-foreground mb-4">
-            Permanently delete your account and all associated data. This action cannot be undone.
+            Permanently delete your account and all associated data. Deletion is scheduled 48 hours out — you can cancel anytime before the purge runs.
             Data will be purged within 48 hours per DPDP Act 2023 requirements.
           </p>
 
-          {!showDeleteConfirm ? (
+          {deletionPending ? (
+            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20">
+              <p className="text-sm font-medium text-amber-600">Deletion scheduled</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Your data purges on {new Date(deletionPending.scheduled_for).toLocaleDateString()}. You can cancel anytime before then — nothing is deleted until the purge runs.
+              </p>
+              <button
+                onClick={handleCancelDeletion}
+                disabled={cancelling}
+                className="mt-3 px-4 py-2 rounded-xl bg-muted text-foreground font-medium hover:bg-muted-foreground/10 transition-colors text-sm disabled:opacity-50"
+              >
+                {cancelling ? 'Cancelling…' : 'Cancel deletion request'}
+              </button>
+            </div>
+          ) : !showDeleteConfirm ? (
             <button
               onClick={() => setShowDeleteConfirm(true)}
               className="flex items-center gap-2 px-4 py-2 rounded-xl bg-red-500/10 text-red-600 border border-red-500/20 font-medium hover:bg-red-500/20 transition-colors"
@@ -458,7 +499,7 @@ export default function SettingsPage() {
                 <div>
                   <p className="text-sm font-medium text-red-600">Are you absolutely sure?</p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    This will permanently delete your profile, applications, documents, and all associated data.
+                    This schedules deletion in 48 hours — you can cancel anytime before the purge runs.
                     Type <strong>DELETE</strong> to confirm.
                   </p>
                 </div>
@@ -481,7 +522,7 @@ export default function SettingsPage() {
                   ) : (
                     <Trash2 className="w-4 h-4" />
                   )}
-                  {deleting ? 'Deleting...' : 'Permanently Delete'}
+                  {deleting ? 'Scheduling…' : 'Schedule Deletion'}
                 </button>
                 <button
                   onClick={() => { setShowDeleteConfirm(false); setDeleteConfirmText(''); }}
