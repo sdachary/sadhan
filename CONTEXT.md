@@ -73,7 +73,7 @@ Career acceleration platform. Users build resumes, explore career paths, get AI-
 | Rate limiting | ✅ Redis on Node API routes + in-memory middleware (60 req/min) |
 | Audit logging | ⚠️ Basic (consent records only) |
 | Encryption at rest | ✅ PG 16 (self-hosted, India VM) |
-| Encryption in transit | ✅ HTTPS via Cloudflare Tunnel |
+| Encryption in transit | ✅ HTTPS via Cloudflare Pages (frontend) + Caddy TLS (api-sadhan.vayalabs.in). No Cloudflare Tunnel (moved off cloudflared 2026-09-22). |
 | RLS/Permissions | ✅ User-scoped policies (Phase 23 fix) |
 | DPDP compliance phase | Phase 23 (implemented) |
 
