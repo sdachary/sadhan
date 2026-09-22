@@ -8,7 +8,7 @@
  */
 
 const ORADB_FALLBACK = 'https://api.vayalabs.in'
-const API_FALLBACK = 'http://sadhan.140.245.227.176.nip.io'
+const API_FALLBACK = 'https://api-sadhan.vayalabs.in'
 const APP_NAME = 'sadhan'
 
 const securityHeaders = {
