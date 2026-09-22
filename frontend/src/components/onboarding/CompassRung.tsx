@@ -50,7 +50,7 @@ export function CompassRung({ value, onChange, onSkip, onContinue }: RungProps) 
             <button
               key={r.id}
               onClick={() => onChange(r.id)}
-              aria-label={`Select ${r.label}`}
+              aria-label={`Select ${r.title}`}
               className={`w-full text-left p-5 rounded-xl border-2 transition-all ${
                 selected
                   ? "border-indigo-600 bg-indigo-50"
