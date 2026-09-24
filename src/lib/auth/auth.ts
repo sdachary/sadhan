@@ -1,4 +1,4 @@
-const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL || 'http://acharylab.140.245.227.176.nip.io/api/auth';
+const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL || 'https://api.vayalabs.in/api/auth';
 const APP_NAME = process.env.APP_NAME || 'sadhan';
 
 export async function getAuthUser(request: Request): Promise<{ id: string; email?: string; token: string } | null> {

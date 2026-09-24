@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 
-const TOKEN_KEY = 'sadhan_token';
+const AUTHED_FLAG = 'sadhan_authed';
 const USER_KEY = 'sadhan_user';
 
 export default function Register() {
@@ -64,10 +64,8 @@ export default function Register() {
         return;
       }
 
-      localStorage.setItem(TOKEN_KEY, data.token);
+      localStorage.setItem(AUTHED_FLAG, '1');
       localStorage.setItem(USER_KEY, JSON.stringify({ id: data.user.id, email: data.user.email, name: data.user.name }));
-
-      document.cookie = `sadhan_token=${data.token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
 
       navigate("/verify-email");
     } catch (err: any) {

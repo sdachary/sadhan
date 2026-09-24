@@ -25,12 +25,12 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const TOKEN_KEY = 'sadhan_token';
+const AUTHED_FLAG = 'sadhan_authed';
 const USER_KEY = 'sadhan_user';
 
-function getStoredToken(): string | null {
-  if (typeof window === 'undefined') return null;
-  return localStorage.getItem(TOKEN_KEY);
+function isAuthedFlag(): boolean {
+  if (typeof window === 'undefined') return false;
+  return localStorage.getItem(AUTHED_FLAG) === '1';
 }
 
 function getStoredUser(): User | null {
@@ -47,10 +47,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const fetchProfile = async (): Promise<boolean> => {
     try {
-      const token = getStoredToken();
-      const res = await fetch("/api/profile", {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
+      // ponytail: cookie-only — the httpOnly session cookie authenticates;
+      // no token ever touches JS or the network from here.
+      const res = await fetch("/api/profile");
       const data = await res.json();
       if (data.success && data.profile) {
         setProfile(data.profile);
@@ -65,27 +64,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const updateCookie = (token: string | null) => {
-    if (token) {
-      document.cookie = `sadhan_token=${token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax; Secure`;
-    } else {
-      document.cookie = 'sadhan_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax; Secure';
-    }
-  };
-
   useEffect(() => {
-    const token = getStoredToken();
+    try { localStorage.removeItem('sadhan_token'); } catch { /* legacy token purge */ }
     const storedUser = getStoredUser();
 
-    if (token && storedUser) {
-      updateCookie(token);
+    if (isAuthedFlag() && storedUser) {
       fetchProfile().then((ok) => {
         if (!ok) {
-          localStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem(AUTHED_FLAG);
           localStorage.removeItem(USER_KEY);
           setUser(null);
           setProfile(null);
-          updateCookie(null);
         }
       });
     }
@@ -93,19 +82,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = async () => {
-    const token = getStoredToken();
-    if (token) {
-      await fetch("/api/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "signOut", token }),
-      }).catch(() => {});
-    }
-    localStorage.removeItem(TOKEN_KEY);
+    await fetch("/api/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "signOut" }),
+    }).catch(() => {});
+    localStorage.removeItem(AUTHED_FLAG);
     localStorage.removeItem(USER_KEY);
     setUser(null);
     setProfile(null);
-    updateCookie(null);
   };
 
   return (
