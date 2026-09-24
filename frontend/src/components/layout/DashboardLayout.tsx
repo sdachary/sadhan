@@ -160,8 +160,9 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
               </button>
-              <Link to="/" className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-                SADHAN
+              <Link to="/" className="flex items-center gap-2">
+                <img src="/brand-mark.png" alt="Sadhan" className="w-8 h-8 rounded-lg" />
+                <span className="text-xl font-bold tracking-tight text-foreground">Sadhan</span>
               </Link>
             </div>
 

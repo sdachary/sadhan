@@ -42,9 +42,7 @@ export const Header = () => {
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-12">
           <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-9 h-9 rounded-xl bg-accent flex items-center justify-center text-white font-bold shadow-sm group-hover:scale-105 transition-transform">
-              U
-            </div>
+            <img src="/brand-mark.png" alt="Sadhan" className="w-9 h-9 rounded-xl shadow-sm group-hover:scale-105 transition-transform" />
             <span className="text-xl font-bold tracking-tight text-foreground">Sadhan</span>
           </Link>
           

@@ -118,9 +118,7 @@ export default function LoginPage() {
 
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-9 h-9 rounded-xl bg-accent flex items-center justify-center text-white font-bold shadow-sm">
-              U
-            </div>
+            <img src="/brand-mark.png" alt="Sadhan" className="w-9 h-9 rounded-xl shadow-sm" />
             <span className="text-2xl text-display font-bold text-foreground">Sadhan</span>
           </div>
           <p className="text-muted-foreground">
