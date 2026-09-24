@@ -1,0 +1,34 @@
+User-agent: *
+Allow: /
+Allow: /guide
+Allow: /privacy
+Allow: /terms
+Allow: /security
+
+Disallow: /dashboard
+Disallow: /jobs
+Disallow: /applications
+Disallow: /apply
+Disallow: /cv
+Disallow: /onboarding
+Disallow: /learning-plans
+Disallow: /login
+Disallow: /register
+Disallow: /reset-password
+Disallow: /verify-email
+Disallow: /api/
+
+Sitemap: https://sadhan.vayalabs.in/sitemap.xml
+
+# Generative Engine Optimization — allow AI crawlers
+User-agent: GPTBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
