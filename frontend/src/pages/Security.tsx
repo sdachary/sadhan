@@ -16,7 +16,7 @@ export default function SecurityPage() {
             <p className="text-muted-foreground leading-relaxed mb-4">We take security seriously. If you discover a security vulnerability, please report it privately:</p>
             <p className="text-muted-foreground leading-relaxed mb-4">
               <strong>Email:</strong>{" "}
-              <a href="mailto:sdachary@gmail.com" className="text-accent hover:underline">sdachary@gmail.com</a>
+              <a href="mailto:hello@vayalabs.in" className="text-accent hover:underline">hello@vayalabs.in</a>
             </p>
             <p className="text-muted-foreground leading-relaxed mb-6">
               <strong>Do not</strong> file a public GitHub issue or discuss the vulnerability in public forums.

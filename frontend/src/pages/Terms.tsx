@@ -81,7 +81,7 @@ export default function TermsPage() {
 
           <section>
             <h2 className="text-xl font-bold text-foreground tracking-tight mb-3">12. Contact</h2>
-            <p className="text-muted-foreground leading-relaxed">For questions about these terms: <a href="mailto:sdachary@gmail.com" className="text-accent hover:underline">sdachary@gmail.com</a></p>
+            <p className="text-muted-foreground leading-relaxed">For questions about these terms: <a href="mailto:hello@vayalabs.in" className="text-accent hover:underline">hello@vayalabs.in</a></p>
           </section>
         </div>
       </div>
