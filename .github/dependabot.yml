@@ -19,6 +19,11 @@ updates:
     ignore:
       - dependency-name: eslint
         versions: [">= 10.0.0"]
+      # eslint-config-next bundles typescript-eslint, which hard-errors on
+      # TS 7 ("typescript-eslint does not support TS 7.0"). The frontend is on
+      # TS 7 already and is fine — it has no TS-eslint. Root only.
+      - dependency-name: typescript
+        versions: [">= 6.0.0"]
   - package-ecosystem: npm
     directory: "/frontend"
     schedule:

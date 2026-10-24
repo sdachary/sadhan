@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
     paths-ignore: ['*.md', 'docs/**', '.github/**']
+  # Without this, PR checks were only Cloudflare Pages previews: nothing ran
+  # lint/tests/typecheck until after the merge, which is how typescript 7 and
+  # eslint 10 both went green as PRs and red on main.
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
