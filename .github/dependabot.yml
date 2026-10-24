@@ -13,6 +13,12 @@ updates:
       npm--:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+    # Blocked upstream: eslint-config-next 16.x pulls eslint-plugin-react
+    # 7.37.5, which still uses the pre-ESLint-10 context API, so lint crashes
+    # at startup. Same reason as bepara. Delete when the plugin supports 10.
+    ignore:
+      - dependency-name: eslint
+        versions: [">= 10.0.0"]
   - package-ecosystem: npm
     directory: "/frontend"
     schedule:

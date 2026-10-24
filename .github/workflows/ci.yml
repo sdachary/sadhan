@@ -9,4 +9,9 @@ jobs:
   ci:
     uses: sdachary/sdachary.github.io/.github/workflows/ci-reusable.yml@main
     with:
+      # Root lint + tests were missing, so a red main (typescript 7's checked
+      # side-effect imports) only showed up after merge. PR checks run against
+      # the PR's own base, which is not what lands.
+      lint-cmd: npm run lint
+      test-cmd: npm test
       typecheck-cmd: 'cd frontend && npm ci && npm run typecheck'
