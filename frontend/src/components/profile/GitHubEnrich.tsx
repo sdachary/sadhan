@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Github, Loader2, CheckCircle2, XCircle, MapPin, Building2, Star, GitFork, Activity } from "lucide-react";
+import { GitBranch, Loader2, CheckCircle2, XCircle, MapPin, Building2, Star, GitFork, Activity } from "lucide-react";
 import type { GitHubProfile } from "@/lib/types/shared";
 
 interface Props {
@@ -48,7 +48,7 @@ export function GitHubEnrich({ onEnriched }: Props) {
     <div className="space-y-4">
       <div className="flex items-center gap-3">
         <div className="flex-1 relative">
-          <Github className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <GitBranch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             type="text"
             value={username}
@@ -63,7 +63,7 @@ export function GitHubEnrich({ onEnriched }: Props) {
           disabled={!username.trim() || loading}
           className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-medium hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
         >
-          {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Github className="w-4 h-4" />}
+          {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <GitBranch className="w-4 h-4" />}
           {loading ? 'Fetching...' : 'Import'}
         </button>
       </div>
