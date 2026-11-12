@@ -29,7 +29,7 @@ export function isAllowedApp(user: { app?: string } | undefined | null): boolean
 }
 
 export function signIn(email: string, password: string) {
-  return baFetch('/sign-in/email', { body: { email, password } });
+  return baFetch('/sign-in/email', { body: { email, password, app: APP_NAME } });
 }
 
 export function signUp(email: string, password: string, name?: string) {
@@ -45,7 +45,7 @@ export function getSession(token: string) {
 }
 
 export function forgotPassword(email: string, redirectTo: string) {
-  return baFetch('/forget-password', { body: { email, redirectTo } });
+  return baFetch('/forget-password', { body: { email, redirectTo, app: APP_NAME } });
 }
 
 export function resetPassword(token: string, newPassword: string) {
