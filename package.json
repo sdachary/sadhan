@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
-    "lint": "eslint src/"
+    "lint": "eslint src/",
+    "allow-scripts": true
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
