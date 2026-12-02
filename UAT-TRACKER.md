@@ -47,7 +47,7 @@ Last updated: 2026-09-06
   - Files: `src/components/dashboard/QuickActions.tsx`, `src/components/layout/DashboardLayout.tsx`, `src/app/page.tsx`, `src/components/providers/AuthProvider.tsx`
 
 - [x] **H5** Rate limiting is in-memory only — resets on cold start, not shared across instances
-  - Fixed: Added Redis-backed rate limiting (ioredis, fixed-window INCR+EXPIRE) to Node-runtime API routes; Edge middleware keeps in-memory limiter as coarse first line (ioredis cannot run on Edge). Fail-open if Redis is down.
+  - Fixed: Added Redis-backed rate limiting to API routes — fixed-window `INCR` + `EXPIRE`. Originally ioredis against oradb's local Redis (Node runtime only); migrated 2026-12-02 to **Upstash Redis over REST** (`fetch`, no TCP client) so the same limiter works on the CF Pages deployment too. Fail-open if Upstash is unreachable. Edge middleware keeps its in-memory limiter as a coarse first line.
   - Files: `src/lib/rates/redis-rate-limit.ts` (new), `src/app/api/auth/login/route.ts`, `src/app/api/auth/register/route.ts`, `src/app/api/evaluate/route.ts`, `src/app/api/apply/route.ts`, `src/app/api/jobs/search/route.ts`, `.env.example`
 
 - [x] **H6** Entire homepage is `"use client"` — blank shell until JS hydrates, bad for SEO

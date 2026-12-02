@@ -97,7 +97,8 @@ Import from subdirectories via the `@/lib/` alias: `@/lib/db/supabase`, `@/lib/j
 
 | Variable | Required? | Purpose |
 |----------|-----------|---------|
-| `REDIS_URL` | Yes | Redis for rate limiting (`redis://127.0.0.1:6379/0` on oradb) |
+| `UPSTASH_REDIS_REST_URL` | Yes | Upstash Redis REST endpoint — rate limiting (works on Node **and** Cloudflare Pages Functions; ioredis/TCP could not) |
+| `UPSTASH_REDIS_REST_TOKEN` | Server-only | Bearer token for the Upstash REST endpoint |
 | `SUPABASE_URL` | Yes | Self-hosted PostgREST (use nginx port 80, not :3000) |
 | `SUPABASE_ANON_KEY` | Yes | PostgREST anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only | Service role (runner endpoints `scan/claim`, `scan/report`) |
