@@ -1,25 +1,27 @@
-import Redis from 'ioredis';
-
-// Node-runtime only. Next.js middleware runs on the Edge runtime (no TCP/Redis),
-// so this is used from API route handlers, not middleware.
-let client: Redis | null = null;
+// Upstash Redis over REST. Works on Node AND on Cloudflare Workers/Pages
+// Functions — ioredis is a TCP client and could not run on edge runtimes,
+// which is why sadhan's rate limits were pinned to the oradb standalone.
+// Env: UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN (Upstash console).
 let lastErrorAt = 0;
 
-function getClient(): Redis | null {
-  const url = process.env.REDIS_URL || 'redis://127.0.0.1:6379/0';
-  if (!client) {
-    client = new Redis(url, {
-      lazyConnect: true,
-      maxRetriesPerRequest: 1,
-      connectTimeout: 1000,
-      enableOfflineQueue: false,
-    });
-    client.on('error', (err) => {
-      console.error('[Redis] connection error:', err.message);
-      lastErrorAt = Date.now();
-    });
+async function upstash(command: string): Promise<number> {
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) {
+    throw new Error('UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN not set');
   }
-  return client;
+
+  const res = await fetch(`${url.replace(/\/$/, '')}/${command}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error(`Upstash ${command.split('/')[0]} failed: HTTP ${res.status}`);
+
+  const body = (await res.json()) as { result?: number };
+  if (typeof body.result !== 'number') {
+    throw new Error(`Upstash ${command.split('/')[0]} returned no count`);
+  }
+  return body.result;
 }
 
 export async function checkRedisRateLimit(
@@ -27,16 +29,13 @@ export async function checkRedisRateLimit(
   limit: number,
   windowMs: number
 ): Promise<{ allowed: boolean; remaining: number; retryAfter: number | null }> {
-  const redis = getClient();
-  if (!redis) return { allowed: true, remaining: limit, retryAfter: null };
-
   try {
-    if (redis.status !== 'ready') await redis.connect();
     const now = Date.now();
     const windowKey = `rl:${key}:${Math.floor(now / windowMs)}`;
-    const count = await redis.incr(windowKey);
+    const encoded = encodeURIComponent(windowKey);
+    const count = await upstash(`incr/${encoded}`);
     if (count === 1) {
-      await redis.expire(windowKey, Math.ceil(windowMs / 1000));
+      await upstash(`expire/${encoded}/${Math.ceil(windowMs / 1000)}`);
     }
     const remaining = Math.max(0, limit - count);
     return {
@@ -46,7 +45,7 @@ export async function checkRedisRateLimit(
     };
   } catch (err) {
     if (Date.now() - lastErrorAt > 60_000) {
-      console.error('[Redis] rate limit check failed, failing open:', err);
+      console.error('[Upstash] rate limit check failed, failing open:', err);
       lastErrorAt = Date.now();
     }
     return { allowed: true, remaining: limit, retryAfter: null };
