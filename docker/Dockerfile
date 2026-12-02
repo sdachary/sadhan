@@ -1,4 +1,4 @@
-FROM node:26.12.1-slim
+FROM node:26.13.1-slim
 
 # Install system dependencies for Playwright
 RUN apt-get update && apt-get install -y \
