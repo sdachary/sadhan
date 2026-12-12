@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { signOut, getSession, isAllowedApp } from '@/lib/auth/better-auth';
+import { signOutSession } from '@/lib/auth/auth-local';
+import { getAuthUserByToken } from '@/lib/auth/auth';
 import { clearAuthCookies } from '@/lib/auth/cookies';
 
 export async function POST(request: Request) {
@@ -12,21 +13,18 @@ export async function POST(request: Request) {
       const t = authHeader?.startsWith("Bearer ") ? authHeader.substring(7) : token;
       if (!t) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
-      const baRes = await getSession(t);
-      if (!baRes.ok) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
-      if (!isAllowedApp(baRes.data?.user)) {
-        return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
-      }
+      const user = await getAuthUserByToken(t);
+      if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
       return NextResponse.json({
-        user: { id: baRes.data?.user?.id, email: baRes.data?.user?.email, name: baRes.data?.user?.name }
+        user: { id: user.id, email: user.email, name: user.name }
       });
     }
 
     if (action === "signOut") {
-      const tokenFromCookie = request.headers.get('cookie')?.match(/sadhan_token=([^;]+)/)?.[1];
+      const tokenFromCookie = request.headers.get('cookie')?.match(/(?:^|;\s*)sadhan_token=([^;]+)/)?.[1];
       const t = token || tokenFromCookie;
-      if (t) await signOut(t).catch(() => {});
+      if (t) await signOutSession(t);
       const response = NextResponse.json({ success: true });
       clearAuthCookies(response);
       return response;

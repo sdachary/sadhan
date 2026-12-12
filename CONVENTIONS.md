@@ -34,7 +34,7 @@ All business logic lives in `src/lib/` organized into subdirectory groups:
 | Subdirectory | Purpose |
 |-------------|---------|
 | `ai/` | AI orchestration (BYOK providers), cache, prompts, document generation |
-| `auth/` | Server-side session extraction from cookie/Bearer, Better-Auth client, cookie helpers |
+| `auth/` | Local JWT sessions, password hashing, single-use auth tokens, cookie helpers |
 | `career-ops/` | Career operations: scanning, evaluation, CV gen, learning plans |
 | `config/` | Environment variable validation and typed config (`env.ts`) |
 | `db/` | Supabase client creation (schema `sadhan`) |
@@ -102,7 +102,7 @@ Import from subdirectories via the `@/lib/` alias: `@/lib/db/supabase`, `@/lib/j
 | `SUPABASE_URL` | Yes | Self-hosted PostgREST (use nginx port 80, not :3000) |
 | `SUPABASE_ANON_KEY` | Yes | PostgREST anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only | Service role (runner endpoints `scan/claim`, `scan/report`) |
-| `BETTER_AUTH_URL` | Yes | Better-Auth base (`http://140.245.227.176:4000/api/auth`) |
+| `JWT_SECRET` | Yes | HMAC-SHA256 secret for local `sadhan_token` sessions (no default) |
 | `SADHAN_APP_URL` / `SADHAN_ENVIRONMENT` | Yes | Canonical app URL + environment |
 | `CREDENTIAL_VAULT_KEY` | Yes | AES-256-GCM key for BYOK/BYOC secrets (app refuses to start without it) |
 | `GEMINI_API_KEY` / `OPENAI_API_KEY` | Optional | Additional AI providers |

@@ -43,7 +43,7 @@ export default function SecurityPage() {
             <ul className="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
               <li>All traffic encrypted with TLS 1.3</li>
               <li>API keys encrypted at rest with AES-256-GCM</li>
-              <li>Authentication via Better-Auth with PKCE flow</li>
+              <li>Authentication with signed server-side sessions and hashed single-use recovery tokens</li>
               <li>Row-Level Security (RLS) enforces data isolation</li>
               <li>Rate limiting on auth and API endpoints</li>
               <li>Regular dependency updates</li>

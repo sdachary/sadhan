@@ -106,7 +106,7 @@ DEPLOY_HOST=oradb NIP_IO_URL=http://sadhan.140.245.227.176.nip.io scripts/smoke.
 |----------|-------|-------|
 | `SUPABASE_URL` | `http://127.0.0.1` | Nginx port 80 rewrites `/rest/v1/` → PostgREST. **Do NOT use direct PostgREST :3000** (supabase-js appends `/rest/v1/`). |
 | `SUPABASE_ANON_KEY` | `<anon-jwt>` | From Supabase project settings |
-| `BETTER_AUTH_URL` | `http://140.245.227.176:4000/api/auth` | Better-Auth base (replaces GoTrue) |
+| `JWT_SECRET` | `<32-byte hex>` | Required; signs local `sadhan_token` sessions (no default) |
 | `APP_URL` | `https://api-sadhan.vayalabs.in` | API base URL used by frontend |
 | `CREDENTIAL_VAULT_KEY` | `<32-byte hex>` | Required for BYOK/BYOC (Phase 2, hardened tasks #164-#167) |
 | `SYNC_SCHEMA` | `sadhan` | Career-ops pipeline bridge schema (oradb cron → sadhan DB) |

@@ -7,8 +7,9 @@ import { getSupabase } from '@/lib/db/supabase';
 // misconfigured deploy can never purge.
 //
 // Erases app data per user but NEVER consent_records (DPDP evidence must
-// survive erasure) and never touches the Better-Auth identity row (separate
-// database, unreachable here — sessions stop working once the profile is gone).
+// survive erasure). The local auth identity is in user_profiles and is erased
+// below; its sessions stop working because session verification requires the
+// profile.
 const PURGE_TABLES = [
   "notifications",
   "activities",
@@ -17,6 +18,9 @@ const PURGE_TABLES = [
   "approval_queue",
   "user_ai_settings",
   "job_listings",
+  "sessions",
+  "verification_tokens",
+  "password_reset_tokens",
 ];
 
 export async function POST(request: Request) {
