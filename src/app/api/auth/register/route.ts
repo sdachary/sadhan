@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { signUp } from '@/lib/auth/better-auth';
+import { signUp } from '@/lib/auth/auth-local';
 import { issueVerification } from '@/lib/email/verification';
 import { setAuthCookies } from '@/lib/auth/cookies';
 import { checkRedisRateLimit, getClientIp } from '@/lib/rates/redis-rate-limit';
@@ -25,22 +25,22 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Email and password required" }, { status: 400 });
     }
 
-    const baRes = await signUp(email, password, name);
-    if (!baRes.ok) {
-      if (baRes.status === 409) {
+    const authResult = await signUp(email, password, name);
+    if (!authResult.ok) {
+      if (authResult.status === 409) {
         return NextResponse.json(
           { error: "CONFLICT", message: "Email already registered" },
           { status: 409 }
         );
       }
       return NextResponse.json(
-        { error: baRes.data?.message || baRes.data?.error?.message || "Registration failed" },
-        { status: 400 }
+        { error: authResult.data?.message || "Registration failed" },
+        { status: authResult.status }
       );
     }
 
-    const user = baRes.data?.user;
-    const token = baRes.data?.token;
+    const user = authResult.data?.user;
+    const token = authResult.data?.token;
     if (!user || !token) {
       return NextResponse.json({ error: "Registration failed" }, { status: 500 });
     }

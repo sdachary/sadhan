@@ -1,32 +1,36 @@
-const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL || 'https://api.vayalabs.in/api/auth';
-const APP_NAME = process.env.APP_NAME || 'sadhan';
+import { resolveSessionToken } from '@/lib/auth/auth-local';
+
+function requestToken(request: Request): string | null {
+  const authHeader = request.headers.get('authorization');
+  if (authHeader?.startsWith('Bearer ')) {
+    return authHeader.substring(7);
+  }
+
+  const cookieHeader = request.headers.get('cookie');
+  const match = cookieHeader?.match(/(?:^|;\s*)sadhan_token=([^;]+)/);
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return match[1];
+  }
+}
 
 export async function getAuthUser(request: Request): Promise<{ id: string; email?: string; token: string } | null> {
-  const authHeader = request.headers.get("authorization");
-  let token: string | null = null;
-  if (authHeader?.startsWith("Bearer ")) {
-    token = authHeader.substring(7);
-  } else {
-    const cookieHeader = request.headers.get("cookie");
-    const match = cookieHeader?.match(/sadhan_token=([^;]+)/);
-    if (match) token = match[1];
-  }
+  const token = requestToken(request);
+  if (!token) return null;
 
-  if (token) {
-    try {
-      const res = await fetch(`${BETTER_AUTH_URL}/verify`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (!res.ok) return null;
-      const data = await res.json();
-      if (!data.valid) return null;
-      if (data.user?.app && data.user.app !== APP_NAME) return null;
-      return { id: data.user.id, email: data.user.email, token };
-    } catch {
-      return null;
-    }
-  }
-  return null;
+  const user = await resolveSessionToken(token);
+  if (!user) return null;
+  return { id: user.id, email: user.email, token };
+}
+
+export async function getAuthUserByToken(token: string): Promise<{ id: string; email?: string; name?: string; token: string } | null> {
+  if (!token) return null;
+
+  const user = await resolveSessionToken(token);
+  if (!user) return null;
+  return { id: user.id, email: user.email, name: user.name, token };
 }
 
 export async function requireAuth(request: Request): Promise<{ id: string; email?: string; token: string }> {

@@ -2,7 +2,7 @@
 Core: AI career co-pilot for job seekers (resumes, job feed, AI fit-scoring, skills gap).
 Main: /, /login, /signup, /portal, /settings, /dashboard (disallowed from crawl).
 Features: Resume builder, job search, AI learning plans, application tracking.
-API: /api/auth/*, /rest/v1/* (better-auth + Supabase shared).
+API: /api/auth/*, /rest/v1/* (local auth + Supabase shared).
 Sitemap: https://sadhan.vayalabs.in/sitemap.xml; API at api-sadhan.vayalabs.in.
 Robots: Allow /; Disallow /auth/, /dashboard/, /api/.
 AI crawlers allowed: GPTBot, Google-Extended, anthropic-ai.

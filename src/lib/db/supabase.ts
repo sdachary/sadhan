@@ -3,14 +3,13 @@ import { createClient } from "@supabase/supabase-js";
 const supabaseUrl = process.env.SUPABASE_URL || "";
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 
-// All sadhan DB access is server-side (Next API routes on oradb). Auth is
-// Better-Auth (opaque session tokens — NOT GoTrue JWTs), so PostgREST cannot
-// resolve auth.uid()/role: sending the BA token as a Bearer returns PGRST301.
-// Ownership is enforced in code: every user-data route filters
-// .eq('user_id'/'id', user.id) after Better-Auth verify. So the consistent
-// model (same as chitragupta) is ONE RLS-bypassing service-role client for all
-// server queries, plus anon/authenticated grants revoked at the DB — direct
-// PostgREST access with an anon key returns nothing.
+// All sadhan DB access is server-side (Next API routes on oradb). Local auth
+// uses a signed sadhan_token JWT, not GoTrue, so PostgREST cannot resolve
+// auth.uid()/role from it. Ownership is enforced in code: every user-data
+// route filters .eq('user_id'/'id', user.id) after local session verification.
+// So the consistent model (same as chitragupta) is ONE RLS-bypassing
+// service-role client for all server queries, plus anon/authenticated grants
+// revoked at the DB — direct PostgREST access with an anon key returns nothing.
 export function createAdminClient() {
   if (!supabaseUrl || !serviceRoleKey) {
     return null;
@@ -27,8 +26,8 @@ export function getSupabase() {
   return createAdminClient();
 }
 
-// Same as getSupabase(). accessToken kept for call-site compatibility (was a
-// GoTrue JWT pre-Better-Auth; now ignored — identity via Better-Auth verify).
+// Same as getSupabase(). accessToken kept for call-site compatibility; local
+// auth sessions are verified before the request reaches the database.
 export function getSupabaseForUser(_accessToken: string) {
   return createAdminClient();
 }

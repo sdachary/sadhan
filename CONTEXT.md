@@ -13,7 +13,7 @@
 | Database | Supabase (Self-hosted PG 16, India VM) | 2.103.0 |
 | Frontend | Vite+React SPA on CF Pages (`sadhan.vayalabs.in`) + Functions proxy | react-router-dom 7 |
 | Backend/API | Next.js route handlers on oradb VM (systemd `sadhan.service` :4002), exposed at https://api-sadhan.vayalabs.in (Caddy TLS) | Next 16.3.1 |
-| Auth | Better-Auth (oradb:4000) | — |
+| Auth | Local JWT + Supabase sessions | — |
 
 ---
 
@@ -29,7 +29,7 @@ Career acceleration platform. Users build resumes, explore career paths, get AI-
 |----------|--------|-----------|
 | AI strategy | Multi-provider with BYOK | Users provide own API keys; no central AI cost. OpenRouter primary, Groq/Workers AI fallbacks |
 | Runtime | Node.js (full) — standalone build on oradb | Built on laptop (VM RAM too tight), rsync artifact to /opt/sadhan, systemd restart |
-| Auth | Better-Auth (oradb:4000) | Phase 54 migration from GoTrue to Better-Auth. Session tokens in an HttpOnly cookie (`sadhan_token`), verified via Better-Auth `/verify` |
+| Auth | Local JWT + Supabase sessions | Better-Auth was decommissioned on 2026-12-01. `sadhan_token` is a signed local JWT; only its hash is stored so logout revokes the session |
 | Job aggregation | Multi-source free APIs | Adzuna, Remotive, RemoteOK, We Work Remotely, Jooble — no paid feeds |
 | DPDP consent | Feature-level opt-in per first use | `consent_records` table checked via `requireConsent()` before AI/processing features |
 | PDF generation | Browser print via Puppeteer-like service | Beam.cloud for ephemeral compute; browser-print as fallback |
@@ -54,7 +54,7 @@ Career acceleration platform. Users build resumes, explore career paths, get AI-
 
 | Service | Purpose | Data Shared | DPDP Status |
 |---------|---------|-------------|-------------|
-| Supabase (self-hosted) | Auth, database, storage | User profiles, resumes | ✅ India VM (Phase 19) |
+| Supabase (self-hosted) | Local auth, database, storage | User profiles, resumes, session/token hashes | ✅ India VM (Phase 19) |
 | OpenRouter | Primary AI inference | User prompts, API key | 🔴 User-provided key; Phase 23 |
 | Groq | AI inference fallback | User prompts, API key | 🔴 User-provided key; Phase 23 |
 | Workers AI | AI inference fallback | User prompts | 🔴 Phase 23 |
@@ -86,3 +86,4 @@ Career acceleration platform. Users build resumes, explore career paths, get AI-
 - 2026-06-20: DPDP consent system implemented (`consent-check.ts`, `consent_records` table). Privacy/Security/Terms pages added. BYOK AI model design finalized.
 - 2026-06-21: Phase 23 DPDP — RLS fixed (all tables switched from `FOR ALL USING (true)` to user-scoped), account deletion endpoint + settings UI added, consent gates added to 5 AI routes (generate-documents, career-ops, jobs/refine, evaluate, skills/gap), provider disclosure updated on privacy page (Gemini, Workers AI, OpenAI, Claude added), anon permissions revoked.
 - 2026-07-22: Phase 54 — GoTrue→Better-Auth migration. Next.js API route proxies to oradb:4000; session tokens moved from localStorage to an HttpOnly cookie (`sadhan_token` + `sadhan_user`), verified against Better-Auth `/verify`.
+- 2026-12-12: Better-Auth decommissioned; auth routes switched to local signed JWT sessions, PBKDF2 password hashes, and hashed single-use verification/reset tokens in the `sadhan` schema.

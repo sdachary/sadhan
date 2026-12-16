@@ -24,7 +24,7 @@ export async function GET(request: Request) {
     if (resumeUrl) {
       query = query.eq('resume_url', resumeUrl);
     } else {
-      // Get profile by id (user_profiles.id is the Better-Auth user id)
+      // Get profile by the local auth user id.
       query = query.eq('id', user.id);
     }
 

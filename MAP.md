@@ -41,7 +41,7 @@ The user-facing UI is the Vite SPA in `frontend/src/pages/` (BrowserRouter). The
 | `/privacy` | `pages/Privacy.tsx` | `src/app/privacy/page.tsx` | Public | DPDP privacy policy |
 | `/terms` | `pages/Terms.tsx` | `src/app/terms/page.tsx` | Public | Terms of service |
 | `/security` | `pages/Security.tsx` | `src/app/security/page.tsx` | Public | Security information |
-| `/auth/v2/session` | `pages/Session.tsx` | — | Public | Better-Auth session check |
+| `/auth/v2/session` | `pages/Session.tsx` | — | Public | Local session check |
 
 Auth gate: `frontend/src/RequireAuth.tsx` (signed-out users redirected to `/login`; public paths allowed).
 
@@ -108,14 +108,14 @@ All routes are `src/app/api/**/route.ts`. Everything is auth-required except `/a
 
 | Area | Files |
 |------|-------|
-| Auth | `auth/auth.ts` (getAuthUser/requireAuth — `sadhan_token` cookie/Bearer → Better-Auth `/verify`), `auth/cookies.ts`, `auth/better-auth.ts` |
+| Auth | `auth/auth.ts` (getAuthUser/requireAuth), `auth/auth-local.ts` (local JWT, passwords, sessions, single-use tokens), `auth/cookies.ts` |
 | Database | `db/supabase.ts` (schema `sadhan`; service-role + per-user clients) |
 | Env config | `config/env.ts` (typed env validation) |
 | AI | `ai/orchestrator.ts` (BYOK: OpenRouter primary, Groq/Workers AI fallback), `ai/ai-cache.ts`, `ai/generate-cover.ts`, `ai/tailor-resume.ts`, `ai/cover-letter.ts`, `ai/prompts.ts` |
 | Jobs | `jobs/aggregator.ts`, `jobs/adzuna.ts`, `jobs/remotive.ts`, `jobs/serpapi.ts`, `jobs/government.ts`, `jobs/dedupe.ts`, `jobs/matcher.ts` |
 | Career ops | `career-ops/scan.ts`, `career-ops/evaluate.ts`, `career-ops/evaluate-ai.ts`, `career-ops/cv.ts`, `career-ops/learning-plan.ts`, `career-ops/config.ts`, `career-ops/types.ts` |
 | DPDP consent | `dpdp/consent-check.ts` (`requireConsent`), `dpdp/consent.ts` |
-| Security | `security/credential-vault.ts` (AES-256-GCM key vault), `security/runner-token.ts`, `security/verification-token.ts` |
+| Security | `security/credential-vault.ts` (AES-256-GCM key vault), `security/runner-token.ts` |
 | Rate limiting | `rates/redis-rate-limit.ts` (Node API routes, fail-open), `rates/rate-limit.ts` |
 | Email | `email/sendEmail.ts`, `email/verification.ts` |
 | Profile | `profile/enrichment.ts` (GitHub enrichment) |

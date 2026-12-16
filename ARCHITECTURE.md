@@ -8,18 +8,18 @@
 - Feature-level DPDP consent gates before AI/processing features
 
 ## Data Flow
-User → Vite SPA (CF Pages) → Next.js API (oradb :4002) → Better-Auth (oradb:4000) → Supabase (India VM) → AI provider (BYOK) → Response
+User → Vite SPA (CF Pages) → Next.js API (oradb :4002) → local JWT auth + Supabase (India VM) → AI provider (BYOK) → Response
 Consent check (`requireConsent()`) before AI/career-ops features
 
 ## Integration Points
 - Supabase (self-hosted PG 16, India VM — db, storage)
-- Better-Auth (oradb:4000, `/api/auth/*` via Next.js API routes)
+- Local auth (`/api/auth/*` Next.js routes; JWT sessions and token hashes in Supabase)
 - OpenRouter / Groq / Workers AI (BYOK inference)
 - Adzuna, Remotive, RemoteOK (job aggregation)
 - Beam.cloud (ephemeral PDF generation)
 
 ## Auth Architecture
-- Frontend: `/api/auth/*` Next.js API routes → Better-Auth HTTP API at `oradb:4000/api/auth/*` (canonical path `/api/auth`)
-- Server-side: `getAuthUser()` (`src/lib/auth/auth.ts`) reads the `sadhan_token` cookie (or `Authorization: Bearer`) and verifies it against Better-Auth `POST /api/auth/verify` — no local JWT parsing
+- Frontend: `/api/auth/*` Next.js API routes use the local auth implementation directly
+- Server-side: `getAuthUser()` (`src/lib/auth/auth.ts`) reads the `sadhan_token` cookie (or `Authorization: Bearer`), verifies its HMAC signature and expiry, and confirms the stored session hash is still active
 - Session: HttpOnly cookie `sadhan_token` + non-HttpOnly indicator `sadhan_user` (set by `src/lib/auth/cookies.ts`); the SPA reads `sadhan_user` only
-- Reset-password: query-param `?token=xxx` flow via Better-Auth
+- Password reset and email verification: hashed, expiring, single-use tokens stored in the `sadhan` schema

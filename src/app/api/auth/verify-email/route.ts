@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextResponse } from 'next/server';
+import { consumeLocalToken } from '@/lib/auth/auth-local';
 import { getSupabase } from '@/lib/db/supabase';
-import { sha256Hex } from '@/lib/security/verification-token';
 
 const APP_ORIGIN = process.env.SADHAN_APP_URL?.replace(/\/+$/, '') || 'https://sadhan.vayalabs.in';
 
@@ -12,44 +12,33 @@ export async function GET(request: Request) {
       return NextResponse.redirect(`${APP_ORIGIN}/verify-email?error=missing`);
     }
 
+    const consumed = await consumeLocalToken('verify', token);
+    if (!consumed.ok) {
+      const error = consumed.reason === 'expired'
+        ? 'expired'
+        : consumed.reason === 'used'
+          ? 'used'
+          : 'invalid';
+      return NextResponse.redirect(`${APP_ORIGIN}/verify-email?error=${error}`);
+    }
+
     const supabase = getSupabase();
-    if (!supabase) {
+    if (!supabase || !consumed.row.user_id) {
       return NextResponse.redirect(`${APP_ORIGIN}/verify-email?error=server`);
     }
 
-    const tokenHash = sha256Hex(token);
-
-    const { data: vt, error } = await supabase
-      .from('verification_tokens')
-      .select('*')
-      .eq('token_hash', tokenHash)
-      .single();
-
-    if (error || !vt) {
-      return NextResponse.redirect(`${APP_ORIGIN}/verify-email?error=invalid`);
-    }
-    if (vt.used_at) {
-      return NextResponse.redirect(`${APP_ORIGIN}/verify-email?error=used`);
-    }
-    if (new Date(vt.expires_at).getTime() < Date.now()) {
-      return NextResponse.redirect(`${APP_ORIGIN}/verify-email?error=expired`);
-    }
-
-    await supabase
-      .from('verification_tokens')
-      .update({ used_at: new Date().toISOString() })
-      .eq('id', vt.id);
-
-    const { error: upErr } = await supabase
+    const now = new Date().toISOString();
+    const { data, error } = await supabase
       .from('user_profiles')
       .update({
         email_verified: true,
-        email_verified_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
+        email_verified_at: now,
+        updated_at: now,
       })
-      .eq('id', vt.user_id);
-
-    if (upErr) {
+      .eq('id', consumed.row.user_id)
+      .select('id')
+      .maybeSingle();
+    if (error || !data) {
       return NextResponse.redirect(`${APP_ORIGIN}/verify-email?error=server`);
     }
 

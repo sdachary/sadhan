@@ -5,9 +5,9 @@ import { getAuthUser } from '@/lib/auth/auth';
 // DPDP right to erasure with a 48-hour cooling-off window (matches the UI
 // promise "purged within 48 hours"). Nothing is deleted here — POST only
 // records the request; a daily timer calls /api/account/purge for due rows.
-// consent_records is NEVER erased (legal evidence); the Better-Auth identity
-// row lives in another database this runtime cannot reach (documented limit:
-// sessions stop working once the app profile is gone).
+// consent_records is NEVER erased (legal evidence). The local auth identity
+// lives in user_profiles and is erased by the purge job, which makes its
+// sessions invalid because session verification requires the profile.
 const COOLDOWN_HOURS = 48;
 
 async function authed(request: Request) {

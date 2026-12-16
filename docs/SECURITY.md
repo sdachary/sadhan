@@ -23,7 +23,7 @@ We take security seriously. If you discover a security vulnerability, please rep
 
 ## Security Practices
 - All traffic encrypted with TLS 1.3
-- Authentication via Better-Auth (self-hosted on oradb:4000), sessions verified server-side
+- Local authentication with signed `sadhan_token` JWTs; session hashes are stored server-side and revoked on logout
 - Row-Level Security (RLS) enforces data isolation
 - Rate limiting on auth and API endpoints
 - Regular dependency updates

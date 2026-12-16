@@ -68,9 +68,12 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Basic JWT expiry check (decode payload without verifying signature)
+  // Basic JWT expiry check (decode payload without verifying signature).
+  // Local JWTs use base64url, so translate URL-safe characters before atob.
   try {
-    const payload = JSON.parse(atob(token.split('.')[1]));
+    const encoded = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = encoded.padEnd(Math.ceil(encoded.length / 4) * 4, '=');
+    const payload = JSON.parse(atob(padded));
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) {
       const url = request.nextUrl.clone();
       url.pathname = '/login';

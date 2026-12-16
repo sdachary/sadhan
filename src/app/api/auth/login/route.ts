@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { signIn, isAllowedApp } from '@/lib/auth/better-auth';
+import { signIn } from '@/lib/auth/auth-local';
 import { setAuthCookies } from '@/lib/auth/cookies';
 import { checkRedisRateLimit, getClientIp } from '@/lib/rates/redis-rate-limit';
 
@@ -24,22 +24,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Email and password required" }, { status: 400 });
     }
 
-    const baRes = await signIn(email, password);
-    if (!baRes.ok) {
+    const authResult = await signIn(email, password);
+    if (!authResult.ok) {
       return NextResponse.json(
-        { error: "UNAUTHORIZED", message: baRes.data?.message || baRes.data?.error?.message || "Invalid email or password" },
-        { status: 401 }
+        { error: "UNAUTHORIZED", message: authResult.data?.message || "Invalid email or password" },
+        { status: authResult.status }
       );
     }
 
-    const user = baRes.data?.user;
-    if (!isAllowedApp(user)) {
-      return NextResponse.json(
-        { error: "UNAUTHORIZED", message: "Access denied: this account is not registered with sadhan." },
-        { status: 401 }
-      );
-    }
-    const token = baRes.data?.token;
+    const user = authResult.data?.user;
+    const token = authResult.data?.token;
     if (!user || !token) {
       return NextResponse.json({ error: "Authentication failed" }, { status: 500 });
     }
