@@ -99,7 +99,7 @@ Import from subdirectories via the `@/lib/` alias: `@/lib/db/supabase`, `@/lib/j
 |----------|-----------|---------|
 | `UPSTASH_REDIS_REST_URL` | Yes | Upstash Redis REST endpoint — rate limiting (works on Node **and** Cloudflare Pages Functions; ioredis/TCP could not) |
 | `UPSTASH_REDIS_REST_TOKEN` | Server-only | Bearer token for the Upstash REST endpoint |
-| `SUPABASE_URL` | Yes | Self-hosted PostgREST (use nginx port 80, not :3000) |
+| `SUPABASE_URL` | Yes | Self-hosted PostgREST behind Caddy's loopback route on `:80` (strips `/rest/v1/`), not direct `:3000` |
 | `SUPABASE_ANON_KEY` | Yes | PostgREST anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only | Service role (runner endpoints `scan/claim`, `scan/report`) |
 | `JWT_SECRET` | Yes | HMAC-SHA256 secret for local `sadhan_token` sessions (no default) |
