@@ -19,6 +19,11 @@ name: Deploy sadhan API
 
 on:
   workflow_dispatch:
+    inputs:
+      auto_migrate:
+        description: 'Apply the pending DB migrations before the release is flipped'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -70,6 +75,7 @@ jobs:
           cp -r .next/standalone bundle/standalone
           cp -r .next/static bundle/static
           cp -r public bundle/public
+          cp -r db/migrations bundle/migrations
           tar -czf api-bundle.tgz -C bundle .
 
       - name: Upload bundle
@@ -125,3 +131,8 @@ jobs:
           DEPLOY_HOST: oradb
           SERVICE: sadhan
           HEALTH_URL: http://127.0.0.1:4002/api/health
+          # Set the repo variable SADHAN_AUTO_MIGRATE=1 to make every push
+          # deploy apply the pending migrations, or pass the workflow_dispatch
+          # input. Off by default: the CI key may run the allowlisted psql
+          # command, and a bad migration is a production incident.
+          AUTO_MIGRATE: ${{ inputs.auto_migrate || vars.SADHAN_AUTO_MIGRATE || '0' }}

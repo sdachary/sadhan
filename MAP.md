@@ -141,8 +141,9 @@ All routes are `src/app/api/**/route.ts`. Everything is auth-required except `/a
 
 | File | Purpose |
 |------|---------|
-| `scripts/deploy.sh` | Health-gated standalone deploy to oradb (rsync + systemd, rollback supported); blocks when the DB schema is behind |
-| `scripts/apply-migrations.sh` | Applies the pending `db/migrations/*.sql` to oradb (manual step — the deploy never runs SQL) |
+| `scripts/deploy.sh` | Health-gated standalone deploy to oradb (rsync + systemd, rollback supported); blocks when the DB schema is behind; `AUTO_MIGRATE=1` applies the pending migrations first |
+| `scripts/apply-migrations.sh` | Applies the pending `db/migrations/*.sql` to oradb (manual step — the deploy never runs SQL unless `AUTO_MIGRATE` is on) |
+| `scripts/sadhan-deploy-gate.sh` | Forced-command gate: the CI deploy key may run only these commands (checked by `scripts/test-deploy-gate.sh`) |
 | `db/migrations/` | Ordered SQL migrations + `version.json` (the schema version the build requires) |
 | `scripts/smoke.sh` | Post-deploy smoke tests (health, feed freshness, scan round-trip) |
 | `scripts/scan-worker.mjs` | Reference BYOC runner worker (poll `/api/scan/claim`, report `/api/scan/report`) |
