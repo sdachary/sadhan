@@ -19,8 +19,7 @@ const PURGE_TABLES = [
   "user_ai_settings",
   "job_listings",
   "sessions",
-  "verification_tokens",
-  "password_reset_tokens",
+  "auth_challenges",
 ];
 
 export async function POST(request: Request) {

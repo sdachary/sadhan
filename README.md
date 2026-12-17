@@ -10,7 +10,7 @@
 | Framework | Next.js 16 (API backend) |
 | Frontend | Vite+React SPA (`frontend/`, Cloudflare Pages) |
 | Database | Supabase (self-hosted PG 16, India VM) |
-| Auth | Local JWT + Supabase sessions (`sadhan_token`) |
+| Auth | Passwordless (email OTP + one-time link) + local JWT sessions (`sadhan_token`) |
 | Deploy | SPA on sadhan.vayalabs.in (CF Pages); API on oradb :4002 → https://api-sadhan.vayalabs.in |
 
 ## Quick Start

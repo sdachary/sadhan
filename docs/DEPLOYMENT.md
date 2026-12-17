@@ -214,7 +214,11 @@ sudo -u postgres psql -d postgres -tAc "NOTIFY pgrst, 'reload schema';"
 PostgREST listens on the `pgrst` channel, so the `NOTIFY` is what makes new
 tables and columns visible. Local auth's migration is
 `docs/schema-migration-local-auth.sql` (applied 2026-12-17); the schema-version
-ledger is `db/migrations/001-bootstrap-schema-meta.sql` (applied 2026-12-17).
+ledger is `db/migrations/001-bootstrap-schema-meta.sql` (applied 2026-12-17);
+the passwordless-auth migration is
+`db/migrations/002-passwordless-auth.sql` (applied 2026-12-17 — it adds
+`sadhan.auth_challenges` and drops the password columns and token tables, so
+it must be applied **before** the passwordless API is deployed).
 
 ### Auto-apply (AUTO_MIGRATE)
 

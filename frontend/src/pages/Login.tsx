@@ -1,92 +1,83 @@
 
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
+import OtpForm from "@/components/OtpForm";
 
 const AUTHED_FLAG = 'sadhan_authed';
 const USER_KEY = 'sadhan_user';
 
-function useUrlParams() {
-  if (typeof window === 'undefined') return { email: '' };
-  const p = new URLSearchParams(window.location.search);
-  return { email: p.get('email') || '' };
+function redirectTarget(): string {
+  const params = new URLSearchParams(window.location.search);
+  return params.get('redirect') || '/dashboard';
 }
 
 export default function LoginPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const init = useUrlParams();
-  const [email, setEmail] = useState(init.email);
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("");
+  const [step, setStep] = useState<"email" | "code">("email");
   const [error, setError] = useState("");
-  const [mode, setMode] = useState<"login" | "forgot">("login");
-  const [successMsg, setSuccessMsg] = useState("");
+  const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (user) {
-      const params = new URLSearchParams(window.location.search);
-      const redirect = params.get('redirect') || '/dashboard';
-      navigate(redirect);
+      navigate(redirectTarget());
     }
   }, [user, navigate]);
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleVerified = (signedIn: { id: string; email: string; name?: string }) => {
+    // ponytail: session lives in the backend-set httpOnly cookie — never mirror it here.
+    localStorage.setItem(AUTHED_FLAG, '1');
+    localStorage.setItem(USER_KEY, JSON.stringify({ id: signedIn.id, email: signedIn.email, name: signedIn.name }));
+    window.location.href = redirectTarget();
+  };
+
+  const handleRequestCode = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setNotice("");
     setLoading(true);
 
     // Honeypot: bots fill the hidden #website field — fake success, no API call.
     if ((e.target as HTMLFormElement).website?.value) {
-      setSuccessMsg("You are logged in.");
+      setStep("code");
       setLoading(false);
       return;
     }
 
     try {
-      const res = await fetch("/api/auth/login", {
+      const res = await fetch("/api/auth/otp/request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, app: 'sadhan' }),
+        body: JSON.stringify({ email, app: 'sadhan' }),
       });
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.message || data.error?.message || "Invalid email or password");
+        setError(data.message || "Could not send the code.");
         setLoading(false);
         return;
       }
 
-      // ponytail: session lives in the backend-set httpOnly cookie — never mirror it here.
-      localStorage.setItem(AUTHED_FLAG, '1');
-      localStorage.setItem(USER_KEY, JSON.stringify({ id: data.user.id, email: data.user.email, name: data.user.name }));
-
-      const params = new URLSearchParams(window.location.search);
-      const redirect = params.get('redirect') || '/dashboard';
-      window.location.href = redirect;
-    } catch (err: any) {
-      setError(err.message || "Login failed");
+      setStep("code");
+      setLoading(false);
+    } catch {
+      setError("Network error. Try again.");
       setLoading(false);
     }
   };
 
-  const handleResetRequest = async (e: React.FormEvent) => {
+  const handleMagicLink = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    setSuccessMsg("");
+    setNotice("");
     setLoading(true);
 
-    // Honeypot: bots fill the hidden #website field — fake success, no API call.
-    if ((e.target as HTMLFormElement).website?.value) {
-      setSuccessMsg("Reset link sent if account exists.");
-      setLoading(false);
-      return;
-    }
-
     try {
-      const res = await fetch("/api/auth/forgot-password", {
+      const res = await fetch("/api/auth/magic-link/request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, app: 'sadhan' }),
@@ -95,12 +86,12 @@ export default function LoginPage() {
 
       setLoading(false);
       if (!res.ok) {
-        setError(data.message || data.error?.message || "Failed to send reset email");
-      } else {
-        setSuccessMsg("Reset link sent! Please check your inbox.");
+        setError(data.message || "Could not send the sign-in link.");
+        return;
       }
-    } catch (err: any) {
-      setError(err.message || "Failed to send reset email");
+      setNotice("Check your inbox — if the address has an account, a sign-in link is on its way.");
+    } catch {
+      setError("Network error. Try again.");
       setLoading(false);
     }
   };
@@ -108,8 +99,8 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-6">
       <div className="w-full max-w-md">
-        <Link 
-           to="/" 
+        <Link
+           to="/"
           className="inline-flex items-center gap-2 text-muted-foreground hover:text-accent mb-8 transition-colors"
         >
           <ArrowLeft size={16} />
@@ -122,7 +113,7 @@ export default function LoginPage() {
             <span className="text-2xl text-display font-bold text-foreground">Sadhan</span>
           </div>
           <p className="text-muted-foreground">
-            {mode === "login" ? "Sign in to your account" : "Reset your password"}
+            {step === "code" ? "Enter the code we emailed you" : "Sign in without a password"}
           </p>
         </div>
 
@@ -132,93 +123,66 @@ export default function LoginPage() {
               {error}
             </div>
           )}
-          
-          {successMsg && (
+
+          {notice && (
             <div className="bg-green-500/10 border border-green-500/30 text-green-400 p-3 rounded-lg mb-4 text-sm font-mono">
-              {successMsg}
+              {notice}
             </div>
           )}
 
-          <form onSubmit={mode === "login" ? handleLogin : handleResetRequest}>
-            <input
-              type="text"
-              name="website"
-              autoComplete="off"
-              tabIndex={-1}
-              aria-hidden="true"
-              className="opacity-0 absolute h-1 w-1 left-[-9999px]"
-            />
-            <div className="mb-4">
-              <label htmlFor="email" className="block text-sm font-mono uppercase tracking-widest text-muted-foreground mb-2">Email</label>
+          {step === "code" ? (
+            <OtpForm email={email} onVerified={handleVerified} onBack={() => setStep("email")} />
+          ) : (
+            <form onSubmit={handleRequestCode}>
               <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent text-foreground placeholder:text-muted-foreground"
-                placeholder="you@email.com"
-                required
+                type="text"
+                name="website"
+                autoComplete="off"
+                tabIndex={-1}
+                aria-hidden="true"
+                className="opacity-0 absolute h-1 w-1 left-[-9999px]"
               />
-            </div>
-
-            {mode === "login" && (
-              <div className="mb-6">
-                <div className="flex items-center justify-between mb-2">
-                  <label htmlFor="password" className="block text-sm font-mono uppercase tracking-widest text-muted-foreground">Password</label>
-                  <button 
-                    type="button" 
-                    onClick={() => setMode("forgot")}
-                    className="text-[10px] font-mono uppercase tracking-wider text-accent hover:underline"
-                  >
-                    Forgot?
-                  </button>
-                </div>
-                <div className="relative">
-                  <input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent text-foreground placeholder:text-muted-foreground pr-10"
-                    placeholder="••••••••"
-                    required
-                  />
-                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
+              <div className="mb-4">
+                <label htmlFor="email" className="block text-sm font-mono uppercase tracking-widest text-muted-foreground mb-2">Email</label>
+                <input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent text-foreground placeholder:text-muted-foreground"
+                  placeholder="you@email.com"
+                  required
+                />
               </div>
-            )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-accent text-accent-foreground py-3 rounded-lg font-medium hover:bg-accent/90 disabled:opacity-50 transition-colors"
-            >
-              {loading 
-                ? (mode === "login" ? "Signing in..." : "Sending...") 
-                : (mode === "login" ? "Sign In" : "Send Reset Link")
-              }
-            </button>
-            
-            {mode === "forgot" && (
-              <button 
-                type="button"
-                onClick={() => setMode("login")}
-                className="w-full mt-4 text-sm font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-accent text-accent-foreground py-3 rounded-lg font-medium hover:bg-accent/90 disabled:opacity-50 transition-colors"
               >
-                Back to login
+                {loading ? "Sending..." : "Send sign-in code"}
               </button>
-            )}
-          </form>
 
-          <p className="text-center mt-6 text-sm text-muted-foreground">
-            New here?{" "}
-            <Link to="/register" className="text-accent hover:underline">
-              Create account
-            </Link>
-          </p>
+              <button
+                type="button"
+                onClick={handleMagicLink}
+                disabled={loading || !email}
+                className="w-full mt-4 text-sm font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground disabled:opacity-50 transition-colors"
+              >
+                Email me a sign-in link instead
+              </button>
+            </form>
+          )}
+
+          {step === "email" && (
+            <p className="text-center mt-6 text-sm text-muted-foreground">
+              New here?{" "}
+              <Link to="/register" className="text-accent hover:underline">
+                Create account
+              </Link>
+            </p>
+          )}
         </div>
       </div>
     </div>

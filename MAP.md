@@ -23,10 +23,9 @@ The user-facing UI is the Vite SPA in `frontend/src/pages/` (BrowserRouter). The
 | Route | SPA file | Next file | Auth | Purpose |
 |-------|----------|-----------|------|---------|
 | `/` | `pages/Home.tsx` | `src/app/page.tsx` | Public | Landing |
-| `/login` | `pages/Login.tsx` | `src/app/login/page.tsx` | Public | Login form |
-| `/register` | `pages/Register.tsx` | `src/app/register/page.tsx` | Public | Registration form |
-| `/reset-password` | `pages/ResetPassword.tsx` | `src/app/reset-password/page.tsx` | Public | Password reset |
-| `/verify-email` | `pages/VerifyEmail.tsx` | `src/app/verify-email/page.tsx` | Public | Email verification |
+| `/login` | `pages/Login.tsx` | `src/app/login/page.tsx` | Public | Sign-in (email code or link) |
+| `/register` | `pages/Register.tsx` | `src/app/register/page.tsx` | Public | Create account (email code) |
+| `/auth/link` | `pages/MagicLink.tsx` | — | Public | Landing page for the emailed sign-in link |
 | `/dashboard` | `pages/Dashboard.tsx` | `src/app/dashboard/page.tsx` | Auth | Main dashboard |
 | `/jobs` | `pages/Jobs.tsx` | `src/app/jobs/page.tsx` | Auth | Job search/browse |
 | `/jobs/[id]` | `pages/JobDetail.tsx` | `src/app/jobs/[id]/page.tsx` | Auth | Job detail |
@@ -49,18 +48,16 @@ Auth gate: `frontend/src/RequireAuth.tsx` (signed-out users redirected to `/logi
 
 ## API Endpoints
 
-All routes are `src/app/api/**/route.ts`. Everything is auth-required except `/api/health` and `/api/auth/verify-email`. Runner endpoints (`/api/scan/claim`, `/api/scan/report`) authenticate via Bearer runner token and use the service-role Supabase client.
+All routes are `src/app/api/**/route.ts`. Everything is auth-required except `/api/health` and the `/api/auth/*` sign-in routes. Runner endpoints (`/api/scan/claim`, `/api/scan/report`) authenticate via Bearer runner token and use the service-role Supabase client.
 
 | Method | Path | Handler |
 |--------|------|---------|
 | GET | `/api/health` | `health/route.ts` |
 | POST | `/api/auth` (sign out) | `auth/route.ts` |
-| POST | `/api/auth/login` | `auth/login/route.ts` |
-| POST | `/api/auth/register` | `auth/register/route.ts` |
-| POST | `/api/auth/forgot-password` | `auth/forgot-password/route.ts` |
-| POST | `/api/auth/reset-password` | `auth/reset-password/route.ts` |
-| POST | `/api/auth/send-verification` | `auth/send-verification/route.ts` |
-| GET | `/api/auth/verify-email` | `auth/verify-email/route.ts` |
+| POST | `/api/auth/otp/request` | `auth/otp/request/route.ts` |
+| POST | `/api/auth/otp/verify` | `auth/otp/verify/route.ts` |
+| POST | `/api/auth/magic-link/request` | `auth/magic-link/request/route.ts` |
+| POST | `/api/auth/magic-link/verify` | `auth/magic-link/verify/route.ts` |
 | POST | `/api/account/delete` | `account/delete/route.ts` |
 | POST | `/api/ai` | `ai/route.ts` |
 | POST | `/api/ai/generate-documents` | `ai/generate-documents/route.ts` |
@@ -108,7 +105,7 @@ All routes are `src/app/api/**/route.ts`. Everything is auth-required except `/a
 
 | Area | Files |
 |------|-------|
-| Auth | `auth/auth.ts` (getAuthUser/requireAuth), `auth/auth-local.ts` (local JWT, passwords, sessions, single-use tokens), `auth/cookies.ts` |
+| Auth | `auth/auth.ts` (getAuthUser/requireAuth), `auth/auth-local.ts` (local JWT + sessions), `auth/auth-passwordless.ts` (email OTP + magic-link challenges), `auth/cookies.ts` |
 | Database | `db/supabase.ts` (schema `sadhan`; service-role + per-user clients), `db/schema.ts` (schema-version check for `/api/health`) |
 | Env config | `config/env.ts` (typed env validation) |
 | AI | `ai/orchestrator.ts` (BYOK: OpenRouter primary, Groq/Workers AI fallback), `ai/ai-cache.ts`, `ai/generate-cover.ts`, `ai/tailor-resume.ts`, `ai/cover-letter.ts`, `ai/prompts.ts` |
@@ -160,6 +157,7 @@ All routes are `src/app/api/**/route.ts`. Everything is auth-required except `/a
 | File | Covers |
 |------|--------|
 | `__tests__/health.test.ts` | `/api/health` |
+| `__tests__/local-auth.test.ts` | Passwordless auth: OTP + magic-link sign-in, session lifecycle |
 | `__tests__/migrations.test.ts` | `db/migrations` manifest + pending-migration logic |
 | `__tests__/dedupe.test.ts` | Job dedupe |
 | `__tests__/government.test.ts` | Government job feed |

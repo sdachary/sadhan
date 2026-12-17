@@ -9,7 +9,7 @@ export const Header = () => {
   const { user, profile, loading, signOut: handleSignOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const isAuthPage = pathname === "/login" || pathname === "/register" || pathname === "/reset-password";
+  const isAuthPage = pathname === "/login" || pathname === "/register" || pathname === "/auth/link";
 
   const isLoggedIn = !!user;
   const displayProfile = profile || (user ? { 

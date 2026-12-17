@@ -15,6 +15,8 @@ vi.mock('@/lib/db/supabase', () => {
     private hasSelection = false;
     private payload: any;
     private filters: Filter[] = [];
+    private orderBy: { column: string; ascending: boolean } | null = null;
+    private maxRows: number | null = null;
 
     constructor(table: string) {
       this.table = table;
@@ -63,6 +65,16 @@ vi.mock('@/lib/db/supabase', () => {
       return this;
     }
 
+    order(column: string, options?: { ascending?: boolean }) {
+      this.orderBy = { column, ascending: options?.ascending !== false };
+      return this;
+    }
+
+    limit(count: number) {
+      this.maxRows = count;
+      return this;
+    }
+
     private matches(row: Row): boolean {
       return this.filters.every(({ column, value, op }) => {
         if (op === 'eq') return row[column] === value;
@@ -93,7 +105,16 @@ vi.mock('@/lib/db/supabase', () => {
 
       const matching = rows.filter((row) => this.matches(row));
       if (this.operation === 'select') {
-        return { data: matching.map((row) => ({ ...row })), error: null };
+        let out = matching.map((row) => ({ ...row }));
+        if (this.orderBy) {
+          const { column, ascending } = this.orderBy;
+          out.sort((a, b) => {
+            if (a[column] === b[column]) return 0;
+            return (a[column] > b[column] ? 1 : -1) * (ascending ? 1 : -1);
+          });
+        }
+        if (this.maxRows !== null) out = out.slice(0, this.maxRows);
+        return { data: out, error: null };
       }
       if (this.operation === 'update') {
         for (const row of matching) Object.assign(row, this.payload);
@@ -114,8 +135,9 @@ vi.mock('@/lib/db/supabase', () => {
 
     async maybeSingle() {
       const result = this.execute();
+      // PostgREST: maybeSingle is null (no error) for zero rows, an error for many.
       if (result.data.length > 1) {
-        return { data: null, error: { code: 'PGRST116', message: 'not unique' } };
+        return { data: null, error: { code: 'PGRST117', message: 'not unique' } };
       }
       return { data: result.data[0] || null, error: null };
     }
@@ -148,11 +170,10 @@ vi.mock('@/lib/rates/rate-limit', () => ({
 }));
 
 import { POST as authRoute } from '@/app/api/auth/route';
-import { POST as forgotPassword } from '@/app/api/auth/forgot-password/route';
-import { POST as login } from '@/app/api/auth/login/route';
-import { POST as register } from '@/app/api/auth/register/route';
-import { POST as resetPassword } from '@/app/api/auth/reset-password/route';
-import { GET as verifyEmail } from '@/app/api/auth/verify-email/route';
+import { POST as otpRequest } from '@/app/api/auth/otp/request/route';
+import { POST as otpVerify } from '@/app/api/auth/otp/verify/route';
+import { POST as magicLinkRequest } from '@/app/api/auth/magic-link/request/route';
+import { POST as magicLinkVerify } from '@/app/api/auth/magic-link/verify/route';
 import { getAuthUser } from '@/lib/auth/auth';
 
 function request(path: string, body?: any, headers: Record<string, string> = {}): Request {
@@ -170,10 +191,18 @@ function authCookie(response: Response): string {
   return match[1];
 }
 
-function tokenFromEmail(subject: string): string {
+function otpCode(subject: string): string {
   const message = mockState.sent.find((item) => item.subject === subject);
   if (!message) throw new Error(`No email sent with subject ${subject}`);
-  const match = message.text.match(/[?&]token=([A-Za-z0-9_-]+)/);
+  const match = message.text.match(/code is (\d{6})/);
+  if (!match) throw new Error(`No code in ${subject} email`);
+  return match[1];
+}
+
+function linkToken(subject: string): string {
+  const message = mockState.sent.find((item) => item.subject === subject);
+  if (!message) throw new Error(`No email sent with subject ${subject}`);
+  const match = message.text.match(/token=([A-Za-z0-9_-]+)/);
   if (!match) throw new Error(`No token in ${subject} email`);
   return match[1];
 }
@@ -188,100 +217,124 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe('local auth', () => {
-  it('registers, logs in, persists and revokes the session, and consumes auth tokens once', async () => {
-    const registerResponse = await register(request('/api/auth/register', {
+describe('passwordless auth', () => {
+  it('signs in with an emailed OTP code and revokes the session on sign out', async () => {
+    const requestResponse = await otpRequest(request('/api/auth/otp/request', { email: 'learner@example.com' }));
+    expect(requestResponse.status).toBe(200);
+    await vi.waitFor(() => {
+      expect(mockState.sent.some((message) => message.subject === 'Your Sadhan sign-in code')).toBe(true);
+    });
+    const code = otpCode('Your Sadhan sign-in code');
+
+    const verifyResponse = await otpVerify(request('/api/auth/otp/verify', {
       email: 'learner@example.com',
-      password: 'correct horse battery staple',
+      code,
       name: 'Learner',
     }));
-    expect(registerResponse.status).toBe(200);
-    const registerCookie = authCookie(registerResponse);
+    expect(verifyResponse.status).toBe(200);
+    const cookie = authCookie(verifyResponse);
 
-    const loginResponse = await login(request('/api/auth/login', {
-      email: 'learner@example.com',
-      password: 'correct horse battery staple',
-    }));
-    expect(loginResponse.status).toBe(200);
-    const loginCookie = authCookie(loginResponse);
+    // The account is created by the verified code, with the email proven.
+    const profile = mockState.tables.user_profiles[0];
+    expect(profile.email).toBe('learner@example.com');
+    expect(profile.name).toBe('Learner');
+    expect(profile.email_verified).toBe(true);
 
     const session = await getAuthUser(new Request('https://sadhan.test/api/profile', {
-      headers: { cookie: `sadhan_token=${loginCookie}` },
+      headers: { cookie: `sadhan_token=${cookie}` },
     }));
-    expect(session?.id).toBeTruthy();
+    expect(session?.id).toBe(profile.id);
     expect(session?.email).toBe('learner@example.com');
 
     const logoutResponse = await authRoute(request('/api/auth', { action: 'signOut' }, {
-      cookie: `sadhan_token=${loginCookie}`,
+      cookie: `sadhan_token=${cookie}`,
     }));
     expect(logoutResponse.status).toBe(200);
-    const endedSession = await getAuthUser(new Request('https://sadhan.test/api/profile', {
-      headers: { cookie: `sadhan_token=${loginCookie}` },
-    }));
-    expect(endedSession).toBeNull();
-
-    await vi.waitFor(() => {
-      expect(mockState.sent.some((message) => message.subject.includes('Verify your email'))).toBe(true);
-    });
-    const verificationToken = tokenFromEmail('Verify your email — Sadhan');
-    const verified = await verifyEmail(new Request(`https://sadhan.test/api/auth/verify-email?token=${verificationToken}`));
-    expect(verified.headers.get('location')).toContain('verified=1');
-    const verifiedAgain = await verifyEmail(new Request(`https://sadhan.test/api/auth/verify-email?token=${verificationToken}`));
-    expect(verifiedAgain.headers.get('location')).toContain('error=used');
-
-    const forgotResponse = await forgotPassword(request('/api/auth/forgot-password', {
-      email: 'learner@example.com',
-    }));
-    expect(forgotResponse.status).toBe(200);
-    await vi.waitFor(() => {
-      expect(mockState.sent.some((message) => message.subject === 'Reset your Sadhan password')).toBe(true);
-    });
-    const resetToken = tokenFromEmail('Reset your Sadhan password');
-    const resetResponse = await resetPassword(request('/api/auth/reset-password', {
-      newPassword: 'a new secure password',
-    }, { authorization: `Bearer ${resetToken}` }));
-    expect(resetResponse.status).toBe(200);
-    const resetAgain = await resetPassword(request('/api/auth/reset-password', {
-      newPassword: 'another password',
-    }, { authorization: `Bearer ${resetToken}` }));
-    expect(resetAgain.status).toBe(400);
-
-    const loginAfterReset = await login(request('/api/auth/login', {
-      email: 'learner@example.com',
-      password: 'a new secure password',
-    }));
-    expect(loginAfterReset.status).toBe(200);
-    expect(authCookie(loginAfterReset)).toBeTruthy();
-
-    // A password reset revokes every session for the user, including the
-    // independent session created during registration.
     expect(await getAuthUser(new Request('https://sadhan.test/api/profile', {
-      headers: { cookie: `sadhan_token=${registerCookie}` },
+      headers: { cookie: `sadhan_token=${cookie}` },
     }))).toBeNull();
   });
 
-  it('re-enrols a legacy profile through the reset magic link', async () => {
-    mockState.tables.user_profiles = [{
-      id: crypto.randomUUID(),
-      email: 'legacy@example.com',
-      name: 'Legacy User',
-      email_verified: false,
-    }];
+  it('rejects a wrong OTP code, counts the attempt and refuses a used code', async () => {
+    await otpRequest(request('/api/auth/otp/request', { email: 'learner@example.com' }));
+    const code = otpCode('Your Sadhan sign-in code');
 
-    const forgotResponse = await forgotPassword(request('/api/auth/forgot-password', {
-      email: 'legacy@example.com',
+    const wrong = await otpVerify(request('/api/auth/otp/verify', {
+      email: 'learner@example.com',
+      code: code === '000000' ? '111111' : '000000',
     }));
-    expect(forgotResponse.status).toBe(200);
-    const resetToken = tokenFromEmail('Reset your Sadhan password');
-    const resetResponse = await resetPassword(request('/api/auth/reset-password', {
-      newPassword: 'enrolled with magic link',
-    }, { authorization: `Bearer ${resetToken}` }));
-    expect(resetResponse.status).toBe(200);
+    expect(wrong.status).toBe(400);
+    expect(mockState.tables.auth_challenges[0].attempts).toBe(1);
 
-    const loginResponse = await login(request('/api/auth/login', {
-      email: 'legacy@example.com',
-      password: 'enrolled with magic link',
+    const right = await otpVerify(request('/api/auth/otp/verify', {
+      email: 'learner@example.com',
+      code,
     }));
-    expect(loginResponse.status).toBe(200);
+    expect(right.status).toBe(200);
+
+    const replay = await otpVerify(request('/api/auth/otp/verify', {
+      email: 'learner@example.com',
+      code,
+    }));
+    expect(replay.status).toBe(400);
+  });
+
+  it('rejects an expired OTP code', async () => {
+    await otpRequest(request('/api/auth/otp/request', { email: 'learner@example.com' }));
+    const code = otpCode('Your Sadhan sign-in code');
+    mockState.tables.auth_challenges[0].expires_at = new Date(Date.now() - 1000).toISOString();
+
+    const response = await otpVerify(request('/api/auth/otp/verify', {
+      email: 'learner@example.com',
+      code,
+    }));
+    expect(response.status).toBe(400);
+    expect(mockState.tables.user_profiles || []).toHaveLength(0);
+  });
+
+  it('signs in with a one-time magic link and refuses the second use', async () => {
+    await otpRequest(request('/api/auth/otp/request', { email: 'learner@example.com' }));
+    const code = otpCode('Your Sadhan sign-in code');
+    await otpVerify(request('/api/auth/otp/verify', { email: 'learner@example.com', code }));
+
+    const linkResponse = await magicLinkRequest(request('/api/auth/magic-link/request', {
+      email: 'learner@example.com',
+    }));
+    expect(linkResponse.status).toBe(200);
+    await vi.waitFor(() => {
+      expect(mockState.sent.some((message) => message.subject === 'Your Sadhan sign-in link')).toBe(true);
+    });
+    const token = linkToken('Your Sadhan sign-in link');
+
+    const verifyResponse = await magicLinkVerify(request('/api/auth/magic-link/verify', { token }));
+    expect(verifyResponse.status).toBe(200);
+    const cookie = authCookie(verifyResponse);
+
+    const session = await getAuthUser(new Request('https://sadhan.test/api/profile', {
+      headers: { cookie: `sadhan_token=${cookie}` },
+    }));
+    expect(session?.email).toBe('learner@example.com');
+
+    const replay = await magicLinkVerify(request('/api/auth/magic-link/verify', { token }));
+    expect(replay.status).toBe(400);
+  });
+
+  it('never reveals whether an address has an account', async () => {
+    const response = await magicLinkRequest(request('/api/auth/magic-link/request', {
+      email: 'stranger@example.com',
+    }));
+    expect(response.status).toBe(200);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(mockState.sent).toHaveLength(0);
+  });
+
+  it('ignores the honeypot without sending anything', async () => {
+    const response = await otpRequest(request('/api/auth/otp/request', {
+      email: 'bot@example.com',
+      website: 'http://spam.example',
+    }));
+    expect(response.status).toBe(200);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(mockState.sent).toHaveLength(0);
   });
 });
