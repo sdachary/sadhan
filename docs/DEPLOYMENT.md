@@ -7,7 +7,7 @@ Two independent surfaces:
 | Surface | What | Where | Deploy method |
 |---------|------|-------|---------------|
 | **SPA + Proxy** | Vite React app + CF Functions proxy (`/api/*` → API) | Cloudflare Pages | Git-connected: push to `sdachary/sadhan` → auto build |
-| **Next.js API** | Standalone Next.js server (port 4002) | `oradb` VM (Ubuntu) | `scripts/deploy.sh` (health-gated, rsync + systemd) |
+| **Next.js API** | Standalone Next.js server (port 4002) | `oradb` VM (Ubuntu) | `scripts/deploy.sh` (health-gated, rsync + systemd) via GitHub Actions: build on a hosted runner, deploy from the `oradev` runner |
 
 **Live URLs**
 - SPA: `https://sadhan.vayalabs.in`
@@ -41,6 +41,33 @@ What it does:
 6. `systemctl restart sadhan` (WorkingDirectory=/opt/sadhan/current)
 7. Polls `curl -fsS http://127.0.0.1:4002/api/health` up to 90s
 8. **Only on success** leaves `current` on new release; prunes old releases (keep 5)
+
+### CI deploy (push to main)
+
+`Deploy sadhan API` runs in two stages:
+
+| Stage | Runner | What it does |
+|-------|--------|--------------|
+| `build` | `ubuntu-latest` (GitHub-hosted) | `npm ci` + `npm run build`, packs `.next/standalone`, `.next/static` and `public` into `api-bundle.tgz` |
+| `deploy` | `oradev` (self-hosted runner `oradev-sadhan`) | downloads the bundle, `scripts/deploy.sh --bundle` rsyncs it to `oradb`, flips `current`, restarts, health-gates |
+
+**Why two runners:** oradb's SSH port is not reachable from GitHub-hosted
+runners — the OCI security list opens `:22` only to oradev (from the laptop
+`140.245.227.176:22` times out while `:443` connects). The build stays on the
+hosted runner because oradev is a micro-box (954 MiB) and the platform rule is
+no heavy CPU there.
+
+**Credentials:** the deploy job uses the `SADHAN_DEPLOY_KEY` secret, which is
+pinned in oradb's `authorized_keys` to the forced-command gate
+`/usr/local/bin/sadhan-deploy-gate.sh`. The gate allowlists exactly the
+commands `scripts/deploy.sh` sends (`mkdir`, `rsync --server`, `ln -sfn`,
+`systemctl restart` / `is-active`, `curl .../api/health`, release prune) and
+executes nothing else — the CI-held key cannot open a shell.
+
+**Runner (on oradev):** `/home/ubuntu/actions-runner-sadhan`, systemd unit
+`actions-runner-sadhan.service` (runs as `ubuntu`, `Restart=always`).
+Registered to `sdachary/sadhan` only; labels `self-hosted`, `Linux`, `X64`,
+`oradev`.
 
 ### Dry run
 

@@ -14,9 +14,13 @@ HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:4002/api/health}"
 KEEP_RELEASES="${KEEP_RELEASES:-5}"
 DRY_RUN=false
 DO_ROLLBACK=false
+BUNDLE_DIR=""
 RELEASE_DIR="/opt/sadhan/releases"
 CURRENT_SYMLINK="/opt/sadhan/current"
 ENV_SOURCE="/opt/sadhan/.env.local"
+SRC_STANDALONE=".next/standalone"
+SRC_STATIC=".next/static"
+SRC_PUBLIC="public"
 
 log()  { echo -e "${BLUE}[*]${NC} $*"; }
 ok()   { echo -e "${GREEN}[OK]${NC} $*"; }
@@ -32,6 +36,8 @@ Options:
   --dry-run        Print plan only, do not execute
   --rollback       Rollback to previous release (exits after rollback)
   --keep N         Keep N most recent releases (default: 5)
+  --bundle DIR     Deploy a prebuilt bundle (DIR/standalone, DIR/static,
+                   DIR/public) instead of building locally
   -h, --help       Show this help
 
 Environment overrides:
@@ -53,6 +59,7 @@ parse_args() {
             --dry-run) DRY_RUN=true; shift ;;
             --rollback) DO_ROLLBACK=true; shift ;;
             --keep) KEEP_RELEASES="$2"; shift 2 ;;
+            --bundle) BUNDLE_DIR="$2"; shift 2 ;;
             -h|--help) usage; exit 0 ;;
             *) err "Unknown option: $1"; usage; exit 1 ;;
         esac
@@ -79,7 +86,7 @@ check_env_local_not_tracked() {
 build_standalone() {
     log "Building standalone bundle (npm ci && npm run build)..."
     if [[ "$DRY_RUN" == true ]]; then
-        info "[dry-run] Would run: npm ci && npm run build"
+        info "[dry-run] Would build: npm ci && npm run build"
         return 0
     fi
     npm ci
@@ -91,6 +98,25 @@ build_standalone() {
         exit 1
     fi
     ok "Standalone build complete at .next/standalone"
+}
+
+prepare_bundle() {
+    log "Using prebuilt bundle: $BUNDLE_DIR"
+
+    SRC_STANDALONE="$BUNDLE_DIR/standalone"
+    SRC_STATIC="$BUNDLE_DIR/static"
+    SRC_PUBLIC="$BUNDLE_DIR/public"
+
+    for d in "$SRC_STANDALONE" "$SRC_STATIC"; do
+        if [[ ! -d "$d" ]]; then
+            err "Bundle is missing $d"
+            exit 1
+        fi
+    done
+    if [[ ! -d "$SRC_PUBLIC" ]]; then
+        warn "Bundle has no public/ directory — continuing"
+    fi
+    ok "Bundle ready: standalone + static$( [[ -d "$SRC_PUBLIC" ]] && echo ' + public')"
 }
 
 create_release_dir() {
@@ -115,23 +141,23 @@ rsync_release() {
 
     if [[ "$DRY_RUN" == true ]]; then
         info "[dry-run] Would rsync:"
-        info "  .next/standalone/ -> $release_dir/"
-        info "  .next/static/     -> $release_dir/static/"
-        info "  public/           -> $release_dir/public/"
+        info "  $SRC_STANDALONE/ -> $release_dir/"
+        info "  $SRC_STATIC/     -> $release_dir/static/"
+        info "  $SRC_PUBLIC/           -> $release_dir/public/"
         return 0
     fi
 
     rsync -az --delete \
-        .next/standalone/ \
+        "$SRC_STANDALONE/" \
         "$DEPLOY_HOST:$release_dir/"
 
     rsync -az --delete \
-        .next/static/ \
+        "$SRC_STATIC/" \
         "$DEPLOY_HOST:$release_dir/static/"
 
-    if [[ -d "public" ]]; then
+    if [[ -d "$SRC_PUBLIC" ]]; then
         rsync -az --delete \
-            public/ \
+            "$SRC_PUBLIC/" \
             "$DEPLOY_HOST:$release_dir/public/"
     fi
 
@@ -306,7 +332,11 @@ main() {
     check_git_clean
     check_env_local_not_tracked
 
-    build_standalone
+    if [[ -n "$BUNDLE_DIR" ]]; then
+        prepare_bundle
+    else
+        build_standalone
+    fi
 
     release_dir=$(create_release_dir)
     rsync_release "$release_dir"

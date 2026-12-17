@@ -4,9 +4,18 @@ name: Deploy sadhan API
 # Only when API-relevant paths change — frontend/ + docs/ pushes are handled
 # separately (CF Pages auto-builds the SPA; docs are CI-ignored).
 #
-# The runner connects to oradb as ubuntu@140.245.227.176 using the gated
-# deploy key (see scripts/sadhan-deploy-gate.sh). scripts/deploy.sh does the
-# build, health-gated release flip, restart, and auto-rollback on failure.
+# Two stages, because oradb's SSH port is not reachable from GitHub-hosted
+# runners — the OCI security list only opens :22 to oradev:
+#   1. build  — GitHub-hosted runner: npm ci + next build, packs the bundle
+#   2. deploy — self-hosted runner `oradev` (oradev-sadhan): rsyncs the bundle
+#               to oradb, flips the release, restarts, health-gates
+#
+# The build stays on the hosted runner on purpose: oradev is a micro-box
+# (954 MiB) and the platform rule is no heavy CPU there.
+#
+# The deploy job still authenticates with the gated deploy key
+# (scripts/sadhan-deploy-gate.sh), so the CI-held key can only run the
+# allowlisted deploy commands — never a shell.
 
 on:
   workflow_dispatch:
@@ -33,7 +42,8 @@ permissions:
   contents: read
 
 jobs:
-  deploy:
+  build:
+    name: Build standalone bundle
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -47,6 +57,47 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Pack bundle
+        run: |
+          rm -rf bundle && mkdir -p bundle
+          cp -r .next/standalone bundle/standalone
+          cp -r .next/static bundle/static
+          cp -r public bundle/public
+          tar -czf api-bundle.tgz -C bundle .
+
+      - name: Upload bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-bundle
+          path: api-bundle.tgz
+          retention-days: 1
+
+  deploy:
+    name: Deploy to oradb
+    needs: build
+    runs-on: [self-hosted, oradev]
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: api-bundle
+          path: ${{ runner.temp }}/artifact
+
+      - name: Unpack bundle
+        run: |
+          mkdir -p "$RUNNER_TEMP/bundle"
+          tar -xzf "$RUNNER_TEMP/artifact/api-bundle.tgz" -C "$RUNNER_TEMP/bundle"
+
       - name: Configure SSH (gated deploy key -> oradb)
         env:
           DEPLOY_KEY: ${{ secrets.SADHAN_DEPLOY_KEY }}
@@ -54,7 +105,10 @@ jobs:
           mkdir -p ~/.ssh
           umask 077
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
-          ssh-keyscan -H 140.245.227.176 >> ~/.ssh/known_hosts 2>/dev/null
+          ssh-keyscan -H 140.245.227.176 >> ~/.ssh/known_hosts 2>/dev/null || {
+            echo "::error::oradb (140.245.227.176:22) is not reachable from this runner"
+            exit 1
+          }
           cat > ~/.ssh/config <<'EOF'
           Host oradb
             HostName 140.245.227.176
@@ -64,8 +118,8 @@ jobs:
           EOF
           chmod 600 ~/.ssh/deploy_key ~/.ssh/config
 
-      - name: Deploy (build -> rsync release -> flip current -> restart -> health gate)
-        run: ./scripts/deploy.sh
+      - name: Deploy (rsync release -> flip current -> restart -> health gate)
+        run: ./scripts/deploy.sh --bundle "$RUNNER_TEMP/bundle"
         env:
           DEPLOY_HOST: oradb
           SERVICE: sadhan
