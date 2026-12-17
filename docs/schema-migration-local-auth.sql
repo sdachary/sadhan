@@ -62,3 +62,8 @@ REVOKE ALL ON sadhan.password_reset_tokens FROM anon;
 GRANT SELECT, INSERT, UPDATE, DELETE ON sadhan.sessions TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON sadhan.verification_tokens TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON sadhan.password_reset_tokens TO service_role;
+
+-- sadhan.deletion_requests (DPDP erasure) predates this migration and was the
+-- one table in the schema without a service_role grant, so the purge route
+-- could not read or delete from it.
+GRANT SELECT, INSERT, UPDATE, DELETE ON sadhan.deletion_requests TO service_role;

@@ -131,13 +131,53 @@ DEPLOY_HOST=oradb NIP_IO_URL=http://sadhan.140.245.227.176.nip.io scripts/smoke.
 
 | Variable | Value | Notes |
 |----------|-------|-------|
-| `SUPABASE_URL` | `http://127.0.0.1` | Nginx port 80 rewrites `/rest/v1/` → PostgREST. **Do NOT use direct PostgREST :3000** (supabase-js appends `/rest/v1/`). |
+| `SUPABASE_URL` | `http://127.0.0.1` | Caddy's loopback listener on `:80` rewrites `/rest/v1/` → PostgREST (`:3000`) and picks the `sadhan` schema via `Accept-Profile`. **Do NOT use direct PostgREST :3000** (supabase-js appends `/rest/v1/`). This replaced the nginx rewrite when nginx was retired on 2026-10-11. |
 | `SUPABASE_ANON_KEY` | `<anon-jwt>` | From Supabase project settings |
-| `JWT_SECRET` | `<32-byte hex>` | Required; signs local `sadhan_token` sessions (no default) |
+| `JWT_SECRET` | `<32-byte hex>` | Required; signs local `sadhan_token` sessions (no default). Kept in `Work/.secrets/sops/sadhan.env` so `restore-env.sh sadhan oradb` does not drop it. |
 | `APP_URL` | `https://api-sadhan.vayalabs.in` | API base URL used by frontend |
 | `CREDENTIAL_VAULT_KEY` | `<32-byte hex>` | Required for BYOK/BYOC (Phase 2, hardened tasks #164-#167) |
 | `SYNC_SCHEMA` | `sadhan` | Career-ops pipeline bridge schema (oradb cron → sadhan DB) |
 | `SCAN_RUNNER_TOKEN` | `<token>` | Bite 4: oradev engine auth for `POST /api/scan/report` |
+
+### Supabase REST route (oradb)
+
+supabase-js always requests `<SUPABASE_URL>/rest/v1/<table>` and selects the schema
+with an `Accept-Profile` header, so something has to strip the `/rest/v1/` prefix
+before PostgREST sees it. nginx used to do that on port 80; it was retired on
+2026-10-11 and nothing replaced it, so every database call in the API failed with
+`fetch failed` until 2026-12-17 (KAN-402).
+
+Caddy now does it, loopback-only:
+
+```
+http://127.0.0.1:80 {
+	bind 127.0.0.1
+	handle_path /rest/v1/* {
+		reverse_proxy 127.0.0.1:3000
+	}
+}
+```
+
+Loopback-only (`bind 127.0.0.1`) keeps the route off the public interface even
+though the OCI security list still carries port 80. `SUPABASE_URL` therefore stays
+`http://127.0.0.1` — the value `shared.env` provides, so `restore-env.sh` cannot
+clobber it.
+
+### Database migrations are manual
+
+The deploy pipeline ships code only: it does **not** run migrations. A schema
+change therefore needs the SQL applied to the `postgres` database on oradb, then
+a PostgREST cache reload:
+
+```bash
+# on oradb
+sudo -u postgres psql -d postgres -v ON_ERROR_STOP=1 -f <migration>.sql
+sudo -u postgres psql -d postgres -tAc "NOTIFY pgrst, 'reload schema';"
+```
+
+PostgREST listens on the `pgrst` channel, so the `NOTIFY` is what makes new
+tables and columns visible. Local auth's migration is
+`docs/schema-migration-local-auth.sql` (applied 2026-12-17).
 
 ### Optional (AI / Job APIs)
 
