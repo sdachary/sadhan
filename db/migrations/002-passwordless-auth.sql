@@ -42,3 +42,7 @@ DROP TABLE IF EXISTS sadhan.verification_tokens;
 INSERT INTO sadhan.schema_meta (key, value)
 VALUES ('schema_version', '2')
 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now();
+
+-- PostgREST caches the schema, so the new table has to be announced. The
+-- NOTIFY is delivered when this transaction commits.
+NOTIFY pgrst, 'reload schema';

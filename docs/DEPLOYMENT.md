@@ -189,6 +189,7 @@ a PostgREST cache reload. Since KAN-404 that gap is **detected, not silent**:
    ```sql
    INSERT INTO sadhan.schema_meta (key, value) VALUES ('schema_version', 'NNN')
      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now();
+   NOTIFY pgrst, 'reload schema';
    ```
 2. Add it to `db/migrations/version.json` and set `schemaVersion` to `NNN`.
    `npm test` fails if the manifest and the directory disagree.
@@ -243,14 +244,28 @@ What it does, in order:
 2. The deploy reads the schema version the **running** release reports
    (`GET /api/health` → `schema.current`). If the running release does not
    report it (an old release), the deploy stops — it will not guess.
-3. Every migration newer than that version is applied through the gate:
+3. With `AUTO_MIGRATE` on, the schema preflight no longer blocks: the pending
+   migrations are applied from the release that is already on its way.
+4. Every migration newer than that version is applied through the gate:
    `sudo -n -u postgres psql -d postgres -v ON_ERROR_STOP=1 --single-transaction
    -f <release>/migrations/<file>.sql`. One transaction per file, so a failure
    leaves nothing half-applied.
-4. A failed migration aborts the deploy **before** the release is flipped — the
-   previous release keeps serving, and the deploy job goes red.
-5. The flip then happens and the health gate re-reads the version, so a
+5. A failed migration aborts the deploy **before** the release is flipped — the
+   previous release keeps serving, and the deploy job goes red. The same goes
+   for a migration that applied but did not move the ledger: the deploy re-reads
+   the version and refuses to flip.
+6. The migration ends with `NOTIFY pgrst, 'reload schema'` (delivered when its
+   transaction commits), and the deploy waits 3 s for PostgREST to reload — the
+   new table has to be in its cache before the release serves a request.
+7. The flip then happens and the health gate re-reads the version, so a
    migration that did not take is caught there too.
+
+**Every migration must end with the PostgREST reload**, otherwise the new
+schema is invisible to the API until PostgREST happens to reload:
+
+```sql
+NOTIFY pgrst, 'reload schema';
+```
 
 The gate allowlist (`scripts/sadhan-deploy-gate.sh`) gained exactly two rules
 for this: rsyncing into `<release>/migrations`, and running one numbered

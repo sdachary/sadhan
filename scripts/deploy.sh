@@ -140,6 +140,16 @@ schema_preflight() {
 
     if [ "$current" -lt "$required" ]; then
         pending=$(pending_migration_files "$current" | tr '\n' ' ')
+        if [[ "${AUTO_MIGRATE,,}" == "1" || "${AUTO_MIGRATE,,}" == "true" ]]; then
+            # AUTO_MIGRATE is exactly for this case: the migration is applied
+            # from the release that is already on its way, before the flip.
+            warn "Database schema version is $current, this build needs $required."
+            warn "AUTO_MIGRATE is on: the pending migration(s) will be applied before the release is flipped."
+            if [ -n "$pending" ]; then
+                warn "Pending: $pending"
+            fi
+            return 0
+        fi
         err "Database schema version is $current, this build needs $required."
         err "Apply the pending migration(s) first: scripts/apply-migrations.sh"
         if [ -n "$pending" ]; then
@@ -166,6 +176,11 @@ auto_migrate() {
         return 0
     fi
 
+    if [ "$DRY_RUN" == true ]; then
+        warn "[dry-run] AUTO_MIGRATE: would apply the pending migration(s)"
+        return 0
+    fi
+
     required=$(read_required_schema_version)
     current=$(read_db_schema_version)
     if [[ -z "$required" || -z "$current" ]]; then
@@ -188,7 +203,18 @@ auto_migrate() {
         fi
     done
 
-    ok "AUTO_MIGRATE: applied $(echo "$pending" | tr '\n' ' ')"
+    # The migration ends with NOTIFY pgrst, 'reload schema' (delivered when its
+    # transaction commits). PostgREST reloads asynchronously — wait for it, or
+    # the first request after the flip hits a stale schema cache.
+    sleep 3
+
+    current=$(read_db_schema_version)
+    if [[ -z "$current" || "$current" -lt "$required" ]]; then
+        err "AUTO_MIGRATE: the database still reports schema version ${current:-unknown}, expected $required — the release was NOT flipped"
+        exit 1
+    fi
+
+    ok "AUTO_MIGRATE: applied $(echo "$pending" | tr '\n' ' '), database is on version $current"
 }
 
 build_standalone() {
