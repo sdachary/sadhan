@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "migrations": [
+    {
+      "version": 1,
+      "file": "001-bootstrap-schema-meta.sql",
+      "description": "Create sadhan.schema_meta and stamp schema_version=1"
+    }
+  ]
+}

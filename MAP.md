@@ -109,7 +109,7 @@ All routes are `src/app/api/**/route.ts`. Everything is auth-required except `/a
 | Area | Files |
 |------|-------|
 | Auth | `auth/auth.ts` (getAuthUser/requireAuth), `auth/auth-local.ts` (local JWT, passwords, sessions, single-use tokens), `auth/cookies.ts` |
-| Database | `db/supabase.ts` (schema `sadhan`; service-role + per-user clients) |
+| Database | `db/supabase.ts` (schema `sadhan`; service-role + per-user clients), `db/schema.ts` (schema-version check for `/api/health`) |
 | Env config | `config/env.ts` (typed env validation) |
 | AI | `ai/orchestrator.ts` (BYOK: OpenRouter primary, Groq/Workers AI fallback), `ai/ai-cache.ts`, `ai/generate-cover.ts`, `ai/tailor-resume.ts`, `ai/cover-letter.ts`, `ai/prompts.ts` |
 | Jobs | `jobs/aggregator.ts`, `jobs/adzuna.ts`, `jobs/remotive.ts`, `jobs/serpapi.ts`, `jobs/government.ts`, `jobs/dedupe.ts`, `jobs/matcher.ts` |
@@ -141,7 +141,9 @@ All routes are `src/app/api/**/route.ts`. Everything is auth-required except `/a
 
 | File | Purpose |
 |------|---------|
-| `scripts/deploy.sh` | Health-gated standalone deploy to oradb (rsync + systemd, rollback supported) |
+| `scripts/deploy.sh` | Health-gated standalone deploy to oradb (rsync + systemd, rollback supported); blocks when the DB schema is behind |
+| `scripts/apply-migrations.sh` | Applies the pending `db/migrations/*.sql` to oradb (manual step — the deploy never runs SQL) |
+| `db/migrations/` | Ordered SQL migrations + `version.json` (the schema version the build requires) |
 | `scripts/smoke.sh` | Post-deploy smoke tests (health, feed freshness, scan round-trip) |
 | `scripts/scan-worker.mjs` | Reference BYOC runner worker (poll `/api/scan/claim`, report `/api/scan/report`) |
 | `deploy/scan-worker.mjs` | Standalone runner worker for BYOC (see README) |
@@ -157,6 +159,7 @@ All routes are `src/app/api/**/route.ts`. Everything is auth-required except `/a
 | File | Covers |
 |------|--------|
 | `__tests__/health.test.ts` | `/api/health` |
+| `__tests__/migrations.test.ts` | `db/migrations` manifest + pending-migration logic |
 | `__tests__/dedupe.test.ts` | Job dedupe |
 | `__tests__/government.test.ts` | Government job feed |
 | `__tests__/matcher.test.ts` | Job-resume matcher |
