@@ -65,7 +65,8 @@ no heavy CPU there.
 pinned in oradb's `authorized_keys` to the forced-command gate
 `/usr/local/bin/sadhan-deploy-gate.sh`. The gate allowlists exactly the
 commands `scripts/deploy.sh` sends (`mkdir`, `rsync --server`, `ln -sfn`,
-`systemctl restart` / `is-active`, `curl .../api/health`, release prune) and
+`systemctl restart` / `is-active`, `curl .../api/health`, release prune, and —
+only for `AUTO_MIGRATE` — one numbered migration file through `psql`) and
 executes nothing else — the CI-held key cannot open a shell.
 
 **Runner (on oradev):** `/home/ubuntu/actions-runner-sadhan`, systemd unit
@@ -214,6 +215,44 @@ PostgREST listens on the `pgrst` channel, so the `NOTIFY` is what makes new
 tables and columns visible. Local auth's migration is
 `docs/schema-migration-local-auth.sql` (applied 2026-12-17); the schema-version
 ledger is `db/migrations/001-bootstrap-schema-meta.sql` (applied 2026-12-17).
+
+### Auto-apply (AUTO_MIGRATE)
+
+The deploy can apply the pending migrations itself. **Off by default** — a
+migration that goes wrong is a production incident, and the CI-held key
+running SQL is the one thing the deploy gate has to police.
+
+Turn it on per run:
+
+```bash
+gh workflow run deploy-api.yml --repo sdachary/sadhan --ref main -f auto_migrate=true
+```
+
+or for every push deploy, set the repository variable
+`SADHAN_AUTO_MIGRATE=1` (Settings → Secrets and variables → Actions →
+Variables).
+
+What it does, in order:
+
+1. The build packs `db/migrations` into the bundle; the deploy rsyncs it to
+   `<release>/migrations/`.
+2. The deploy reads the schema version the **running** release reports
+   (`GET /api/health` → `schema.current`). If the running release does not
+   report it (an old release), the deploy stops — it will not guess.
+3. Every migration newer than that version is applied through the gate:
+   `sudo -n -u postgres psql -d postgres -v ON_ERROR_STOP=1 --single-transaction
+   -f <release>/migrations/<file>.sql`. One transaction per file, so a failure
+   leaves nothing half-applied.
+4. A failed migration aborts the deploy **before** the release is flipped — the
+   previous release keeps serving, and the deploy job goes red.
+5. The flip then happens and the health gate re-reads the version, so a
+   migration that did not take is caught there too.
+
+The gate allowlist (`scripts/sadhan-deploy-gate.sh`) gained exactly two rules
+for this: rsyncing into `<release>/migrations`, and running one numbered
+migration file from it. `scripts/test-deploy-gate.sh` checks the allowlist
+offline — the gate executes what it allows, so it is never probed against
+production.
 
 
 ### Optional (AI / Job APIs)

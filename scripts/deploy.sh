@@ -12,6 +12,10 @@ DEPLOY_HOST="${DEPLOY_HOST:-oradb}"
 SERVICE="${SERVICE:-sadhan}"
 HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:4002/api/health}"
 KEEP_RELEASES="${KEEP_RELEASES:-5}"
+# AUTO_MIGRATE=1 applies the pending migrations before the release is flipped.
+# Off by default: the CI-held key may only run the allowlisted psql command,
+# and a migration that goes wrong is a production incident.
+AUTO_MIGRATE="${AUTO_MIGRATE:-0}"
 DRY_RUN=false
 DO_ROLLBACK=false
 BUNDLE_DIR=""
@@ -22,6 +26,7 @@ ENV_SOURCE="/opt/sadhan/.env.local"
 SRC_STANDALONE=".next/standalone"
 SRC_STATIC=".next/static"
 SRC_PUBLIC="public"
+SRC_MIGRATIONS="db/migrations"
 
 log()  { echo -e "${BLUE}[*]${NC} $*"; }
 ok()   { echo -e "${GREEN}[OK]${NC} $*"; }
@@ -48,6 +53,7 @@ Environment overrides:
   SERVICE          systemd service name (default: sadhan)
   HEALTH_URL       Health endpoint to poll (default: http://127.0.0.1:4002/api/health)
   KEEP_RELEASES    Number of releases to keep (default: 5)
+  AUTO_MIGRATE     1 = apply the pending migrations before the flip (default: 0)
 
 Notes:
   - Requires clean git tree (no uncommitted changes)
@@ -149,6 +155,42 @@ schema_preflight() {
     ok "Schema version $current >= required $required"
 }
 
+# AUTO_MIGRATE=1: apply the pending migrations before the release is flipped.
+# The SQL comes from the release that was just shipped (i.e. from the merged
+# repo) and is run through the deploy gate, one transaction per file.
+auto_migrate() {
+    local release_dir="$1"
+    local required current pending file
+
+    if [[ "${AUTO_MIGRATE,,}" != "1" && "${AUTO_MIGRATE,,}" != "true" ]]; then
+        return 0
+    fi
+
+    required=$(read_required_schema_version)
+    current=$(read_db_schema_version)
+    if [[ -z "$required" || -z "$current" ]]; then
+        err "AUTO_MIGRATE is on but the schema version is unknown (required='$required', current='$current')."
+        err "The running release must report schema.current — deploy it first, then re-run with AUTO_MIGRATE=1."
+        exit 1
+    fi
+
+    pending=$(pending_migration_files "$current")
+    if [[ -z "$pending" ]]; then
+        ok "AUTO_MIGRATE: the database is already on version $current"
+        return 0
+    fi
+
+    for file in $pending; do
+        log "AUTO_MIGRATE: applying $file"
+        if ! ssh "$DEPLOY_HOST" "sudo -n -u postgres psql -d postgres -v ON_ERROR_STOP=1 --single-transaction -f '$release_dir/migrations/$file'"; then
+            err "AUTO_MIGRATE: $file failed — the release was NOT flipped, the previous release keeps serving"
+            exit 1
+        fi
+    done
+
+    ok "AUTO_MIGRATE: applied $(echo "$pending" | tr '\n' ' ')"
+}
+
 build_standalone() {
     log "Building standalone bundle (npm ci && npm run build)..."
     if [[ "$DRY_RUN" == true ]]; then
@@ -172,6 +214,7 @@ prepare_bundle() {
     SRC_STANDALONE="$BUNDLE_DIR/standalone"
     SRC_STATIC="$BUNDLE_DIR/static"
     SRC_PUBLIC="$BUNDLE_DIR/public"
+    SRC_MIGRATIONS="$BUNDLE_DIR/migrations"
 
     for d in "$SRC_STANDALONE" "$SRC_STATIC"; do
         if [[ ! -d "$d" ]]; then
@@ -225,6 +268,16 @@ rsync_release() {
         rsync -az --delete \
             "$SRC_PUBLIC/" \
             "$DEPLOY_HOST:$release_dir/public/"
+    fi
+
+    # The migrations travel with the release: AUTO_MIGRATE applies them from
+    # here, and a hand-applied migration can be run from the release too.
+    if [[ -d "$SRC_MIGRATIONS" ]]; then
+        rsync -az --delete \
+            "$SRC_MIGRATIONS/" \
+            "$DEPLOY_HOST:$release_dir/migrations/"
+    else
+        warn "No migrations directory found ($SRC_MIGRATIONS) — AUTO_MIGRATE would have nothing to apply"
     fi
 
     ok "Rsync complete"
@@ -424,6 +477,8 @@ main() {
     symlink_env_local "$release_dir"
 
     previous_release=$(get_previous_release)
+
+    auto_migrate "$release_dir"
 
     flip_current "$release_dir"
 
