@@ -1,10 +1,15 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "migrations": [
     {
       "version": 1,
       "file": "001-bootstrap-schema-meta.sql",
       "description": "Create sadhan.schema_meta and stamp schema_version=1"
+    },
+    {
+      "version": 2,
+      "file": "002-passwordless-auth.sql",
+      "description": "Passwordless auth: sadhan.auth_challenges holds email OTP + magic-link challenges; the password columns and token tables are dropped"
     }
   ]
 }

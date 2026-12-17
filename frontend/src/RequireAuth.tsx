@@ -1,6 +1,6 @@
 import { Navigate, useLocation } from "react-router-dom";
 
-const PUBLIC_PATHS = ["/", "/login", "/register", "/reset-password", "/verify-email", "/privacy", "/terms", "/security", "/guide", "/auth/v2/session"];
+const PUBLIC_PATHS = ["/", "/login", "/register", "/auth/link", "/privacy", "/terms", "/security", "/guide", "/auth/v2/session"];
 
 export function RequireAuth({ children }: { children: React.ReactNode }) {
   const location = useLocation();

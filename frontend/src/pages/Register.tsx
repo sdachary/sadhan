@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
+import OtpForm from "@/components/OtpForm";
 
 const AUTHED_FLAG = 'sadhan_authed';
 const USER_KEY = 'sadhan_user';
@@ -11,65 +12,53 @@ export default function Register() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [name, setName] = useState("");
+  const [step, setStep] = useState<"email" | "code">("email");
   const [error, setError] = useState("");
-  const [success] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (user) {
-      navigate('/dashboard');
+      navigate("/dashboard");
     }
   }, [user, navigate]);
+
+  const handleVerified = (signedIn: { id: string; email: string; name?: string }) => {
+    localStorage.setItem(AUTHED_FLAG, '1');
+    localStorage.setItem(USER_KEY, JSON.stringify({ id: signedIn.id, email: signedIn.email, name: signedIn.name }));
+    window.location.href = "/dashboard";
+  };
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setLoading(true);
 
     // Honeypot: bots fill the hidden #website field — fake success, no API call.
     if ((e.target as HTMLFormElement).website?.value) {
-      navigate("/verify-email");
+      setStep("code");
+      setLoading(false);
       return;
     }
-
-    if (password !== confirmPassword) {
-      setError("Passwords do not match");
-      return;
-    }
-
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters");
-      return;
-    }
-
-    setLoading(true);
 
     try {
-      const res = await fetch("/api/auth/register", {
+      const res = await fetch("/api/auth/otp/request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, name, app: 'sadhan' }),
+        body: JSON.stringify({ email, app: 'sadhan' }),
       });
       const data = await res.json();
 
       if (!res.ok) {
-        if (res.status === 409 || data.message?.toLowerCase().includes('already')) {
-          navigate(`/login?email=${encodeURIComponent(email)}`);
-          return;
-        }
-        setError(data.message || data.error?.message || "Registration failed");
+        setError(data.message || "Could not send the code.");
         setLoading(false);
         return;
       }
 
-      localStorage.setItem(AUTHED_FLAG, '1');
-      localStorage.setItem(USER_KEY, JSON.stringify({ id: data.user.id, email: data.user.email, name: data.user.name }));
-
-      navigate("/verify-email");
-    } catch (err: any) {
-      setError(err.message || "Registration failed");
+      setStep("code");
+      setLoading(false);
+    } catch {
+      setError("Network error. Try again.");
       setLoading(false);
     }
   };
@@ -77,8 +66,8 @@ export default function Register() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-6">
       <div className="w-full max-w-md">
-        <Link 
-           to="/" 
+        <Link
+           to="/"
           className="inline-flex items-center gap-2 text-muted-foreground hover:text-accent mb-8 transition-colors"
         >
           <ArrowLeft size={16} />
@@ -90,7 +79,9 @@ export default function Register() {
             <img src="/brand-mark.png" alt="Sadhan" className="w-9 h-9 rounded-xl shadow-sm" />
             <h1 className="text-2xl text-display font-bold text-foreground">Sadhan</h1>
           </div>
-          <p className="text-muted-foreground">Create your account</p>
+          <p className="text-muted-foreground">
+            {step === "code" ? "Enter the code we emailed you" : "Create your account — no password needed"}
+          </p>
         </div>
 
         <div className="bg-muted border border-border rounded-xl p-8">
@@ -100,90 +91,63 @@ export default function Register() {
             </div>
           )}
 
-          {success && (
-            <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-3 rounded-lg mb-4 text-sm font-mono">
-              Account created! Redirecting to dashboard...
-            </div>
+          {step === "code" ? (
+            <OtpForm email={email} name={name} onVerified={handleVerified} onBack={() => setStep("email")} />
+          ) : (
+            <form onSubmit={handleRegister}>
+              <input
+                type="text"
+                name="website"
+                autoComplete="off"
+                tabIndex={-1}
+                aria-hidden="true"
+                className="opacity-0 absolute h-1 w-1 left-[-9999px]"
+              />
+              <div className="mb-4">
+                <label htmlFor="name" className="block text-sm font-mono uppercase tracking-widest text-muted-foreground mb-2">Full Name</label>
+                <input
+                  id="name"
+                  type="text"
+                  autoComplete="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent text-foreground placeholder:text-muted-foreground"
+                  placeholder="John Doe"
+                />
+              </div>
+
+              <div className="mb-6">
+                <label htmlFor="reg-email" className="block text-sm font-mono uppercase tracking-widest text-muted-foreground mb-2">Email</label>
+                <input
+                  id="reg-email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent text-foreground placeholder:text-muted-foreground"
+                  placeholder="you@email.com"
+                  required
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-accent text-accent-foreground py-3 rounded-lg font-medium hover:bg-accent/90 disabled:opacity-50 transition-colors"
+              >
+                {loading ? "Sending..." : "Create account"}
+              </button>
+            </form>
           )}
 
-          <form onSubmit={handleRegister}>
-            <input
-              type="text"
-              name="website"
-              autoComplete="off"
-              tabIndex={-1}
-              aria-hidden="true"
-              className="opacity-0 absolute h-1 w-1 left-[-9999px]"
-            />
-            <div className="mb-4">
-              <label htmlFor="name" className="block text-sm font-mono uppercase tracking-widest text-muted-foreground mb-2">Full Name</label>
-              <input
-                id="name"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent text-foreground placeholder:text-muted-foreground"
-                placeholder="John Doe"
-              />
-            </div>
-
-            <div className="mb-4">
-              <label htmlFor="reg-email" className="block text-sm font-mono uppercase tracking-widest text-muted-foreground mb-2">Email</label>
-              <input
-                id="reg-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent text-foreground placeholder:text-muted-foreground"
-                placeholder="you@email.com"
-                required
-              />
-            </div>
-
-            <div className="mb-4">
-              <label htmlFor="reg-password" className="block text-sm font-mono uppercase tracking-widest text-muted-foreground mb-2">Password</label>
-              <input
-                id="reg-password"
-                type="password"
-                autoComplete="new-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent text-foreground placeholder:text-muted-foreground"
-                placeholder="Min 8 characters"
-                minLength={8}
-                required
-              />
-            </div>
-
-            <div className="mb-6">
-              <label htmlFor="confirm-password" className="block text-sm font-mono uppercase tracking-widest text-muted-foreground mb-2">Confirm Password</label>
-              <input
-                id="confirm-password"
-                type="password"
-                autoComplete="new-password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent text-foreground placeholder:text-muted-foreground"
-                placeholder="••••••••"
-                required
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-accent text-accent-foreground py-3 rounded-lg font-medium hover:bg-accent/90 disabled:opacity-50 transition-colors"
-            >
-              {loading ? "Creating..." : "Create Account"}
-            </button>
-          </form>
-
-          <p className="text-center mt-6 text-sm text-muted-foreground">
-            Already have an account?{" "}
-            <Link to="/login" className="text-accent hover:underline">
-              Sign in
-            </Link>
-          </p>
+          {step === "email" && (
+            <p className="text-center mt-6 text-sm text-muted-foreground">
+              Already have an account?{" "}
+              <Link to="/login" className="text-accent hover:underline">
+                Sign in
+              </Link>
+            </p>
+          )}
         </div>
       </div>
     </div>

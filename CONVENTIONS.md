@@ -34,12 +34,12 @@ All business logic lives in `src/lib/` organized into subdirectory groups:
 | Subdirectory | Purpose |
 |-------------|---------|
 | `ai/` | AI orchestration (BYOK providers), cache, prompts, document generation |
-| `auth/` | Local JWT sessions, password hashing, single-use auth tokens, cookie helpers |
+| `auth/` | Local JWT sessions, passwordless challenges (email OTP + magic link), cookie helpers |
 | `career-ops/` | Career operations: scanning, evaluation, CV gen, learning plans |
 | `config/` | Environment variable validation and typed config (`env.ts`) |
 | `db/` | Supabase client creation (schema `sadhan`) |
 | `dpdp/` | DPDP compliance: consent checking |
-| `email/` | Transactional email + verification tokens |
+| `email/` | Transactional email |
 | `hooks/` | Client-side data fetching hook (`use-fetch.ts`, SWR) |
 | `jobs/` | Job aggregation (Adzuna, Remotive, SerpAPI, Government), dedup, matcher |
 | `profile/` | Profile enrichment (GitHub data) |

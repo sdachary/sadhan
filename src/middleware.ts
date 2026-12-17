@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 const PUBLIC_PATH = '/';
-const PUBLIC_AUTH_PAGES = ['/login', '/register', '/reset-password'];
+const PUBLIC_AUTH_PAGES = ['/login', '/register', '/auth/link'];
 const PUBLIC_CONTENT_PAGES = ['/privacy', '/terms', '/security', '/guide'];
 const PUBLIC_API = ['/api/auth', '/api/health', '/api/scan', '/api/account/purge'];
 // NOTE: /api/account/purge is public to the middleware ONLY so the systemd
