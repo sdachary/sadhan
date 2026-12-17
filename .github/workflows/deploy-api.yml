@@ -23,6 +23,7 @@ on:
     branches: [main]
     paths:
       - src/**
+      - db/**
       - package.json
       - package-lock.json
       - next.config.mjs

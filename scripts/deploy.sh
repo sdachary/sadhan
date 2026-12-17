@@ -15,6 +15,7 @@ KEEP_RELEASES="${KEEP_RELEASES:-5}"
 DRY_RUN=false
 DO_ROLLBACK=false
 BUNDLE_DIR=""
+CHECK_SCHEMA=false
 RELEASE_DIR="/opt/sadhan/releases"
 CURRENT_SYMLINK="/opt/sadhan/current"
 ENV_SOURCE="/opt/sadhan/.env.local"
@@ -38,6 +39,8 @@ Options:
   --keep N         Keep N most recent releases (default: 5)
   --bundle DIR     Deploy a prebuilt bundle (DIR/standalone, DIR/static,
                    DIR/public) instead of building locally
+  --check-schema   Print the schema version this build needs and the
+                   migrations pending on the database, then exit
   -h, --help       Show this help
 
 Environment overrides:
@@ -60,6 +63,7 @@ parse_args() {
             --rollback) DO_ROLLBACK=true; shift ;;
             --keep) KEEP_RELEASES="$2"; shift 2 ;;
             --bundle) BUNDLE_DIR="$2"; shift 2 ;;
+            --check-schema) CHECK_SCHEMA=true; shift ;;
             -h|--help) usage; exit 0 ;;
             *) err "Unknown option: $1"; usage; exit 1 ;;
         esac
@@ -81,6 +85,68 @@ check_env_local_not_tracked() {
         exit 1
     fi
     ok ".env.local is not tracked by git"
+}
+
+# The deploy ships code only — migrations are applied separately
+# (scripts/apply-migrations.sh). If the database is behind the schema version
+# this build needs, stop before touching the box: a release against a schema
+# that does not exist is a crash loop, not a deploy.
+read_required_schema_version() {
+    [ -f "db/migrations/version.json" ] || return 0
+    grep -o '"schemaVersion"[[:space:]]*:[[:space:]]*[0-9]\+' db/migrations/version.json \
+        | head -1 | grep -o '[0-9]\+' || true
+}
+
+pending_migration_files() {
+    local current="$1" f n
+    for f in db/migrations/*.sql; do
+        [ -e "$f" ] || continue
+        n=$(basename "$f" | cut -d- -f1)
+        case "$n" in ''|*[!0-9]*) continue ;; esac
+        if [ "$n" -gt "$current" ]; then
+            echo "$(basename "$f")"
+        fi
+    done
+    return 0
+}
+
+# The running release reports the version the database is on.
+read_db_schema_version() {
+    local body
+    body=$(timeout 20 ssh -o ConnectTimeout=15 "$DEPLOY_HOST" "curl -fsS '$HEALTH_URL'" 2>/dev/null || true)
+    printf '%s' "$body" | grep -o '"current":[[:space:]]*[0-9]\+' | head -1 | grep -o '[0-9]\+' || true
+}
+
+schema_preflight() {
+    local required current pending
+
+    required=$(read_required_schema_version)
+    if [ -z "$required" ]; then
+        warn "db/migrations/version.json not found — skipping schema preflight"
+        return 0
+    fi
+
+    current=$(read_db_schema_version)
+    if [ -z "$current" ]; then
+        warn "the running release does not report the schema version — skipping preflight"
+        return 0
+    fi
+
+    if [ "$current" -lt "$required" ]; then
+        pending=$(pending_migration_files "$current" | tr '\n' ' ')
+        err "Database schema version is $current, this build needs $required."
+        err "Apply the pending migration(s) first: scripts/apply-migrations.sh"
+        if [ -n "$pending" ]; then
+            err "Pending: $pending"
+        fi
+        if [ "$DRY_RUN" == true ]; then
+            warn "[dry-run] would stop here"
+            return 0
+        fi
+        exit 1
+    fi
+
+    ok "Schema version $current >= required $required"
 }
 
 build_standalone() {
@@ -329,8 +395,23 @@ main() {
         exit 0
     fi
 
+    if [[ "$CHECK_SCHEMA" == true ]]; then
+        required=$(read_required_schema_version)
+        current=$(read_db_schema_version)
+        if [ -n "$current" ]; then
+            pending=$(pending_migration_files "$current" | tr '\n' ' ')
+        else
+            pending=$(pending_migration_files 0 | tr '\n' ' ')
+        fi
+        echo "required schema version: ${required:-unknown}"
+        echo "database schema version: ${current:-unknown}"
+        echo "pending migrations: ${pending:-none}"
+        exit 0
+    fi
+
     check_git_clean
     check_env_local_not_tracked
+    schema_preflight
 
     if [[ -n "$BUNDLE_DIR" ]]; then
         prepare_bundle

@@ -34,13 +34,17 @@ scripts/deploy.sh
 
 What it does:
 1. Verifies clean git tree + `.env.local` not tracked
-2. `npm ci && npm run build` locally (fails loud if `.next/standalone` missing)
-3. Rsyncs `.next/standalone/`, `.next/static/` → `static/`, `public/` to `oradb:/opt/sadhan/releases/<timestamp>`
-4. Symlinks `/opt/sadhan/.env.local` into the release (never copies env)
-5. Flips `/opt/sadhan/current` → new release
-6. `systemctl restart sadhan` (WorkingDirectory=/opt/sadhan/current)
-7. Polls `curl -fsS http://127.0.0.1:4002/api/health` up to 90s
-8. **Only on success** leaves `current` on new release; prunes old releases (keep 5)
+2. **Schema preflight**: reads the running release's schema version and stops
+   if the database is behind the version this build needs (see
+   [Database migrations](#database-migrations-detect--block))
+3. `npm ci && npm run build` locally (fails loud if `.next/standalone` missing)
+4. Rsyncs `.next/standalone/`, `.next/static/` → `static/`, `public/` to `oradb:/opt/sadhan/releases/<timestamp>`
+5. Symlinks `/opt/sadhan/.env.local` into the release (never copies env)
+6. Flips `/opt/sadhan/current` → new release
+7. `systemctl restart sadhan` (WorkingDirectory=/opt/sadhan/current)
+8. Polls `curl -fsS http://127.0.0.1:4002/api/health` up to 90s (the health
+   endpoint also fails when the schema is behind)
+9. **Only on success** leaves `current` on new release; prunes old releases (keep 5)
 
 ### CI deploy (push to main)
 
@@ -163,11 +167,42 @@ though the OCI security list still carries port 80. `SUPABASE_URL` therefore sta
 `http://127.0.0.1` — the value `shared.env` provides, so `restore-env.sh` cannot
 clobber it.
 
-### Database migrations are manual
+### Database migrations (detect + block)
 
 The deploy pipeline ships code only: it does **not** run migrations. A schema
 change therefore needs the SQL applied to the `postgres` database on oradb, then
-a PostgREST cache reload:
+a PostgREST cache reload. Since KAN-404 that gap is **detected, not silent**:
+
+| Piece | Where | What it does |
+|-------|-------|--------------|
+| Migrations | `db/migrations/NNN-name.sql` | Ordered SQL, one version per file. Each file ends by stamping its own version. |
+| Manifest | `db/migrations/version.json` | The version the build needs (`schemaVersion`) + the file list. Single source of truth — the API imports it, the deploy script reads it, the test checks it. |
+| Ledger | `sadhan.schema_meta` (in the DB) | `key='schema_version'` → the version the database is on. |
+| Check | `src/lib/db/schema.ts` → `GET /api/health` | Reads the ledger, compares it with the required version. Behind ⇒ **503** `{"status":"degraded","schema":{"current":0,"required":1,"ok":false}}`. |
+| Block | `scripts/deploy.sh` (preflight) | Before it touches the box, the deploy reads the running release's schema version and **refuses to deploy** when the database is behind. |
+| Apply | `scripts/apply-migrations.sh` | The one deliberate step: applies every pending migration in order, one transaction each, verifies the stamp, then reloads the PostgREST cache. |
+
+**Adding a migration**
+
+1. Write `db/migrations/NNN-name.sql` (the next number), ending with:
+   ```sql
+   INSERT INTO sadhan.schema_meta (key, value) VALUES ('schema_version', 'NNN')
+     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now();
+   ```
+2. Add it to `db/migrations/version.json` and set `schemaVersion` to `NNN`.
+   `npm test` fails if the manifest and the directory disagree.
+3. Apply it, then merge:
+   ```bash
+   scripts/apply-migrations.sh --check    # what is pending
+   scripts/apply-migrations.sh            # apply it
+   ```
+   Applying **before** the merge keeps the merge-triggered deploy green; if the
+   migration lands first, the deploy blocks with the same message and a
+   `workflow_dispatch` re-run goes green.
+4. The deploy workflow triggers on `db/**` as well as `src/**`, so a migration
+   bump always reaches the running release.
+
+**Applying by hand** (the script is just a wrapper):
 
 ```bash
 # on oradb
@@ -177,7 +212,9 @@ sudo -u postgres psql -d postgres -tAc "NOTIFY pgrst, 'reload schema';"
 
 PostgREST listens on the `pgrst` channel, so the `NOTIFY` is what makes new
 tables and columns visible. Local auth's migration is
-`docs/schema-migration-local-auth.sql` (applied 2026-12-17).
+`docs/schema-migration-local-auth.sql` (applied 2026-12-17); the schema-version
+ledger is `db/migrations/001-bootstrap-schema-meta.sql` (applied 2026-12-17).
+
 
 ### Optional (AI / Job APIs)
 
