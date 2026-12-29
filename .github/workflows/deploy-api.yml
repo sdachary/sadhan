@@ -7,7 +7,7 @@ name: Deploy sadhan API
 # Two stages, because oradb's SSH port is not reachable from GitHub-hosted
 # runners — the OCI security list only opens :22 to oradev:
 #   1. build  — GitHub-hosted runner: npm ci + next build, packs the bundle
-#   2. deploy — self-hosted runner `oradev` (oradev-sadhan): rsyncs the bundle
+#   2. deploy — self-hosted runner `oradev` (oradev-sadhan on oradb): rsyncs the bundle
 #               to oradb, flips the release, restarts, health-gates
 #
 # The build stays on the hosted runner on purpose: oradev is a micro-box
@@ -112,13 +112,17 @@ jobs:
           mkdir -p ~/.ssh
           umask 077
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
-          ssh-keyscan -H 140.245.227.176 >> ~/.ssh/known_hosts 2>/dev/null || {
-            echo "::error::oradb (140.245.227.176:22) is not reachable from this runner"
+          # oradev-sadhan now runs on oradb itself; public hairpin :22 is blocked,
+          # so self-deploy uses loopback (still via the forced-command gate).
+          TARGET_HOST=140.245.227.176
+          [ "${RUNNER_NAME:-}" = "oradev-sadhan" ] && TARGET_HOST=127.0.0.1
+          ssh-keyscan -H "$TARGET_HOST" >> ~/.ssh/known_hosts 2>/dev/null || {
+            echo "::error::oradb ($TARGET_HOST:22) is not reachable from this runner"
             exit 1
           }
-          cat > ~/.ssh/config <<'EOF'
+          cat > ~/.ssh/config <<EOF
           Host oradb
-            HostName 140.245.227.176
+            HostName $TARGET_HOST
             User ubuntu
             IdentityFile ~/.ssh/deploy_key
             IdentitiesOnly yes
